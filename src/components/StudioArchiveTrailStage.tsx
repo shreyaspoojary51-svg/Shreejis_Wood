@@ -170,17 +170,18 @@ export function StudioArchiveTrailStage({ onNavigate }: StudioArchiveTrailStageP
 
           {/* Center Editorial Focal Typography */}
           <div className="relative z-20 max-w-2xl pointer-events-none">
-            <p className="inline-flex items-center gap-2 text-xs font-medium text-[#E8B178] mb-3">
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-[#D6B47C] mb-4">
               <ImagesIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Kasheli &amp; MMR Client Archive · Move Cursor Across Stage</span>
             </p>
             <h2
               id="archive-stage-heading"
-              className="font-serif text-4xl sm:text-6xl font-semibold tracking-tight text-[#FAF8F3] leading-[1.04] mb-4"
+              className="font-serif text-4xl sm:text-6xl font-light tracking-[-0.02em] text-[#F4F1EA] leading-[1.03] mb-5"
             >
-              {BUSINESS_FACTS.justdialPhotoCount}+ real homes furnished—zero stock catalogues.
+              {BUSINESS_FACTS.justdialPhotoCount}+ real homes furnished —{' '}
+              <span className="italic font-light text-[#D6B47C]">zero stock catalogues.</span>
             </h2>
-            <p className="text-sm sm:text-base text-[#D4CCC0] leading-relaxed mb-7">
+            <p className="text-sm sm:text-base font-light text-[#D4CCC0] leading-relaxed mb-8">
               Glide across this stage to trail real workshop &amp; home installations, or open the
               filterable portfolio to inspect room budgets, timelines, and timber disclosures.
             </p>
@@ -193,7 +194,7 @@ export function StudioArchiveTrailStage({ onNavigate }: StudioArchiveTrailStageP
                 setMobilePreviewIdx((prev) => (prev + 1) % ARCHIVE_PHOTOS.length);
               }}
             >
-              <div className="mx-auto max-w-[260px] rounded-sm overflow-hidden border border-[#E8B178]/35 bg-[#161411]">
+              <div className="mx-auto max-w-[260px] rounded-[2px] overflow-hidden border border-[#D6B47C]/35 bg-[#0E0D0B]">
                 <div className="aspect-[16/10] w-full">
                   <ResilientImage
                     src={activeMobilePhoto.src}
@@ -203,8 +204,8 @@ export function StudioArchiveTrailStage({ onNavigate }: StudioArchiveTrailStageP
                 </div>
                 <div className="px-3 py-2 flex items-center justify-between text-left">
                   <div>
-                    <p className="text-xs font-medium text-[#FAF8F3]">{activeMobilePhoto.label}</p>
-                    <p className="text-[10px] font-mono text-[#E8B178]">{activeMobilePhoto.locality}</p>
+                    <p className="text-xs font-medium text-[#F4F1EA]">{activeMobilePhoto.label}</p>
+                    <p className="text-[10px] font-mono text-[#D6B47C]">{activeMobilePhoto.locality}</p>
                   </div>
                   <span className="text-[10px] font-mono text-[#BDB4A7]">Tap next</span>
                 </div>
@@ -217,10 +218,10 @@ export function StudioArchiveTrailStage({ onNavigate }: StudioArchiveTrailStageP
                 e.stopPropagation();
                 onNavigate('portfolio');
               }}
-              className="pointer-events-auto inline-flex items-center gap-2 px-6 py-3.5 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              className="pointer-events-auto inline-flex items-center gap-2.5 px-7 py-3.5 rounded-[2px] bg-[#F4F1EA] hover:bg-[#D6B47C] text-[#141210] text-xs font-semibold tracking-[0.08em] uppercase transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Open Full Project Portfolio</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>

@@ -76,20 +76,23 @@ export function RoomFitStudio({ onLoadIntoEstimator, onOpenBooking }: RoomFitStu
     <section
       id="room-fit-blueprint"
       aria-labelledby="room-fit-heading"
-      className="py-20 sm:py-28 bg-[#F5F0E7] dark:bg-[#1B1815] border-t border-[#E5DDD0] dark:border-[#2E2A24]"
+      className="py-24 sm:py-32 bg-[#ECE7DE] dark:bg-[#12100D] border-t border-[#DFD8CB] dark:border-[#24201B]"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-medium text-[#9A5616] dark:text-[#E29A52] mb-3">
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D2AF76] mb-3">
               <Compass className="w-3.5 h-3.5" aria-hidden="true" />
               <span>MMR High-Rise Architectural Fit &amp; Lift-Clearance Check</span>
             </p>
             <h2
               id="room-fit-heading"
-              className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1F1C18] dark:text-[#F0ECE4] leading-[1.08]"
+              className="font-serif text-4xl sm:text-5xl font-light tracking-[-0.02em] text-[#141210] dark:text-[#F2EFE9] leading-[1.06]"
             >
-              Verify room walkways and elevator entry before we cut a single plank.
+              Verify walkways and lift entry{' '}
+              <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">
+                before we cut a single plank.
+              </span>
             </h2>
           </div>
 
@@ -124,7 +127,7 @@ export function RoomFitStudio({ onLoadIntoEstimator, onOpenBooking }: RoomFitStu
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* LEFT 5 COLS: DIMENSION CONTROLS & ERGONOMIC VERDICT */}
-          <div className="lg:col-span-5 bg-white dark:bg-[#201D19] border border-[#E5DDD0] dark:border-[#2E2A24] rounded-md p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-5 bg-[#FCFBF8] dark:bg-[#171512] border border-[#E2DBD0] dark:border-[#26221C] rounded-[2px] p-6 sm:p-8 flex flex-col justify-between space-y-6">
             <div className="space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-[#ECE4D8] dark:border-[#2E2A24]">
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1F1C18] dark:text-[#F0ECE4]">
@@ -276,7 +279,7 @@ export function RoomFitStudio({ onLoadIntoEstimator, onOpenBooking }: RoomFitStu
                     depthFt: Number(itemDepthFt.toFixed(1)),
                   })
                 }
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-[2px] bg-[#141210] dark:bg-[#F4F1EA] hover:bg-[#8C6937] dark:hover:bg-[#D6B47C] text-[#F4F1EA] dark:text-[#141210] text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Price {itemWidthFt.toFixed(1)}×{itemDepthFt.toFixed(1)} ft Build</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -286,16 +289,16 @@ export function RoomFitStudio({ onLoadIntoEstimator, onOpenBooking }: RoomFitStu
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-md border border-[#DFD6C7] dark:border-[#342F28] text-xs font-medium text-[#1F1C18] dark:text-[#F0ECE4] hover:border-[#1F7A44] hover:text-[#1F7A44] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-[2px] border border-[#D8D1C4] dark:border-[#302B24] text-[11px] font-mono tracking-[0.06em] uppercase text-[#141210] dark:text-[#F2EFE9] hover:border-[#8C6937] transition-colors whitespace-nowrap"
               >
-                <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>WhatsApp Blueprint</span>
+                <MessageCircle className="w-3.5 h-3.5 text-[#1F7A44] dark:text-[#5CC281]" aria-hidden="true" />
+                <span>WhatsApp Plan</span>
               </a>
             </div>
           </div>
 
           {/* RIGHT 7 COLS: LIVE ARCHITECTURAL 1:40 DRAFTING BLUEPRINT CANVAS */}
-          <div className="lg:col-span-7 rounded-md bg-[#181512] text-[#FAF8F3] border border-[#322C24] p-6 sm:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-7 rounded-[2px] bg-[#110F0D] text-[#F4F1EA] border border-white/12 p-6 sm:p-8 flex flex-col justify-between">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
               <div>
                 <p className="font-mono text-[11px] text-[#E8B178]">

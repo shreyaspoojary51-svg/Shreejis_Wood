@@ -77,19 +77,22 @@ export function CraftNarrativeScroll({ onOpenEstimator }: CraftNarrativeScrollPr
     <section
       id="craft-narrative"
       aria-labelledby="craft-narrative-heading"
-      className="py-20 sm:py-28 border-t border-[#E5DDD0] dark:border-[#2E2A24] bg-[#F5F0E7] dark:bg-[#1B1815]"
+      className="py-24 sm:py-32 border-t border-[#DFD8CB] dark:border-[#24201B] bg-[#ECE7DE] dark:bg-[#12100D]"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-wide text-[#9A5616] dark:text-[#E29A52] mb-3">
+            <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D2AF76] mb-3">
               From Timber to Living Room · Kasheli Workshop Process
             </p>
             <h2
               id="craft-narrative-heading"
-              className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1F1C18] dark:text-[#F0ECE4] leading-[1.1]"
+              className="font-serif text-4xl sm:text-5xl font-light tracking-[-0.02em] text-[#141210] dark:text-[#F2EFE9] leading-[1.06]"
             >
-              How honest solid wood is built—five steps you can verify yourself.
+              How honest solid wood is built —{' '}
+              <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">
+                five steps you can verify.
+              </span>
             </h2>
           </div>
 
@@ -220,11 +223,11 @@ export function CraftNarrativeScroll({ onOpenEstimator }: CraftNarrativeScrollPr
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4] mb-3 leading-snug">
+                    <h3 className="font-serif text-2xl sm:text-3xl font-light text-[#141210] dark:text-[#F2EFE9] mb-3 leading-snug">
                       {chapter.title}
                     </h3>
 
-                    <p className="text-[15px] leading-relaxed text-[#4E4840] dark:text-[#C4BCB0] mb-3 max-w-prose">
+                    <p className="text-[15px] font-light leading-relaxed text-[#524C44] dark:text-[#C4BCB0] mb-3 max-w-prose">
                       {chapter.description}
                     </p>
 
@@ -240,10 +243,10 @@ export function CraftNarrativeScroll({ onOpenEstimator }: CraftNarrativeScrollPr
               <button
                 type="button"
                 onClick={onOpenEstimator}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#1F1C18] dark:bg-[#C8792A] hover:bg-[#3A342D] dark:hover:bg-[#A9621F] text-[#FAF8F3] text-sm font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-[2px] bg-[#141210] dark:bg-[#F4F1EA] hover:bg-[#8C6937] dark:hover:bg-[#D6B47C] text-[#F4F1EA] dark:text-[#141210] text-xs font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer"
               >
                 <span>Price your custom dimensions in 60 seconds</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>

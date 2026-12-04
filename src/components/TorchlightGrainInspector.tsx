@@ -66,19 +66,20 @@ export function TorchlightGrainInspector({
     <section
       id="workshop-truth-inspector"
       aria-labelledby="truth-inspector-heading"
-      className="py-20 sm:py-28 bg-[#161411] text-[#FAF8F3] border-t border-[#2E2A24]"
+      className="py-24 sm:py-32 bg-[#0E0D0B] text-[#F4F1EA] border-t border-white/10"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#E8B178] mb-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#D6B47C] mb-3">
               Bhiwandi Buyer Protection · Interactive Craft Inspection
             </p>
             <h2
               id="truth-inspector-heading"
-              className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#FAF8F3] leading-[1.08]"
+              className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-light tracking-[-0.02em] text-[#F4F1EA] leading-[1.03]"
             >
-              Shine a light on what others hide beneath dark stain.
+              Shine a light on what others{' '}
+              <span className="italic text-[#D6B47C]">hide beneath stain.</span>
             </h2>
           </div>
 
@@ -87,10 +88,10 @@ export function TorchlightGrainInspector({
             onClick={() => setTorchActive((prev) => !prev)}
             aria-pressed={torchActive}
             data-testid="torch-mode-toggle"
-            className="inline-flex items-center gap-2 self-start lg:self-auto px-4 py-2.5 rounded-md border border-white/18 hover:border-[#E8B178] text-xs font-medium text-[#FAF8F3] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 self-start lg:self-auto px-4 py-2.5 rounded-[2px] border border-white/16 hover:border-[#D6B47C] text-[11px] font-mono uppercase tracking-[0.14em] text-[#F4F1EA] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Flashlight className="w-3.5 h-3.5 text-[#E8B178]" aria-hidden="true" />
-            <span>{torchActive ? 'Torchlight Beam: On (Reveal All)' : 'Torchlight Beam: Off (Enable Beam)'}</span>
+            <Flashlight className="w-3.5 h-3.5 text-[#D6B47C]" aria-hidden="true" />
+            <span>{torchActive ? 'Torchlight Beam: On' : 'Torchlight Beam: Off'}</span>
           </button>
         </div>
 
@@ -107,7 +108,7 @@ export function TorchlightGrainInspector({
                 '--torch-y': '42%',
               } as React.CSSProperties
             }
-            className="lg:col-span-7 relative rounded-md border border-[#322C24] overflow-hidden bg-[#1D1914] p-6 sm:p-8 flex flex-col justify-between"
+            className="lg:col-span-7 relative rounded-[2px] border border-white/12 overflow-hidden bg-[#141210] p-6 sm:p-8 flex flex-col justify-between"
           >
             {/* Subtle smoked wood horizontal grain lines */}
             <div
@@ -115,7 +116,7 @@ export function TorchlightGrainInspector({
               className="pointer-events-none absolute inset-0 opacity-20"
               style={{
                 backgroundImage:
-                  'repeating-linear-gradient(176deg, rgba(200,121,42,0.12) 0px, rgba(200,121,42,0.12) 1px, transparent 1px, transparent 14px)',
+                  'repeating-linear-gradient(176deg, rgba(184,146,90,0.14) 0px, rgba(184,146,90,0.14) 1px, transparent 1px, transparent 14px)',
               }}
             />
 
@@ -126,15 +127,15 @@ export function TorchlightGrainInspector({
               style={{
                 opacity: torchActive ? 1 : 0,
                 background:
-                  'radial-gradient(290px circle at var(--torch-x) var(--torch-y), rgba(232, 177, 120, 0.24) 0%, rgba(200, 121, 42, 0.08) 42%, rgba(16, 14, 11, 0.78) 78%)',
+                  'radial-gradient(290px circle at var(--torch-x) var(--torch-y), rgba(214, 180, 124, 0.24) 0%, rgba(184, 146, 90, 0.08) 42%, rgba(14, 13, 11, 0.8) 78%)',
               }}
             />
 
             <div className="relative z-10">
               <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-white/10">
                 <div>
-                  <p className="font-mono text-[11px] text-[#E8B178]">
-                    WORKSHOP TORCHLIGHT BENCH · KASHELI
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#D6B47C]">
+                    Workshop Torchlight Bench · Kasheli
                   </p>
                   <p className="text-xs text-[#BDB4A7] mt-1">
                     {torchActive
@@ -142,7 +143,7 @@ export function TorchlightGrainInspector({
                       : 'Full bench illumination active — all 4 structural checks visible.'}
                   </p>
                 </div>
-                <span className="font-mono text-xs text-[#E8B178]/90 tabular-nums shrink-0">
+                <span className="font-mono text-[11px] text-[#D6B47C] tabular-nums shrink-0">
                   4 / 4 Verified
                 </span>
               </div>
@@ -151,12 +152,12 @@ export function TorchlightGrainInspector({
                 {TORCH_PROOFS.map((item) => (
                   <div
                     key={item.code}
-                    className="p-4 rounded-md border border-white/10 bg-[#161310]/70 hover:border-[#E8B178]/45 transition-colors"
+                    className="p-4 rounded-[2px] border border-white/10 bg-[#0E0D0B]/70 hover:border-[#D6B47C]/45 transition-colors"
                   >
-                    <p className="font-mono text-xs text-[#E8B178] mb-1.5 tabular-nums">
+                    <p className="font-mono text-[11px] text-[#D6B47C] mb-1.5 tabular-nums">
                       {item.code}.
                     </p>
-                    <h3 className="font-serif text-xl font-semibold text-[#FAF8F3] mb-2 leading-snug">
+                    <h3 className="font-serif text-xl font-light text-[#F4F1EA] mb-2 leading-snug">
                       {item.title}
                     </h3>
                     <p className="text-xs sm:text-[13px] leading-relaxed text-[#CFC7BA]">
@@ -172,9 +173,9 @@ export function TorchlightGrainInspector({
               <button
                 type="button"
                 onClick={onNavigateMaterials}
-                className="inline-flex items-center gap-1.5 font-medium text-[#E8B178] hover:underline underline-offset-4 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#D6B47C] hover:underline underline-offset-4 cursor-pointer"
               >
-                <span>Compare Wood Species Matrix</span>
+                <span>Compare Wood Species</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -184,19 +185,20 @@ export function TorchlightGrainInspector({
           <div
             data-testid="glass-shatter-card"
             data-shattered={shattered ? 'true' : 'false'}
-            className="lg:col-span-5 relative rounded-md border border-[#322C24] overflow-hidden bg-[#211C16] min-h-[380px] flex flex-col justify-between p-6 sm:p-8"
+            className="lg:col-span-5 relative rounded-[2px] border border-white/12 overflow-hidden bg-[#161411] min-h-[380px] flex flex-col justify-between p-6 sm:p-8"
           >
             {/* Underneath Revealed Solid Timber Guarantee */}
             <div className="relative z-10 flex-1 flex flex-col justify-between">
               <div>
-                <div className="inline-flex items-center gap-2 text-xs font-medium text-[#8EB57E] mb-4">
+                <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#9BC08B] mb-4">
                   <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                  <span>Showroom Opacity Shattered · Honest Guarantee</span>
+                  <span>Showroom Opacity Shattered · Guarantee</span>
                 </div>
-                <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#FAF8F3] leading-snug mb-4">
-                  100% Written Timber Disclosure on Every GST Invoice.
+                <h3 className="font-serif text-2xl sm:text-3xl font-light text-[#F4F1EA] leading-snug mb-4">
+                  100% Written Timber Disclosure on{' '}
+                  <span className="italic text-[#D6B47C]">Every GST Invoice.</span>
                 </h3>
-                <p className="text-sm leading-relaxed text-[#D4CCC0] mb-5">
+                <p className="text-sm leading-relaxed text-[#CFC7BA] mb-5">
                   No vague &ldquo;best quality Sagwan&rdquo; promises. Your written quote separates
                   exact species for load rails, tabletops, drawer boxes, and back panels—backed by
                   raw-frame inspection before polish.
@@ -205,15 +207,15 @@ export function TorchlightGrainInspector({
                 <dl className="space-y-2.5 text-xs border-t border-white/12 pt-4">
                   <div className="flex justify-between gap-4">
                     <dt className="text-[#ABA396]">Raw Frame Proof</dt>
-                    <dd className="font-mono text-[#FAF8F3]">Kasheli Visit or Video</dd>
+                    <dd className="font-mono text-[#F4F1EA]">Kasheli Visit or Video</dd>
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="text-[#ABA396]">Structural Guarantee</dt>
-                    <dd className="font-mono text-[#E8B178]">5-Year Written Card</dd>
+                    <dd className="font-mono text-[#D6B47C]">5-Year Written Card</dd>
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="text-[#ABA396]">Direct Accountability</dt>
-                    <dd className="font-mono text-[#FAF8F3]">{BUSINESS_FACTS.primaryPhone}</dd>
+                    <dd className="font-mono text-[#F4F1EA]">{BUSINESS_FACTS.primaryPhone}</dd>
                   </div>
                 </dl>
               </div>
@@ -222,7 +224,7 @@ export function TorchlightGrainInspector({
                 <button
                   type="button"
                   onClick={() => onOpenBooking('Raw Timber Kasheli Inspection')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-[#F4F1EA] hover:bg-[#D6B47C] text-[#141210] text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>Book Workshop Visit</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -232,7 +234,7 @@ export function TorchlightGrainInspector({
                   <button
                     type="button"
                     onClick={() => setShattered(false)}
-                    className="inline-flex items-center gap-1.5 text-xs text-[#BDB4A7] hover:text-[#FAF8F3] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.12em] text-[#BDB4A7] hover:text-[#F4F1EA] transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Reset Glass</span>
@@ -249,7 +251,7 @@ export function TorchlightGrainInspector({
               {shattered && (
                 <span
                   aria-hidden="true"
-                  className="glass-shockwave pointer-events-none absolute left-1/2 top-1/2 w-36 h-36 rounded-full border-2 border-[#E8B178]/90"
+                  className="glass-shockwave pointer-events-none absolute left-1/2 top-1/2 w-36 h-36 rounded-full border-2 border-[#D6B47C]/90"
                 />
               )}
 
@@ -282,7 +284,7 @@ export function TorchlightGrainInspector({
               >
                 <path
                   d="M34 0 L26 48 L0 38 M26 48 L58 42 L68 0 M58 42 L100 40 M26 48 L32 100 M58 42 L64 100"
-                  stroke="#FAF8F3"
+                  stroke="#F4F1EA"
                   strokeWidth="0.35"
                   fill="none"
                 />
@@ -294,18 +296,19 @@ export function TorchlightGrainInspector({
                   type="button"
                   onClick={() => setShattered(true)}
                   data-testid="glass-shatter-trigger"
-                  className="absolute inset-0 w-full h-full flex flex-col items-center justify-center text-center p-8 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E8B178]"
+                  className="absolute inset-0 w-full h-full flex flex-col items-center justify-center text-center p-8 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D6B47C]"
                 >
-                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-full border border-[#E8B178]/50 bg-[#161411]/60 text-[#E8B178] mb-4 group-hover:scale-105 transition-transform">
+                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-full border border-[#D6B47C]/50 bg-[#0E0D0B]/70 text-[#D6B47C] mb-4 group-hover:scale-105 transition-transform">
                     <Sparkles className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <p className="font-mono text-[11px] text-[#E8B178] tracking-wide mb-2">
-                    THE VENEER &amp; MDF MYTH
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#D6B47C] mb-2">
+                    The Veneer &amp; MDF Myth
                   </p>
-                  <p className="font-serif text-2xl sm:text-3xl font-semibold text-[#FAF8F3] leading-snug max-w-xs mb-3">
-                    &ldquo;Every Bhiwandi shop hides MDF under dark polish.&rdquo;
+                  <p className="font-serif text-2xl sm:text-3xl font-light text-[#F4F1EA] leading-snug max-w-xs mb-4">
+                    &ldquo;Every Bhiwandi shop hides MDF{' '}
+                    <span className="italic text-[#D6B47C]">under dark polish.&rdquo;</span>
                   </p>
-                  <span className="inline-flex items-center gap-2 mt-2 px-4 py-2 rounded-md bg-[#C8792A] group-hover:bg-[#A9621F] text-white text-xs font-semibold transition-colors">
+                  <span className="inline-flex items-center gap-2 mt-1 px-5 py-2.5 rounded-[2px] bg-[#F4F1EA] group-hover:bg-[#D6B47C] text-[#141210] text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors">
                     <span>Tap to Shatter the Myth</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>

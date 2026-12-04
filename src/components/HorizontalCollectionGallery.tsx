@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { IMAGES, PageRoute, SIGNATURE_PIECES, SignaturePiece } from '../data/catalog';
 import { EstimatorCategoryId } from '../utils/estimator';
 import { computeHorizontalTrackState } from '../utils/woodAtelier';
@@ -141,7 +141,7 @@ export function HorizontalCollectionGallery({
         GALLERY_PLATES.length
       );
 
-      const maxTranslatePx = Math.max(0, rail.scrollWidth - window.innerWidth + 96);
+      const maxTranslatePx = Math.max(0, rail.scrollWidth - window.innerWidth + 112);
       rail.style.transform = `translate3d(${-(clampedProgress * maxTranslatePx).toFixed(1)}px, 0, 0)`;
 
       if (progressBarRef.current) {
@@ -185,56 +185,57 @@ export function HorizontalCollectionGallery({
     }
   };
 
-  const renderCard = (piece: SignaturePiece, index: number) => {
+  // Museum-Grade Borderless Editorial Plate (zero chunky card chrome)
+  const renderPlate = (piece: SignaturePiece, index: number) => {
     const swatchIdx = selectedSwatches[piece.id] ?? 0;
     const activeSwatch = piece.swatches[swatchIdx];
 
     return (
       <article
         key={piece.id}
-        className="w-[84vw] sm:w-[420px] lg:w-[445px] shrink-0 snap-start flex flex-col bg-white dark:bg-[#201D19] border border-[#E5DDD0] dark:border-[#2E2A24] rounded-md overflow-hidden transition-transform duration-300 hover:-translate-y-0.5"
+        className="w-[84vw] sm:w-[440px] lg:w-[480px] shrink-0 snap-start flex flex-col group"
       >
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EDE7DE] dark:bg-[#26221C]">
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] bg-[#E8E2D7] dark:bg-[#1C1915]">
           <ResilientImage
             src={piece.image}
             alt={`${piece.alt} shown in ${activeSwatch.label}`}
-            className="w-full h-full transition-transform duration-700 ease-out hover:scale-[1.03]"
+            className="w-full h-full transition-transform duration-1000 ease-out group-hover:scale-[1.04]"
             style={{ filter: activeSwatch.filterCss }}
           />
-          <div className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded bg-[#161411]/82 text-[#FAF8F3] font-mono text-[11px] tabular-nums">
+          <div className="pointer-events-none absolute top-3.5 left-3.5 px-2.5 py-1 bg-[#0E0D0B]/78 text-[#F4F1EA] font-mono text-[10px] tracking-[0.16em] tabular-nums">
             0{index + 1} / 0{GALLERY_PLATES.length}
           </div>
         </div>
 
-        <div className="p-5 flex flex-col flex-1">
-          <div className="flex items-center gap-2 text-xs text-[#6B6257] dark:text-[#ABA396] mb-1.5">
-            <span>{piece.category}</span>
+        <div className="pt-5 flex flex-col flex-1">
+          <div className="flex items-center gap-2.5 font-mono text-[11px] text-[#736B60] dark:text-[#9F978C] mb-2">
+            <span className="uppercase tracking-[0.12em]">{piece.category}</span>
             <span aria-hidden="true">·</span>
             <span className="truncate">{piece.dimensions}</span>
           </div>
 
-          <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4] leading-snug mb-1.5">
+          <h3 className="font-serif text-2xl sm:text-[28px] font-light text-[#141210] dark:text-[#F2EFE9] leading-[1.12] tracking-[-0.015em] mb-2">
             {piece.title}
           </h3>
 
-          <p className="text-xs sm:text-[13px] text-[#5A534A] dark:text-[#BDB5A8] leading-relaxed mb-4 line-clamp-2">
+          <p className="text-[13px] font-light text-[#5C564E] dark:text-[#BDB5A8] leading-relaxed mb-5 line-clamp-2">
             {piece.materialNote}
           </p>
 
-          {/* Interactive Wood-Finish Swatches */}
-          <div className="pt-3.5 mt-auto border-t border-[#ECE4D8] dark:border-[#2E2A24] space-y-3">
-            <div>
-              <div className="flex items-center justify-between text-xs mb-2 gap-2">
-                <span className="font-medium text-[#1F1C18] dark:text-[#F0ECE4]">
+          {/* Hairline Swatch Bar & Price Baseline */}
+          <div className="pt-4 mt-auto border-t border-[#DFD8CB] dark:border-[#26221C] space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#141210] dark:text-[#F2EFE9] truncate">
                   {activeSwatch.label}
-                </span>
-                <span className="text-[#6B6257] dark:text-[#ABA396] truncate">
+                </p>
+                <p className="text-[11px] text-[#736B60] dark:text-[#9F978C] truncate">
                   {activeSwatch.species}
-                </span>
+                </p>
               </div>
 
               <div
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 shrink-0"
                 role="radiogroup"
                 aria-label={`Wood finishes for ${piece.title}`}
               >
@@ -250,17 +251,17 @@ export function HorizontalCollectionGallery({
                       onClick={() =>
                         setSelectedSwatches((prev) => ({ ...prev, [piece.id]: idx }))
                       }
-                      className={`relative w-8 h-8 rounded-full transition-transform cursor-pointer flex items-center justify-center ${
+                      className={`relative w-7 h-7 rounded-full transition-transform cursor-pointer flex items-center justify-center ${
                         isSelected
-                          ? 'ring-2 ring-[#C8792A] ring-offset-2 ring-offset-white dark:ring-offset-[#201D19] scale-105'
-                          : 'opacity-80 hover:opacity-100'
+                          ? 'ring-[1.5px] ring-[#8C6937] dark:ring-[#D6B47C] ring-offset-2 ring-offset-[#F4F1EA] dark:ring-offset-[#0E0D0B] scale-105'
+                          : 'opacity-75 hover:opacity-100'
                       }`}
                       style={{
                         background: `linear-gradient(135deg, ${swatch.hex} 0%, ${swatch.grainHex} 100%)`,
                       }}
                     >
                       {isSelected && (
-                        <Check className="w-3.5 h-3.5 text-white drop-shadow" aria-hidden="true" />
+                        <Check className="w-3 h-3 text-white drop-shadow" aria-hidden="true" />
                       )}
                     </button>
                   );
@@ -268,13 +269,13 @@ export function HorizontalCollectionGallery({
               </div>
             </div>
 
-            <div className="flex items-baseline justify-between gap-2 pt-0.5">
+            <div className="flex items-baseline justify-between gap-2 pt-1">
               <div>
-                <p className="font-mono text-sm sm:text-base font-medium text-[#1F1C18] dark:text-[#F0ECE4] tabular-nums">
+                <p className="font-mono text-sm sm:text-[15px] font-medium text-[#141210] dark:text-[#F2EFE9] tabular-nums">
                   {activeSwatch.priceRange}
                 </p>
-                <p className="text-[11px] text-[#6B6257] dark:text-[#ABA396] tabular-nums">
-                  Build time: {activeSwatch.leadTime}
+                <p className="text-[11px] text-[#736B60] dark:text-[#9F978C] tabular-nums">
+                  Lead time: {activeSwatch.leadTime}
                 </p>
               </div>
 
@@ -283,9 +284,13 @@ export function HorizontalCollectionGallery({
                 onClick={() =>
                   onStartEstimate(piece.estimatorCategoryId as EstimatorCategoryId)
                 }
-                className="px-3.5 py-2 text-xs font-semibold rounded-md border border-[#D4C9B8] dark:border-[#3D372E] text-[#1F1C18] dark:text-[#F0ECE4] hover:border-[#C8792A] hover:text-[#9A5616] dark:hover:text-[#E29A52] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="kinetic-link inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-[#141210] dark:text-[#F2EFE9] border-b border-[#141210]/35 dark:border-white/35 pb-1 hover:border-[#B8925A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Customize Size
+                <span className="kinetic-link-inner">
+                  <span>Customize Size</span>
+                  <span className="text-[#8C6937] dark:text-[#D6B47C]">Customize Size</span>
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#8C6937] dark:text-[#D6B47C]" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -297,28 +302,31 @@ export function HorizontalCollectionGallery({
   return (
     <section
       aria-labelledby="signature-collection-heading"
-      className="relative bg-[#FAF8F3] dark:bg-[#161411]"
+      className="relative bg-[#F4F1EA] dark:bg-[#0E0D0B]"
     >
       {/* Desktop Scroll-Pinned Horizontal Architectural Gallery Corridor (ERA Residence × Pasqua.it) */}
       <div ref={outerTrackRef} className="hidden lg:block relative h-[250vh]">
-        <div className="sticky top-0 h-[100svh] flex flex-col justify-center overflow-hidden pt-20 pb-6">
-          <div className="max-w-[1280px] w-full mx-auto px-6 lg:px-8 mb-5">
+        <div className="sticky top-0 h-[100svh] flex flex-col justify-center overflow-hidden pt-20 pb-8">
+          <div className="max-w-[1320px] w-full mx-auto px-6 lg:px-10 mb-7">
             <div className="flex items-end justify-between gap-8">
               <div className="max-w-2xl">
-                <p className="text-xs font-medium text-[#9A5616] dark:text-[#E29A52] mb-1.5">
-                  Architectural Collection Corridor · Live Wood-Finish Swapper
+                <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D2AF76] mb-2.5">
+                  Collection Corridor · Live Timber Finish Swapper
                 </p>
                 <h2
                   id="signature-collection-heading"
-                  className="font-serif text-3xl xl:text-[42px] font-semibold tracking-tight text-[#1F1C18] dark:text-[#F0ECE4] leading-[1.08]"
+                  className="font-serif text-4xl xl:text-[46px] font-light tracking-[-0.02em] text-[#141210] dark:text-[#F2EFE9] leading-[1.06]"
                 >
-                  Scroll through five signature builds—swap timber grain in real time.
+                  Five signature builds —{' '}
+                  <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">
+                    swap timber grain live.
+                  </span>
                 </h2>
               </div>
 
-              <div className="flex items-center gap-5 shrink-0">
-                <span className="font-mono text-xs text-[#6B6257] dark:text-[#ABA396] tabular-nums">
-                  Plate 0{activeSlide + 1} / 0{GALLERY_PLATES.length}
+              <div className="flex items-center gap-6 shrink-0">
+                <span className="font-mono text-xs text-[#736B60] dark:text-[#9F978C] tabular-nums">
+                  0{activeSlide + 1} / 0{GALLERY_PLATES.length}
                 </span>
 
                 <div className="flex items-center gap-2">
@@ -327,7 +335,7 @@ export function HorizontalCollectionGallery({
                     onClick={() => stepToSlide(activeSlide - 1)}
                     disabled={activeSlide === 0}
                     aria-label="Previous furniture build"
-                    className="w-10 h-10 rounded-md border border-[#DFD6C7] dark:border-[#342F28] inline-flex items-center justify-center text-[#1F1C18] dark:text-[#F0ECE4] hover:border-[#C8792A] disabled:opacity-35 transition-colors cursor-pointer"
+                    className="w-10 h-10 rounded-[2px] border border-[#D8D1C4] dark:border-[#302B24] inline-flex items-center justify-center text-[#141210] dark:text-[#F2EFE9] hover:border-[#B8925A] disabled:opacity-30 transition-colors cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -336,7 +344,7 @@ export function HorizontalCollectionGallery({
                     onClick={() => stepToSlide(activeSlide + 1)}
                     disabled={activeSlide === GALLERY_PLATES.length - 1}
                     aria-label="Next furniture build"
-                    className="w-10 h-10 rounded-md border border-[#DFD6C7] dark:border-[#342F28] inline-flex items-center justify-center text-[#1F1C18] dark:text-[#F0ECE4] hover:border-[#C8792A] disabled:opacity-35 transition-colors cursor-pointer"
+                    className="w-10 h-10 rounded-[2px] border border-[#D8D1C4] dark:border-[#302B24] inline-flex items-center justify-center text-[#141210] dark:text-[#F2EFE9] hover:border-[#B8925A] disabled:opacity-30 transition-colors cursor-pointer"
                   >
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -345,63 +353,67 @@ export function HorizontalCollectionGallery({
                 <button
                   type="button"
                   onClick={() => onNavigate('portfolio')}
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] hover:text-[#9A5616] dark:hover:text-[#E29A52] transition-colors whitespace-nowrap cursor-pointer"
+                  className="kinetic-link inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.08em] uppercase text-[#141210] dark:text-[#F2EFE9] border-b border-[#141210]/30 dark:border-white/30 pb-1 hover:border-[#B8925A] transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <span>All 8 builds</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <span className="kinetic-link-inner">
+                    <span>All 8 Builds</span>
+                    <span className="text-[#8C6937] dark:text-[#D6B47C]">All 8 Builds</span>
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#8C6937] dark:text-[#D6B47C]" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
             {/* Architectural Progress Hairline */}
-            <div className="mt-5 h-[1.5px] w-full bg-[#E5DDD0] dark:bg-[#2E2A24] overflow-hidden">
+            <div className="mt-6 h-[1px] w-full bg-[#DFD8CB] dark:bg-[#26221C] overflow-hidden">
               <div
                 ref={progressBarRef}
-                className="h-full w-full origin-left bg-[#C8792A] will-change-transform"
+                className="h-full w-full origin-left bg-[#B8925A] will-change-transform"
                 style={{ transform: 'scaleX(0.2)' }}
               />
             </div>
           </div>
 
           {/* Horizontal Gliding Track */}
-          <div className="w-full overflow-hidden pl-[max(2rem,calc((100vw-1280px)/2+2rem))]">
+          <div className="w-full overflow-hidden pl-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))]">
             <div
               ref={railRef}
-              className="flex items-stretch gap-8 pr-24 will-change-transform"
+              className="flex items-stretch gap-10 pr-28 will-change-transform"
             >
-              {GALLERY_PLATES.map((piece, idx) => renderCard(piece, idx))}
+              {GALLERY_PLATES.map((piece, idx) => renderPlate(piece, idx))}
             </div>
           </div>
         </div>
       </div>
 
       {/* Mobile & Tablet Clean Horizontal Snap Carousel (Zero horizontal page overflow) */}
-      <div className="lg:hidden py-16 px-4 sm:px-6 max-w-[1280px] mx-auto">
+      <div className="lg:hidden py-16 px-4 sm:px-6 max-w-[1320px] mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs font-medium text-[#9A5616] dark:text-[#E29A52] mb-2">
-              Signature Builds · Interactive Wood Swatches
+            <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#8C6937] dark:text-[#D2AF76] mb-2">
+              Signature Builds · Interactive Swatches
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F1C18] dark:text-[#F0ECE4] leading-[1.1]">
-              Swipe through five signature builds—swap timber live.
+            <h2 className="font-serif text-3xl sm:text-4xl font-light tracking-[-0.015em] text-[#141210] dark:text-[#F2EFE9] leading-[1.08]">
+              Five signature builds —{' '}
+              <span className="italic text-[#8C6937] dark:text-[#D6B47C]">swap timber live.</span>
             </h2>
           </div>
 
           <button
             type="button"
             onClick={() => onNavigate('portfolio')}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9A5616] dark:text-[#E29A52] self-start sm:self-auto whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.08em] uppercase text-[#8C6937] dark:text-[#D6B47C] self-start sm:self-auto whitespace-nowrap"
           >
-            <span>All 8 builds</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <span>All 8 Builds</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
 
         <div
           ref={mobileRailRef}
-          className="flex items-stretch gap-5 overflow-x-auto snap-x snap-mandatory pb-4 -mx-4 px-4 sm:mx-0 sm:px-0"
+          className="flex items-stretch gap-6 overflow-x-auto snap-x snap-mandatory pb-4 -mx-4 px-4 sm:mx-0 sm:px-0"
         >
-          {GALLERY_PLATES.map((piece, idx) => renderCard(piece, idx))}
+          {GALLERY_PLATES.map((piece, idx) => renderPlate(piece, idx))}
         </div>
       </div>
     </section>

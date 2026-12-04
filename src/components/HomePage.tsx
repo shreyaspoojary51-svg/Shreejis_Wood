@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Box, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin, ShieldCheck, X } from 'lucide-react';
 import {
   BUSINESS_FACTS,
   IMAGES,
@@ -10,6 +10,7 @@ import {
 import { EstimatorCategoryId, FinishId } from '../utils/estimator';
 import { computeHeroScrollTransforms } from '../utils/woodAtelier';
 import { computeSunsetScrollState } from '../utils/sensoryEffects';
+import { ArchitecturalManifestoBand } from './ArchitecturalManifestoBand';
 import { HorizontalCollectionGallery } from './HorizontalCollectionGallery';
 import { WoodJoineryAtelier3D } from './WoodJoineryAtelier3D';
 import { CraftNarrativeScroll } from './CraftNarrativeScroll';
@@ -28,35 +29,78 @@ const HERO_MOODS: Record<
   { label: string; imgFilter: string; sunGradient: string; baseSunOpacity: number }
 > = {
   sunlit: {
-    label: 'Sunlit Teak',
-    imgFilter: 'contrast(1.02) saturate(1.04)',
+    label: 'By Day',
+    imgFilter: 'contrast(1.03) saturate(1.03)',
     sunGradient:
-      'radial-gradient(68% 60% at 78% 22%, rgba(236, 154, 72, 0.52) 0%, rgba(200, 121, 42, 0.22) 45%, transparent 76%)',
-    baseSunOpacity: 0.16,
+      'radial-gradient(66% 58% at 76% 24%, rgba(226, 178, 114, 0.42) 0%, rgba(184, 146, 90, 0.16) 46%, transparent 76%)',
+    baseSunOpacity: 0.15,
   },
   'golden-sunset': {
-    label: 'Golden Sunset',
-    imgFilter: 'sepia(0.18) saturate(1.22) contrast(1.06) brightness(0.98)',
+    label: 'Golden Hour',
+    imgFilter: 'sepia(0.16) saturate(1.18) contrast(1.06) brightness(0.96)',
     sunGradient:
-      'radial-gradient(74% 66% at 82% 28%, rgba(246, 146, 56, 0.72) 0%, rgba(200, 102, 28, 0.32) 46%, transparent 78%)',
-    baseSunOpacity: 0.36,
+      'radial-gradient(72% 64% at 80% 30%, rgba(238, 152, 72, 0.64) 0%, rgba(184, 112, 42, 0.26) 46%, transparent 78%)',
+    baseSunOpacity: 0.34,
   },
   'smoked-evening': {
-    label: 'Evening Walnut',
-    imgFilter: 'contrast(1.12) brightness(0.82) saturate(0.92)',
+    label: 'By Night',
+    imgFilter: 'contrast(1.12) brightness(0.76) saturate(0.88)',
     sunGradient:
-      'radial-gradient(62% 58% at 74% 34%, rgba(224, 156, 86, 0.44) 0%, rgba(154, 86, 22, 0.16) 45%, transparent 74%)',
+      'radial-gradient(58% 54% at 72% 38%, rgba(210, 165, 102, 0.36) 0%, rgba(132, 86, 36, 0.14) 46%, transparent 74%)',
     baseSunOpacity: 0.22,
   },
 };
 
+interface HeroRoomHotspot {
+  id: string;
+  label: string;
+  species: string;
+  priceRange: string;
+  dimensions: string;
+  category: EstimatorCategoryId;
+  leftPct: string;
+  topPct: string;
+}
+
+const HERO_ROOM_HOTSPOTS: HeroRoomHotspot[] = [
+  {
+    id: 'hero-sofa',
+    label: 'Kasheli 3-Seater Sofa',
+    species: 'Solid Burma Teak · Unbleached Linen',
+    priceRange: '₹58,000 – ₹78,000',
+    dimensions: '7.0 × 3.0 ft',
+    category: 'sofa',
+    leftPct: '59%',
+    topPct: '56%',
+  },
+  {
+    id: 'hero-table',
+    label: 'Solid Plank Center Table',
+    species: '1.5" Kiln-Seasoned Heartwood',
+    priceRange: '₹26,000 – ₹38,000',
+    dimensions: '4.0 × 2.5 ft',
+    category: 'dining',
+    leftPct: '53%',
+    topPct: '72%',
+  },
+  {
+    id: 'hero-console',
+    label: 'Bespoke Side Console',
+    species: 'Hand-Rubbed Satin Teak Finish',
+    priceRange: '₹32,000 – ₹46,000',
+    dimensions: '4.5 × 1.5 ft',
+    category: 'tv-unit',
+    leftPct: '77%',
+    topPct: '50%',
+  },
+];
+
 const SUNBEAM_MOTES = [
-  { left: '62%', top: '28%', size: 3, dur: '9.5s', delay: '0s' },
-  { left: '74%', top: '42%', size: 2.5, dur: '11s', delay: '1.8s' },
-  { left: '81%', top: '24%', size: 3.5, dur: '8.5s', delay: '3.2s' },
-  { left: '68%', top: '54%', size: 2, dur: '10.5s', delay: '4.6s' },
-  { left: '86%', top: '48%', size: 3, dur: '12s', delay: '2.4s' },
-  { left: '56%', top: '38%', size: 2, dur: '9s', delay: '5.5s' },
+  { left: '62%', top: '26%', size: 2.5, dur: '10.5s', delay: '0s' },
+  { left: '74%', top: '40%', size: 2, dur: '12s', delay: '1.8s' },
+  { left: '82%', top: '22%', size: 3, dur: '9.5s', delay: '3.2s' },
+  { left: '68%', top: '52%', size: 2, dur: '11.5s', delay: '4.6s' },
+  { left: '86%', top: '46%', size: 2.5, dur: '13s', delay: '2.4s' },
 ];
 
 interface HomePageProps {
@@ -79,6 +123,7 @@ export function HomePage({
   onOpenBooking,
 }: HomePageProps) {
   const [heroMood, setHeroMood] = useState<HeroMoodId>('sunlit');
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroMediaRef = useRef<HTMLDivElement | null>(null);
   const heroSunsetRef = useRef<HTMLDivElement | null>(null);
@@ -114,7 +159,7 @@ export function HomePage({
       if (heroSunsetRef.current) {
         const moodBase = HERO_MOODS[heroMood].baseSunOpacity;
         heroSunsetRef.current.style.opacity = String(
-          Math.min(0.75, moodBase + sunset.warmOverlayOpacity * 0.65)
+          Math.min(0.7, moodBase + sunset.warmOverlayOpacity * 0.55)
         );
         heroSunsetRef.current.style.transform = `translate3d(0, ${sunset.sunGlowTranslateY}px, 0) scale(${sunset.sunGlowScale})`;
       }
@@ -146,13 +191,14 @@ export function HomePage({
   };
 
   const activeMood = HERO_MOODS[heroMood];
+  const activeHotspot = HERO_ROOM_HOTSPOTS.find((h) => h.id === activeHotspotId) ?? null;
 
   return (
-    <div className="bg-[#FAF8F3] dark:bg-[#161411]">
-      {/* 1. SCROLL-SCRUBBED FULL-BLEED ARCHITECTURAL HERO */}
+    <div className="bg-[#F4F1EA] dark:bg-[#0E0D0B]">
+      {/* 1. CINEMA-FIRST ARCHITECTURAL HERO (ERA Residence × Oryzo.ai Framing) */}
       <section
         ref={heroSectionRef}
-        className="relative min-h-[88svh] flex flex-col justify-between overflow-hidden bg-[#181512] pt-20 sm:pt-24"
+        className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#0E0D0B] pt-20 sm:pt-24"
       >
         <div
           ref={heroMediaRef}
@@ -163,15 +209,16 @@ export function HomePage({
             alt="Handcrafted solid Burma teak sofa and center table in a sunlit Indian living room"
             referrerPolicy="no-referrer"
             style={{ filter: activeMood.imgFilter }}
-            className="w-full h-full object-cover object-center transition-[filter] duration-500"
+            className="w-full h-full object-cover object-center transition-[filter] duration-700"
+          />
+          {/* Measured Architectural Scrims — Keeps Right Living Room Luminous While Guaranteeing Left Contrast */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#0E0D0B]/92 via-[#0E0D0B]/28 to-[#0E0D0B]/40"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#161411]/94 via-[#161411]/46 to-[#161411]/35"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#161411]/84 via-[#161411]/42 to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-[#0E0D0B]/84 via-[#0E0D0B]/38 to-transparent"
           />
           {/* Golden-Hour Sunset Scroll Architectural Light Sweep */}
           <div
@@ -181,14 +228,14 @@ export function HomePage({
               opacity: activeMood.baseSunOpacity,
               background: activeMood.sunGradient,
             }}
-            className="absolute inset-0 will-change-transform mix-blend-screen pointer-events-none transition-[background] duration-500"
+            className="absolute inset-0 will-change-transform mix-blend-screen pointer-events-none transition-[background] duration-700"
           />
-          {/* Subtle Floating Golden Timber-Dust Motes in Sunbeam */}
+          {/* Whisper-Subtle Sunbeam Dust Motes */}
           <div aria-hidden="true" className="hidden sm:block pointer-events-none absolute inset-0 overflow-hidden">
             {SUNBEAM_MOTES.map((mote, i) => (
               <span
                 key={i}
-                className="sunbeam-mote absolute rounded-full bg-[#F5CFA0]/75 blur-[0.5px]"
+                className="sunbeam-mote absolute rounded-full bg-[#EFE0C6]/65 blur-[0.5px]"
                 style={
                   {
                     left: mote.left,
@@ -204,30 +251,120 @@ export function HomePage({
           </div>
         </div>
 
+        {/* Desktop Concentric Spatial Room Hotspots (Inspired by ERA Residence) */}
+        <div className="hidden lg:block absolute inset-0 z-20 pointer-events-none">
+          {HERO_ROOM_HOTSPOTS.map((spot) => {
+            const isSelected = activeHotspotId === spot.id;
+            return (
+              <div
+                key={spot.id}
+                style={{ left: spot.leftPct, top: spot.topPct }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto"
+              >
+                <button
+                  type="button"
+                  data-testid={`hero-hotspot-${spot.id}`}
+                  aria-expanded={isSelected}
+                  aria-label={`Inspect ${spot.label}: ${spot.priceRange}`}
+                  onClick={() => setActiveHotspotId(isSelected ? null : spot.id)}
+                  className="relative w-9 h-9 flex items-center justify-center cursor-pointer group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D2AF76] rounded-full"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="hotspot-halo absolute inset-0 rounded-full border border-[#F4F1EA]/55"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`relative w-6 h-6 rounded-full border transition-all duration-300 flex items-center justify-center ${
+                      isSelected
+                        ? 'border-[#D2AF76] bg-[#0E0D0B]/90 scale-110'
+                        : 'border-[#F4F1EA]/85 bg-[#0E0D0B]/40 group-hover:border-[#D2AF76] group-hover:scale-110'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        isSelected ? 'bg-[#D2AF76]' : 'bg-[#F4F1EA]'
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+
+          {/* Editorial Specimen Popover for Selected Room Hotspot */}
+          {activeHotspot && (
+            <div
+              data-testid="hero-hotspot-popover"
+              style={{
+                left: `min(74%, ${activeHotspot.leftPct})`,
+                top: activeHotspot.topPct,
+              }}
+              className="absolute translate-x-7 -translate-y-1/2 pointer-events-auto w-64 bg-[#0E0D0B]/94 border border-[#D2AF76]/45 rounded-[2px] p-4 text-[#F4F1EA] shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-2 mb-1.5">
+                <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#D2AF76]">
+                  {activeHotspot.dimensions}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveHotspotId(null)}
+                  aria-label="Close room specification"
+                  className="text-[#ABA396] hover:text-white cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+              <p className="font-serif text-xl font-normal leading-snug">{activeHotspot.label}</p>
+              <p className="text-[11px] text-[#C6BEB2] mt-1">{activeHotspot.species}</p>
+              <div className="mt-3 pt-2.5 border-t border-white/12 flex items-center justify-between gap-2">
+                <span className="font-mono text-xs text-[#F4F1EA] tabular-nums">
+                  {activeHotspot.priceRange}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onStartEstimate(activeHotspot.category)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#D2AF76] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Price</span>
+                  <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Main Hero Typography & Editorial Action Zone */}
         <div
           ref={heroContentRef}
-          className="relative z-10 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-8 sm:py-14 will-change-transform flex flex-col lg:flex-row lg:items-end justify-between gap-8"
+          className="relative z-10 max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-10 my-auto py-10 sm:py-16 will-change-transform flex flex-col lg:flex-row lg:items-end justify-between gap-10 pointer-events-none"
         >
-          <div className="max-w-3xl">
-            <p className="editorial-reveal text-xs sm:text-sm font-medium text-[#E8B178] mb-4">
-              Kasheli &amp; Dargah Rd, Bhiwandi · Solid Timber Craftsmanship Since 2000
-            </p>
+          <div className="max-w-2xl pointer-events-auto">
+            <div className="editorial-reveal flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-[#D6B47C] mb-6">
+              <span>Kasheli &amp; Dargah Rd, Bhiwandi</span>
+              <span aria-hidden="true" className="h-[1px] w-8 bg-[#D6B47C]/50" />
+              <span>Est. {BUSINESS_FACTS.justdialEstYear}</span>
+            </div>
 
-            <h1 className="editorial-reveal-delay-1 font-serif text-[clamp(2.65rem,5.2vw,4.65rem)] font-semibold text-[#FAF8F3] leading-[1.04] tracking-tight mb-6">
-              Honest solid-wood furniture, crafted to your room.
+            <h1 className="editorial-reveal-delay-1 font-serif text-[clamp(3.1rem,6vw,5.65rem)] font-light text-[#F4F1EA] leading-[0.98] tracking-[-0.025em] mb-7">
+              Honest solid-wood,
+              <span className="block italic font-light text-[#EAE0CE] mt-1">
+                crafted to your room.
+              </span>
             </h1>
 
-            <p className="editorial-reveal-delay-2 text-base sm:text-lg text-[#EAE4DA]/90 leading-relaxed max-w-2xl mb-9">
-              Factory-direct seasoned Sheesham and Burma Teak furniture—with exact timber
-              disclosed in writing, transparent budget ranges, and a 5-year structural warranty
-              across Bhiwandi, Thane, Kalyan, and Mumbai.
+            <p className="editorial-reveal-delay-2 text-sm sm:text-[16px] font-light text-[#E4DDD2]/88 leading-relaxed max-w-lg mb-10">
+              Factory-direct seasoned Sheesham and Burma Teak — exact timber disclosed in writing,
+              transparent budgets, and a 5-year structural warranty across Bhiwandi, Thane, Kalyan,
+              and Mumbai.
             </p>
 
-            <div className="editorial-reveal-delay-2 flex flex-wrap items-center gap-4 sm:gap-6">
+            {/* Disciplined Focal Hierarchy: 1 Sculptural Primary CTA + 1 Kinetic Hairline Link */}
+            <div className="editorial-reveal-delay-2 flex flex-wrap items-center gap-6 sm:gap-8">
               <button
                 type="button"
                 onClick={() => onStartEstimate('sofa')}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm sm:text-[15px] font-semibold transition-transform duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-3 px-7 py-4 rounded-[2px] bg-[#F4F1EA] hover:bg-[#D6B47C] text-[#141210] text-xs sm:text-[13px] font-semibold tracking-[0.06em] uppercase transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Estimate Your Cost in 60s</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -236,32 +373,26 @@ export function HomePage({
               <button
                 type="button"
                 onClick={handleJumpToAtelier}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-md border border-white/28 hover:border-[#E8B178] text-sm sm:text-[15px] font-medium text-[#FAF8F3] hover:text-[#E8B178] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="kinetic-link group inline-flex items-center gap-2 py-2 text-xs sm:text-[13px] font-medium tracking-[0.06em] uppercase text-[#F4F1EA] border-b border-white/35 hover:border-[#D6B47C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Box className="w-4 h-4" aria-hidden="true" />
-                <span>Inspect 3D Joinery Studio</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('portfolio')}
-                className="inline-flex items-center gap-2 py-3 text-sm sm:text-[15px] font-medium text-[#FAF8F3]/90 hover:text-[#E8B178] border-b border-white/35 hover:border-[#E8B178] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Real Projects</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <span className="kinetic-link-inner">
+                  <span>Inspect 3D Joinery Studio</span>
+                  <span className="text-[#D6B47C]">Inspect 3D Joinery Studio</span>
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#D6B47C]" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Unobtrusive Architectural Ambiance Light Switcher (Desktop Bottom-Right of Hero) */}
-          <div className="hidden lg:flex flex-col items-end gap-2 shrink-0 pb-1">
-            <span className="font-mono text-[10px] tracking-wider text-[#D4CCC0]/80">
-              19.2813° N, 73.0483° E · LIVE ROOM LIGHT
+          {/* Right Editorial Utility: ERA-Style Minimalist BY DAY — GOLDEN HOUR — BY NIGHT Switcher */}
+          <div className="hidden lg:flex flex-col items-end gap-4 shrink-0 pb-1 pointer-events-auto">
+            <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#D6CFC4]/70">
+              Room Light · Tap Circles to Inspect Pieces
             </span>
             <div
               role="group"
               aria-label="Hero Living Room Ambiance"
-              className="inline-flex items-center gap-1 p-1 rounded-md liquid-glass border border-white/15"
+              className="inline-flex items-center gap-5 border-b border-white/18 pb-2"
             >
               {(Object.keys(HERO_MOODS) as HeroMoodId[]).map((id) => {
                 const active = heroMood === id;
@@ -272,10 +403,10 @@ export function HomePage({
                     aria-pressed={active}
                     data-testid={`hero-mood-${id}`}
                     onClick={() => setHeroMood(id)}
-                    className={`px-3 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`relative pb-2 -mb-[9px] border-b text-[11px] font-mono tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#C8792A] text-white'
-                        : 'text-[#EAE4DA]/80 hover:text-white'
+                        ? 'border-[#D6B47C] text-[#F4F1EA]'
+                        : 'border-transparent text-[#CFC7BA]/65 hover:text-[#F4F1EA]'
                     }`}
                   >
                     {HERO_MOODS[id].label}
@@ -286,56 +417,74 @@ export function HomePage({
           </div>
         </div>
 
-        {/* Full-Width 4-Column Interactive Specular Liquid Glass Proof Strip (Verified Public Facts Only) */}
+        {/* Flush Architectural Hairline Proof Ledger + Scroll Cue */}
         <div
           ref={proofStripRef}
           onPointerMove={handleProofStripPointerMove}
-          className="relative z-10 border-t border-white/18 liquid-glass liquid-glass-interactive overflow-hidden"
+          className="relative z-10 border-t border-white/14 bg-[#0E0D0B]/72 backdrop-blur-md liquid-glass-interactive overflow-hidden"
         >
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-[#FAF8F3]">
-            <div>
-              <p className="font-serif text-2xl sm:text-3xl font-semibold tabular-nums">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-5 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-5 lg:gap-0 items-center text-[#F4F1EA]">
+            <div className="lg:col-span-3 lg:pr-6 lg:border-r lg:border-white/10">
+              <p className="font-serif text-2xl sm:text-[28px] font-light tabular-nums leading-none">
                 Est. {BUSINESS_FACTS.justdialEstYear}
               </p>
-              <p className="text-xs text-[#D1C9BC] mt-0.5">
+              <p className="text-[11px] text-[#BFB7AA] mt-1.5">
                 Justdial record · 10+ yrs IndiaMART
               </p>
             </div>
-            <div>
-              <p className="font-serif text-2xl sm:text-3xl font-semibold tabular-nums">
+            <div className="lg:col-span-3 lg:px-6 lg:border-r lg:border-white/10">
+              <p className="font-serif text-2xl sm:text-[28px] font-light tabular-nums leading-none">
                 {BUSINESS_FACTS.justdialRating}★ · ~{BUSINESS_FACTS.justdialReviewsCount}
               </p>
-              <p className="text-xs text-[#D1C9BC] mt-0.5">
+              <p className="text-[11px] text-[#BFB7AA] mt-1.5">
                 Public Justdial customer reviews
               </p>
             </div>
-            <div>
-              <p className="font-serif text-2xl sm:text-3xl font-semibold tabular-nums">
+            <div className="lg:col-span-3 lg:px-6 lg:border-r lg:border-white/10">
+              <p className="font-serif text-2xl sm:text-[28px] font-light tabular-nums leading-none">
                 {BUSINESS_FACTS.justdialPhotoCount}+ Photos
               </p>
-              <p className="text-xs text-[#D1C9BC] mt-0.5">
+              <p className="text-[11px] text-[#BFB7AA] mt-1.5">
                 Real workshop &amp; home installations
               </p>
             </div>
-            <div>
-              <p className="font-serif text-2xl sm:text-3xl font-semibold tabular-nums">
+            <div className="lg:col-span-2 lg:px-6">
+              <p className="font-serif text-2xl sm:text-[28px] font-light tabular-nums leading-none">
                 5 Years
               </p>
-              <p className="text-xs text-[#D1C9BC] mt-0.5">
-                Written frame warranty &amp; wood disclosure
+              <p className="text-[11px] text-[#BFB7AA] mt-1.5">
+                Written warranty &amp; wood disclosure
               </p>
+            </div>
+            {/* Quiet Architectural Scroll Cue */}
+            <div className="hidden lg:flex lg:col-span-1 justify-end items-center gap-2.5">
+              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#BFB7AA]">
+                Scroll
+              </span>
+              <span
+                aria-hidden="true"
+                className="relative w-[1px] h-8 bg-white/15 overflow-hidden block"
+              >
+                <span className="scroll-cue-beam absolute inset-x-0 top-0 h-1/2 bg-[#D6B47C]" />
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. SCROLL-PINNED HORIZONTAL ARCHITECTURAL COLLECTION CORRIDOR */}
+      {/* 2. EDITORIAL MANIFESTO & PROVENANCE MARQUEE (ERA Residence Architectural Cadence) */}
+      <ArchitecturalManifestoBand
+        onNavigate={onNavigate}
+        onOpenBooking={onOpenBooking}
+      />
+
+      {/* 3. SCROLL-PINNED HORIZONTAL ARCHITECTURAL COLLECTION CORRIDOR */}
       <HorizontalCollectionGallery
         onNavigate={onNavigate}
         onStartEstimate={(cat) => onStartEstimate(cat)}
       />
 
-      {/* 3. INTERACTIVE 3-PIECE 3D SOLID TIMBER, JOINERY, SCALE & X-RAY CAD STUDIO (THREE.JS WEBGL) */}
+      {/* 4. INTERACTIVE 3-PIECE 3D SOLID TIMBER, JOINERY, SCALE & X-RAY CAD STUDIO (THREE.JS WEBGL) */}
       <WoodJoineryAtelier3D
         onQuoteSelection={(wood, finish, category, dimensions) =>
           onStartEstimate(category ?? 'dining', {
@@ -347,76 +496,86 @@ export function HomePage({
         }
       />
 
-      {/* 4. SCROLL-DRIVEN 5-CHAPTER WORKSHOP CRAFT NARRATIVE (LIQUID AMBER POUR SCROLL) */}
+      {/* 5. SCROLL-DRIVEN 5-CHAPTER WORKSHOP CRAFT NARRATIVE (LIQUID AMBER POUR SCROLL) */}
       <CraftNarrativeScroll onOpenEstimator={() => onStartEstimate('sofa')} />
 
-      {/* 5. INTERACTIVE 3D BOOK FLIP CRAFT MONOGRAPH */}
+      {/* 6. INTERACTIVE 3D BOOK FLIP CRAFT MONOGRAPH */}
       <BookFlipMonograph
         onOpenBooking={onOpenBooking}
         onStartEstimate={() => onStartEstimate('dining')}
       />
 
-      {/* 6. WORKSHOP TORCHLIGHT (FLASHLIGHT MODE) + GLASS SHATTER VENEER MYTH-BUSTER */}
+      {/* 7. WORKSHOP TORCHLIGHT (FLASHLIGHT MODE) + GLASS SHATTER VENEER MYTH-BUSTER */}
       <TorchlightGrainInspector
         onOpenBooking={onOpenBooking}
         onNavigateMaterials={() => onNavigate('materials')}
       />
 
-      {/* 7. BEFORE & AFTER FURNITURE POLISHING & RESTORATION SHOWCASE (POND RIPPLE) */}
+      {/* 8. BEFORE & AFTER FURNITURE POLISHING & RESTORATION SHOWCASE (POND RIPPLE) */}
       <section
         id="restoration-showcase"
         aria-labelledby="restoration-heading"
-        className="py-20 sm:py-28 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8"
+        className="py-24 sm:py-32 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-5 space-y-5">
-            <p className="text-xs font-medium text-[#9A5616] dark:text-[#E29A52]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="lg:col-span-5 space-y-6">
+            <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D2AF76]">
               Heritage Polishing &amp; Restoration · Est. 2000
             </p>
             <h2
               id="restoration-heading"
-              className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1F1C18] dark:text-[#F0ECE4] leading-[1.1]"
+              className="font-serif text-4xl sm:text-5xl font-light tracking-[-0.02em] text-[#141210] dark:text-[#F2EFE9] leading-[1.06]"
             >
-              Don&apos;t replace real heirloom timber—restore it.
+              Don&apos;t replace heirloom timber —{' '}
+              <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">
+                restore it.
+              </span>
             </h2>
-            <p className="text-[15px] leading-relaxed text-[#4E4840] dark:text-[#C4BCB0]">
+            <p className="text-[15px] leading-relaxed text-[#524C44] dark:text-[#BDB5A8]">
               Before expanding into full-room furniture manufacturing, Shreeji&apos;s Wood earned
               its reputation across Bhiwandi and Thane for specialist furniture polishing. We strip
               sun-damaged lacquer, tighten loose joints, and hand-rub 5 coats of satin oil or
               melamine in 3 to 5 days.
             </p>
 
-            <dl className="grid grid-cols-2 gap-6 py-5 border-y border-[#E5DDD0] dark:border-[#2E2A24]">
+            <dl className="grid grid-cols-2 gap-6 py-5 border-y border-[#DFD8CB] dark:border-[#26221C]">
               <div>
-                <dt className="text-xs text-[#6B6257] dark:text-[#ABA396]">Typical Restoration</dt>
-                <dd className="font-mono text-base font-medium text-[#1F1C18] dark:text-[#F0ECE4] tabular-nums mt-1">
+                <dt className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#736B60] dark:text-[#9F978C]">
+                  Typical Restoration
+                </dt>
+                <dd className="font-mono text-base font-medium text-[#141210] dark:text-[#F2EFE9] tabular-nums mt-1.5">
                   ₹12,000 – ₹28,000
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#6B6257] dark:text-[#ABA396]">Turnaround Window</dt>
-                <dd className="font-mono text-base font-medium text-[#1F1C18] dark:text-[#F0ECE4] tabular-nums mt-1">
+                <dt className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#736B60] dark:text-[#9F978C]">
+                  Turnaround Window
+                </dt>
+                <dd className="font-mono text-base font-medium text-[#141210] dark:text-[#F2EFE9] tabular-nums mt-1.5">
                   3 – 5 Days
                 </dd>
               </div>
             </dl>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-wrap items-center gap-6 pt-1">
               <button
                 type="button"
                 onClick={() => onStartEstimate('polishing')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-[2px] bg-[#141210] dark:bg-[#F4F1EA] hover:bg-[#8C6937] dark:hover:bg-[#D6B47C] text-[#F4F1EA] dark:text-[#141210] text-xs font-semibold tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Estimate Polishing Cost</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={() => onOpenBooking('Heirloom Furniture Polishing Inspection')}
-                className="text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] hover:text-[#9A5616] dark:hover:text-[#E29A52] underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
+                className="kinetic-link text-xs font-medium tracking-[0.06em] uppercase text-[#141210] dark:text-[#F2EFE9] border-b border-[#141210]/30 dark:border-white/30 pb-1 hover:border-[#B8925A] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Book on-site inspection
+                <span className="kinetic-link-inner">
+                  <span>Book On-Site Inspection</span>
+                  <span className="text-[#8C6937] dark:text-[#D6B47C]">Book On-Site Inspection</span>
+                </span>
               </button>
             </div>
           </div>
@@ -427,10 +586,10 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 8. FULL-HOME SOLID-WOOD PACKAGE & HONEST VALUE COMPARISON STUDIO */}
+      {/* 9. FULL-HOME SOLID-WOOD PACKAGE & HONEST VALUE COMPARISON STUDIO */}
       <HomePackageStudio onOpenBooking={onOpenBooking} />
 
-      {/* 9. ARCHITECTURAL ROOM-FIT & APARTMENT LIFT-CLEARANCE BLUEPRINT STUDIO */}
+      {/* 10. ARCHITECTURAL ROOM-FIT & APARTMENT LIFT-CLEARANCE BLUEPRINT STUDIO */}
       <RoomFitStudio
         onLoadIntoEstimator={(category, dims) =>
           onStartEstimate(category, { lengthFt: dims.lengthFt, depthFt: dims.depthFt })
@@ -438,68 +597,74 @@ export function HomePage({
         onOpenBooking={onOpenBooking}
       />
 
-      {/* 10. STUDIO ARCHIVE PHOTO TRAIL + FOLLOW-TEXT STAGE */}
+      {/* 11. STUDIO ARCHIVE PHOTO TRAIL + FOLLOW-TEXT STAGE */}
       <StudioArchiveTrailStage onNavigate={onNavigate} />
 
-      {/* 11. BUYER QUESTIONS ANSWERED OPENLY (MIRRORS SCHEMA.ORG FAQPAGE) */}
+      {/* 12. BUYER QUESTIONS ANSWERED OPENLY (MIRRORS SCHEMA.ORG FAQPAGE) */}
       <BuyerFaqBand onNavigate={onNavigate} onOpenBooking={onOpenBooking} />
 
-      {/* 12. TRUST & LOCALITY ARCHITECTURE BAND */}
+      {/* 13. TRUST & LOCALITY ARCHITECTURE BAND */}
       <section
         aria-labelledby="trust-band-heading"
-        className="py-20 bg-[#1F1C18] text-[#FAF8F3] border-t border-[#2E2A24]"
+        className="py-24 sm:py-28 bg-[#0E0D0B] text-[#F4F1EA] border-t border-white/10"
       >
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-[#E8B178]">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                <span>Why Bhiwandi &amp; Thane Homeowners Trust Our Kasheli Workshop</span>
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-[#D6B47C]">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Why Bhiwandi &amp; Thane Homeowners Trust Kasheli Direct</span>
               </div>
               <h2
                 id="trust-band-heading"
-                className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1]"
+                className="font-serif text-4xl sm:text-5xl font-light tracking-[-0.02em] leading-[1.06]"
               >
-                Every plank disclosed. Every price range published before you call.
+                Every plank disclosed.{' '}
+                <span className="italic font-light text-[#D6B47C]">
+                  Every range published before you call.
+                </span>
               </h2>
-              <p className="text-[15px] text-[#D4CCC0] leading-relaxed max-w-2xl">
+              <p className="text-[15px] font-light text-[#CFC7BA] leading-relaxed max-w-2xl">
                 Stop guessing whether a showroom sofa hides particle board beneath dark polish.
                 Inspect your unsanded frame in Kasheli, track every workshop milestone on your
                 phone, and receive a written 5-year structural warranty at installation.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-6 pt-2">
                 <button
                   type="button"
                   onClick={() => onOpenBooking('Free Doorstep Measurement Visit')}
-                  className="px-6 py-3.5 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-7 py-3.5 rounded-[2px] bg-[#F4F1EA] hover:bg-[#D6B47C] text-[#141210] text-xs font-semibold tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Book Free Measurement
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('materials')}
-                  className="px-5 py-3.5 rounded-md border border-white/25 hover:border-[#E8B178] text-[#FAF8F3] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-6 py-3.5 rounded-[2px] border border-white/25 hover:border-[#D6B47C] text-[#F4F1EA] text-xs font-medium tracking-[0.06em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Read Warranty &amp; Wood Guide
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('tracker')}
-                  className="text-sm font-medium text-[#E8B178] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="kinetic-link text-xs font-medium tracking-[0.06em] uppercase text-[#D6B47C] pb-0.5 border-b border-[#D6B47C]/40 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Preview Live Order Tracker →
+                  <span className="kinetic-link-inner">
+                    <span>Preview Live Order Tracker →</span>
+                    <span className="text-[#F4F1EA]">Preview Live Order Tracker →</span>
+                  </span>
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-5 border border-white/15 rounded-md p-6 sm:p-7 bg-white/[0.03]">
-              <div className="flex items-center gap-2 text-xs font-medium text-[#E8B178] mb-4">
-                <MapPin className="w-4 h-4" aria-hidden="true" />
+            <div className="lg:col-span-5 border border-white/14 rounded-[2px] p-7 sm:p-8 bg-white/[0.02]">
+              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] uppercase text-[#D6B47C] mb-6">
+                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Direct Workshop Service Areas (MMR)</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-5">
                 {LOCALITY_PROFILES.map((loc) => (
                   <button
                     key={loc.slug}
@@ -507,19 +672,21 @@ export function HomePage({
                     onClick={() => onNavigate('locations')}
                     className="text-left group cursor-pointer"
                   >
-                    <p className="font-serif text-xl text-[#FAF8F3] group-hover:text-[#E8B178] transition-colors">
+                    <p className="font-serif text-xl font-light text-[#F4F1EA] group-hover:text-[#D6B47C] transition-colors">
                       {loc.name}
                     </p>
-                    <p className="text-xs text-[#BDB4A7]">{loc.driveFromWorkshop}</p>
+                    <p className="font-mono text-[11px] text-[#9F978C] mt-0.5">
+                      {loc.driveFromWorkshop}
+                    </p>
                   </button>
                 ))}
               </div>
 
-              <div className="mt-6 pt-5 border-t border-white/12 flex items-center justify-between text-xs text-[#BDB4A7]">
+              <div className="mt-7 pt-5 border-t border-white/12 flex items-center justify-between text-xs text-[#ABA396]">
                 <span>Showroom: Dargah Rd, Bhiwandi 421302</span>
                 <a
                   href={`tel:${BUSINESS_FACTS.primaryPhoneRaw}`}
-                  className="font-mono text-[#FAF8F3] hover:text-[#E8B178]"
+                  className="font-mono text-[#F4F1EA] hover:text-[#D6B47C]"
                 >
                   {BUSINESS_FACTS.primaryPhone}
                 </a>

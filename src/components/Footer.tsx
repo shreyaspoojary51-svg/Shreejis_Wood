@@ -1,5 +1,5 @@
 import React from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { ArrowUp, Moon, Sun } from 'lucide-react';
 import { BUSINESS_FACTS, LOCALITY_PROFILES, PageRoute } from '../data/catalog';
 
 interface FooterProps {
@@ -15,25 +15,51 @@ export function Footer({
   onNavigate,
   onOpenBooking,
 }: FooterProps) {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <footer className="bg-[#F2EDE4] dark:bg-[#12100E] text-[#1F1C18] dark:text-[#E8E2D9] border-t border-[#E2D9C9] dark:border-[#28241E]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#DDD3C3] dark:border-[#28241E]">
-          {/* Brand & Verified NAP */}
-          <div className="lg:col-span-5 space-y-3">
-            <p className="font-serif text-3xl font-semibold tracking-tight">Shreeji&apos;s Wood</p>
-            <p className="text-sm text-[#5A534A] dark:text-[#ABA396] leading-relaxed max-w-sm">
-              Bhiwandi&apos;s honest furniture maker—handcrafted solid Sheesham &amp; Teak
-              furniture, custom interiors, and heritage wood polishing since 2000.
+    <footer className="bg-[#EBE6DC] dark:bg-[#0B0A08] text-[#141210] dark:text-[#EAE4DA] border-t border-[#DCD5C8] dark:border-[#24201B]">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 pt-16 pb-12">
+        {/* Top Row: Quiet Editorial Anchor + Back to Top */}
+        <div className="flex items-center justify-between gap-4 pb-12 border-b border-[#D8D1C4] dark:border-[#24201B]">
+          <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#736B60] dark:text-[#9F978C]">
+            Kasheli &amp; Dargah Rd, Bhiwandi · Solid Timber Atelier Since {BUSINESS_FACTS.justdialEstYear}
+          </p>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="kinetic-link inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] uppercase text-[#141210] dark:text-[#EAE4DA] hover:text-[#8C6937] dark:hover:text-[#D6B47C] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <span className="kinetic-link-inner">
+              <span>Back to Top</span>
+              <span className="text-[#8C6937] dark:text-[#D6B47C]">Back to Top</span>
+            </span>
+            <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Middle Architectural Directory Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 py-14 border-b border-[#D8D1C4] dark:border-[#24201B]">
+          {/* Verified NAP & Direct Desk */}
+          <div className="lg:col-span-5 space-y-4">
+            <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#736B60] dark:text-[#9F978C]">
+              Direct Workshop Desk
             </p>
-            <address className="not-italic text-xs text-[#5A534A] dark:text-[#ABA396] space-y-1 pt-2 leading-relaxed">
+            <p className="font-serif text-2xl sm:text-3xl font-light leading-snug max-w-md">
+              Handcrafted solid Sheesham &amp; Teak furniture, bespoke interiors, and heritage
+              polishing —{' '}
+              <span className="italic text-[#8C6937] dark:text-[#D6B47C]">direct from Kasheli.</span>
+            </p>
+            <address className="not-italic text-xs text-[#5C564E] dark:text-[#ABA396] space-y-1.5 pt-2 leading-relaxed">
               <p>{BUSINESS_FACTS.address}</p>
-              <p className="font-mono text-[#1F1C18] dark:text-[#F0ECE4]">
-                <a href={`tel:${BUSINESS_FACTS.primaryPhoneRaw}`} className="hover:underline">
+              <p className="font-mono text-sm text-[#141210] dark:text-[#F2EFE9] pt-1">
+                <a href={`tel:${BUSINESS_FACTS.primaryPhoneRaw}`} className="hover:text-[#8C6937] dark:hover:text-[#D6B47C]">
                   {BUSINESS_FACTS.primaryPhone}
                 </a>{' '}
-                ·{' '}
-                <a href="tel:7770005157" className="hover:underline">
+                <span className="opacity-40 mx-1">·</span>{' '}
+                <a href="tel:7770005157" className="hover:text-[#8C6937] dark:hover:text-[#D6B47C]">
                   {BUSINESS_FACTS.secondaryPhone}
                 </a>
               </p>
@@ -44,16 +70,16 @@ export function Footer({
           </div>
 
           {/* Site Navigation */}
-          <div className="lg:col-span-3 space-y-3">
-            <h2 className="text-xs font-semibold text-[#6B6257] dark:text-[#ABA396]">
-              Explore Workshop
+          <div className="lg:col-span-3 space-y-4">
+            <h2 className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#736B60] dark:text-[#9F978C]">
+              Explore Atelier
             </h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2.5 text-sm font-light">
               <li>
                 <button
                   type="button"
                   onClick={() => onNavigate('portfolio')}
-                  className="hover:text-[#9A5616] dark:hover:text-[#E29A52] cursor-pointer"
+                  className="hover:text-[#8C6937] dark:hover:text-[#D6B47C] transition-colors cursor-pointer"
                 >
                   Portfolio &amp; Case Studies
                 </button>
@@ -62,7 +88,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate('estimator')}
-                  className="hover:text-[#9A5616] dark:hover:text-[#E29A52] cursor-pointer"
+                  className="hover:text-[#8C6937] dark:hover:text-[#D6B47C] transition-colors cursor-pointer"
                 >
                   60-Second Budget Estimator
                 </button>
@@ -71,7 +97,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate('materials')}
-                  className="hover:text-[#9A5616] dark:hover:text-[#E29A52] cursor-pointer"
+                  className="hover:text-[#8C6937] dark:hover:text-[#D6B47C] transition-colors cursor-pointer"
                 >
                   Wood Guide &amp; 5-Year Warranty
                 </button>
@@ -80,7 +106,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() => onNavigate('tracker')}
-                  className="hover:text-[#9A5616] dark:hover:text-[#E29A52] cursor-pointer"
+                  className="hover:text-[#8C6937] dark:hover:text-[#D6B47C] transition-colors cursor-pointer"
                 >
                   Client Order Tracker &amp; Trade Desk
                 </button>
@@ -89,7 +115,7 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() => onOpenBooking('General Furniture Consultation')}
-                  className="hover:text-[#9A5616] dark:hover:text-[#E29A52] cursor-pointer"
+                  className="hover:text-[#8C6937] dark:hover:text-[#D6B47C] transition-colors cursor-pointer"
                 >
                   Book Free Measurement
                 </button>
@@ -97,40 +123,40 @@ export function Footer({
             </ul>
           </div>
 
-          {/* Service Areas */}
-          <div className="lg:col-span-4 space-y-3">
-            <h2 className="text-xs font-semibold text-[#6B6257] dark:text-[#ABA396]">
-              Direct Service Areas
+          {/* Service Areas & Theme */}
+          <div className="lg:col-span-4 space-y-4">
+            <h2 className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#736B60] dark:text-[#9F978C]">
+              Direct Service Areas (MMR)
             </h2>
-            <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <div className="flex flex-wrap gap-x-5 gap-y-2.5 text-sm font-light">
               {LOCALITY_PROFILES.map((loc) => (
                 <button
                   key={loc.slug}
                   type="button"
                   onClick={() => onNavigate('locations')}
-                  className="hover:text-[#9A5616] dark:hover:text-[#E29A52] cursor-pointer"
+                  className="hover:text-[#8C6937] dark:hover:text-[#D6B47C] transition-colors cursor-pointer"
                 >
                   {loc.name}
                 </button>
               ))}
             </div>
 
-            <div className="pt-4">
+            <div className="pt-5">
               <button
                 type="button"
                 onClick={onToggleDarkMode}
                 aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-[#D4C9B8] dark:border-[#342F28] text-xs font-medium text-[#1F1C18] dark:text-[#F0ECE4] hover:border-[#C8792A] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] border border-[#CFC7B9] dark:border-[#302B24] text-[11px] font-mono tracking-[0.1em] uppercase text-[#141210] dark:text-[#F2EFE9] hover:border-[#B8925A] transition-colors cursor-pointer"
               >
                 {darkMode ? (
                   <>
-                    <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Light Canvas Mode</span>
+                    <Sun className="w-3.5 h-3.5 text-[#D6B47C]" aria-hidden="true" />
+                    <span>Travertine Light</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Dark Walnut Mode</span>
+                    <Moon className="w-3.5 h-3.5 text-[#8C6937]" aria-hidden="true" />
+                    <span>Obsidian Walnut</span>
                   </>
                 )}
               </button>
@@ -138,13 +164,24 @@ export function Footer({
           </div>
         </div>
 
-        <div className="pt-6 pb-12 sm:pb-2 sm:pr-44 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#6B6257] dark:text-[#8E867B]">
+        {/* Colossal Architectural Signature Wordmark (ERA Residence × Meer Mohsin Monograph Finale) */}
+        <div className="py-10 sm:py-14 border-b border-[#D8D1C4] dark:border-[#24201B] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <p className="font-serif text-[clamp(3.2rem,9.5vw,8.2rem)] font-light tracking-[-0.03em] leading-[0.88] text-[#141210] dark:text-[#F2EFE9] select-none">
+            Shreeji&apos;s <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">Wood</span>
+          </p>
+          <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#736B60] dark:text-[#9F978C] pb-2">
+            ⌘K Quick Jump
+          </p>
+        </div>
+
+        {/* Bottom Quiet Legal Line */}
+        <div className="pt-6 pb-14 sm:pb-2 sm:pr-52 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] text-[#736B60] dark:text-[#8E867B]">
           <p>
             © {new Date().getFullYear()} Shreeji&apos;s Wood, Bhiwandi. All rights reserved.
           </p>
           <p>
-            DPDP Act 2023 privacy-first site · No third-party ad trackers · Directory heritage
-            verified via public records.
+            DPDP Act 2023 privacy-first site · No third-party ad trackers · Public directory
+            heritage verified.
           </p>
         </div>
       </div>

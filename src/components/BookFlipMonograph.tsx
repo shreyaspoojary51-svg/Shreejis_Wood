@@ -100,36 +100,36 @@ interface BookFlipMonographProps {
 
 function LeftPageFolio({ spread }: { spread: MonographSpread }) {
   return (
-    <div className="h-full flex flex-col justify-between p-7 xl:p-10 bg-[#FCF9F3] dark:bg-[#1E1A16] text-[#1F1C18] dark:text-[#F0ECE4] relative overflow-hidden">
+    <div className="h-full flex flex-col justify-between p-7 xl:p-10 bg-[#F9F6F0] dark:bg-[#161411] text-[#141210] dark:text-[#F4F1EA] relative overflow-hidden">
       {/* Subtle inner spine crease gradient */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#1F1C18]/12 dark:from-black/35 to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#141210]/12 dark:from-black/40 to-transparent"
       />
 
       <div>
-        <div className="flex items-center justify-between text-[11px] font-mono text-[#7A7064] dark:text-[#A39A8E] pb-4 border-b border-[#E5DDD0] dark:border-[#302A23]">
+        <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-[#7A7165] dark:text-[#A39A8E] pb-4 border-b border-[#DED8CC] dark:border-white/10">
           <span>{spread.chapterTag}</span>
           <span className="tabular-nums">{spread.folioNumber}</span>
         </div>
 
-        <h3 className="font-serif text-2xl xl:text-[31px] font-semibold leading-[1.12] tracking-tight mt-6 mb-4 text-[#1F1C18] dark:text-[#F4F0E8]">
+        <h3 className="font-serif text-2xl xl:text-[32px] font-light leading-[1.1] tracking-[-0.015em] mt-6 mb-4 text-[#141210] dark:text-[#F4F1EA]">
           {spread.headline}
         </h3>
 
-        <p className="text-sm xl:text-[15px] leading-relaxed text-[#4E4840] dark:text-[#C4BCB0]">
+        <p className="text-sm xl:text-[15px] leading-relaxed text-[#4F4941] dark:text-[#C4BCB0]">
           {spread.narrative}
         </p>
       </div>
 
-      <div className="pt-6 mt-6 border-t border-[#E5DDD0] dark:border-[#302A23]">
+      <div className="pt-6 mt-6 border-t border-[#DED8CC] dark:border-white/10">
         <dl className="grid grid-cols-3 gap-3">
           {spread.facts.map((fact) => (
             <div key={fact.label}>
-              <dt className="text-[10px] font-medium text-[#7A7064] dark:text-[#9E9589]">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7A7165] dark:text-[#9E9589]">
                 {fact.label}
               </dt>
-              <dd className="font-mono text-xs font-medium text-[#1F1C18] dark:text-[#F0ECE4] mt-1 tabular-nums">
+              <dd className="font-mono text-xs font-medium text-[#141210] dark:text-[#F4F1EA] mt-1 tabular-nums">
                 {fact.value}
               </dd>
             </div>
@@ -142,14 +142,14 @@ function LeftPageFolio({ spread }: { spread: MonographSpread }) {
 
 function RightPagePlate({ spread }: { spread: MonographSpread }) {
   return (
-    <div className="h-full flex flex-col justify-between p-7 xl:p-10 bg-[#F7F2E8] dark:bg-[#191612] text-[#1F1C18] dark:text-[#F0ECE4] relative overflow-hidden">
+    <div className="h-full flex flex-col justify-between p-7 xl:p-10 bg-[#EFEAE0] dark:bg-[#12100E] text-[#141210] dark:text-[#F4F1EA] relative overflow-hidden">
       {/* Subtle inner spine crease gradient */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#1F1C18]/14 dark:from-black/40 to-transparent z-10"
+        className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#141210]/14 dark:from-black/45 to-transparent z-10"
       />
 
-      <div className="relative flex-1 min-h-0 rounded-sm overflow-hidden border border-[#E2D9C9] dark:border-[#342F28] bg-[#24201B]">
+      <div className="relative flex-1 min-h-0 rounded-[2px] overflow-hidden border border-[#DED8CC] dark:border-white/10 bg-[#1B1815]">
         <ResilientImage
           src={spread.image}
           alt={spread.imageAlt}
@@ -157,14 +157,14 @@ function RightPagePlate({ spread }: { spread: MonographSpread }) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#161411]/70 via-transparent to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-[#0E0D0B]/75 via-transparent to-transparent"
         />
-        <p className="absolute bottom-3.5 left-4 right-4 text-xs text-[#FAF8F3]/95 leading-snug">
+        <p className="absolute bottom-3.5 left-4 right-4 text-xs text-[#F4F1EA]/95 leading-snug">
           {spread.caption}
         </p>
       </div>
 
-      <div className="pt-4 mt-4 flex items-center justify-between text-[11px] font-mono text-[#6B6257] dark:text-[#ABA396]">
+      <div className="pt-4 mt-4 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-[#6E655A] dark:text-[#ABA396]">
         <span>{spread.workshopStamp}</span>
         <span>Shreeji&apos;s Wood</span>
       </div>
@@ -199,27 +199,28 @@ export function BookFlipMonograph({
     <section
       id="craft-monograph"
       aria-labelledby="monograph-heading"
-      className="py-20 sm:py-28 bg-[#FAF8F3] dark:bg-[#161411] border-t border-[#E5DDD0] dark:border-[#2E2A24]"
+      className="py-24 sm:py-32 bg-[#F4F1EA] dark:bg-[#0E0D0B] border-t border-[#DED8CC] dark:border-white/10"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Header Row */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 text-xs font-medium text-[#9A5616] dark:text-[#E29A52] mb-3">
+            <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.26em] text-[#8C6937] dark:text-[#D6B47C] mb-3">
               <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Interactive Workshop Monograph · Turn Pages to Inspect Standards</span>
+              <span>Interactive Workshop Monograph · Turn Pages</span>
             </p>
             <h2
               id="monograph-heading"
-              className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1F1C18] dark:text-[#F0ECE4] leading-[1.08]"
+              className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-light tracking-[-0.02em] text-[#141210] dark:text-[#F4F1EA] leading-[1.03]"
             >
-              The Shreeji&apos;s Wood Craft Folio.
+              The Shreeji&apos;s Wood{' '}
+              <span className="italic text-[#8C6937] dark:text-[#D6B47C]">craft folio.</span>
             </h2>
           </div>
 
-          {/* Direct Chapter Index Tabs (Zero-Pill Editorial Underline Style) */}
+          {/* Direct Chapter Index Tabs (Zero-Pill Editorial Hairline Style) */}
           <div
-            className="flex flex-wrap items-center gap-5 border-b border-[#E5DDD0] dark:border-[#2E2A24] pb-2"
+            className="flex flex-wrap items-center gap-6 border-b border-[#DED8CC] dark:border-white/10 pb-2"
             role="tablist"
             aria-label="Monograph chapters"
           >
@@ -232,10 +233,10 @@ export function BookFlipMonograph({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => turnTo(idx)}
-                  className={`text-xs sm:text-sm font-medium pb-2 -mb-[9px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`font-mono text-[11px] uppercase tracking-[0.14em] pb-2 -mb-[9px] border-b transition-colors cursor-pointer whitespace-nowrap ${
                     selected
-                      ? 'border-[#C8792A] text-[#1F1C18] dark:text-[#FAF8F3]'
-                      : 'border-transparent text-[#6B6257] dark:text-[#9E9589] hover:text-[#1F1C18] dark:hover:text-[#FAF8F3]'
+                      ? 'border-[#8C6937] dark:border-[#D6B47C] text-[#141210] dark:text-[#F4F1EA]'
+                      : 'border-transparent text-[#6E655A] dark:text-[#9E9589] hover:text-[#141210] dark:hover:text-[#F4F1EA]'
                   }`}
                 >
                   {spread.tabLabel}
@@ -252,16 +253,16 @@ export function BookFlipMonograph({
           data-testid="book-flip-stage"
           data-spread={activeSpread}
           aria-label="Interactive 3D Craft Monograph. Use Left and Right arrow keys or click pages to flip."
-          className="hidden lg:block book-stage outline-none focus-visible:ring-2 focus-visible:ring-[#C8792A] rounded-md"
+          className="hidden lg:block book-stage outline-none focus-visible:ring-2 focus-visible:ring-[#B8925A] rounded-[2px]"
         >
-          <div className="relative w-full h-[490px] rounded-md border border-[#DCD2C1] dark:border-[#342F28] shadow-[0_28px_60px_-24px_rgba(31,28,24,0.28)] dark:shadow-[0_28px_60px_-24px_rgba(0,0,0,0.7)] bg-[#F7F2E8] dark:bg-[#191612]">
+          <div className="relative w-full h-[495px] rounded-[2px] border border-[#DED8CC] dark:border-white/12 shadow-[0_28px_60px_-24px_rgba(20,18,16,0.22)] dark:shadow-[0_28px_60px_-24px_rgba(0,0,0,0.75)] bg-[#EFEAE0] dark:bg-[#12100E]">
             {/* Static Left Base (Spread 0 Left Folio) */}
-            <div className="absolute top-0 bottom-0 left-0 w-1/2 overflow-hidden rounded-l-md border-r border-[#E2D9C9] dark:border-[#2E2A24]">
+            <div className="absolute top-0 bottom-0 left-0 w-1/2 overflow-hidden rounded-l-[2px] border-r border-[#DED8CC] dark:border-white/10">
               <LeftPageFolio spread={MONOGRAPH_SPREADS[0]} />
             </div>
 
             {/* Static Right Base (Final Spread Right Plate) */}
-            <div className="absolute top-0 bottom-0 right-0 w-1/2 overflow-hidden rounded-r-md">
+            <div className="absolute top-0 bottom-0 right-0 w-1/2 overflow-hidden rounded-r-[2px]">
               <RightPagePlate spread={MONOGRAPH_SPREADS[totalSpreads - 1]} />
             </div>
 
@@ -283,12 +284,12 @@ export function BookFlipMonograph({
                   className="book-leaf absolute top-0 bottom-0 left-1/2 w-1/2 cursor-pointer"
                 >
                   {/* Front Face (Right Side when unflipped) */}
-                  <div className="book-face absolute inset-0 rounded-r-md overflow-hidden border-l border-[#E2D9C9]/70 dark:border-[#2E2A24]">
+                  <div className="book-face absolute inset-0 rounded-r-[2px] overflow-hidden border-l border-[#DED8CC]/70 dark:border-white/10">
                     <RightPagePlate spread={frontSpread} />
                   </div>
 
                   {/* Back Face (Left Side once flipped -180deg) */}
-                  <div className="book-face book-face-back absolute inset-0 rounded-l-md overflow-hidden border-r border-[#E2D9C9]/70 dark:border-[#2E2A24]">
+                  <div className="book-face book-face-back absolute inset-0 rounded-l-[2px] overflow-hidden border-r border-[#DED8CC]/70 dark:border-white/10">
                     <LeftPageFolio spread={backSpread} />
                   </div>
                 </div>
@@ -298,14 +299,14 @@ export function BookFlipMonograph({
             {/* Center Binding Spine Highlight */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[3px] z-40 bg-gradient-to-b from-[#1F1C18]/20 via-[#C8792A]/30 to-[#1F1C18]/25"
+              className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[3px] z-40 bg-gradient-to-b from-[#141210]/20 via-[#B8925A]/35 to-[#141210]/25"
             />
           </div>
         </div>
 
         {/* Mobile & Tablet Stepped Monograph Card (Zero Horizontal Cramping) */}
-        <div className="lg:hidden rounded-md border border-[#E2D9C9] dark:border-[#342F28] overflow-hidden bg-[#FCF9F3] dark:bg-[#1E1A16]">
-          <div className="aspect-[16/10] w-full bg-[#24201B]">
+        <div className="lg:hidden rounded-[2px] border border-[#DED8CC] dark:border-white/12 overflow-hidden bg-[#F9F6F0] dark:bg-[#161411]">
+          <div className="aspect-[16/10] w-full bg-[#1B1815]">
             <ResilientImage
               src={currentSpread.image}
               alt={currentSpread.imageAlt}
@@ -313,21 +314,23 @@ export function BookFlipMonograph({
             />
           </div>
           <div className="p-6 space-y-4">
-            <div className="flex items-center justify-between text-[11px] font-mono text-[#7A7064] dark:text-[#A39A8E]">
+            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-[#7A7165] dark:text-[#A39A8E]">
               <span>{currentSpread.chapterTag}</span>
               <span className="tabular-nums">{currentSpread.folioNumber}</span>
             </div>
-            <h3 className="font-serif text-2xl font-semibold leading-snug text-[#1F1C18] dark:text-[#F4F0E8]">
+            <h3 className="font-serif text-2xl font-light leading-snug text-[#141210] dark:text-[#F4F1EA]">
               {currentSpread.headline}
             </h3>
-            <p className="text-sm leading-relaxed text-[#4E4840] dark:text-[#C4BCB0]">
+            <p className="text-sm leading-relaxed text-[#4F4941] dark:text-[#C4BCB0]">
               {currentSpread.narrative}
             </p>
-            <dl className="grid grid-cols-3 gap-3 pt-4 border-t border-[#E5DDD0] dark:border-[#302A23]">
+            <dl className="grid grid-cols-3 gap-3 pt-4 border-t border-[#DED8CC] dark:border-white/10">
               {currentSpread.facts.map((fact) => (
                 <div key={fact.label}>
-                  <dt className="text-[10px] text-[#7A7064] dark:text-[#9E9589]">{fact.label}</dt>
-                  <dd className="font-mono text-xs font-medium text-[#1F1C18] dark:text-[#F0ECE4] mt-0.5 tabular-nums">
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#7A7165] dark:text-[#9E9589]">
+                    {fact.label}
+                  </dt>
+                  <dd className="font-mono text-xs font-medium text-[#141210] dark:text-[#F4F1EA] mt-0.5 tabular-nums">
                     {fact.value}
                   </dd>
                 </div>
@@ -337,17 +340,17 @@ export function BookFlipMonograph({
         </div>
 
         {/* Monograph Control Bar & Conversion Actions */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => turnTo('prev')}
               disabled={activeSpread === 0}
               aria-label="Turn to previous monograph page"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-[#DDD3C3] dark:border-[#342F28] text-xs sm:text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] hover:border-[#C8792A] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] border border-[#DED8CC] dark:border-white/14 text-[11px] font-medium uppercase tracking-[0.14em] text-[#141210] dark:text-[#F4F1EA] hover:border-[#8C6937] dark:hover:border-[#D6B47C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Previous Page</span>
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Previous</span>
             </button>
 
             <button
@@ -355,29 +358,29 @@ export function BookFlipMonograph({
               onClick={() => turnTo('next')}
               disabled={activeSpread === totalSpreads - 1}
               aria-label="Turn to next monograph page"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#1F1C18] dark:bg-[#C8792A] hover:bg-[#36312A] dark:hover:bg-[#A9621F] text-[#FAF8F3] text-xs sm:text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-[#141210] dark:bg-[#F4F1EA] hover:bg-[#2A2622] dark:hover:bg-[#D6B47C] text-[#F4F1EA] dark:text-[#141210] text-[11px] font-semibold uppercase tracking-[0.14em] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <span>Flip Page</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
 
-            <span className="hidden sm:inline font-mono text-xs text-[#6B6257] dark:text-[#ABA396] ml-2 tabular-nums">
+            <span className="hidden sm:inline font-mono text-[11px] text-[#6E655A] dark:text-[#ABA396] ml-2 tabular-nums">
               Spread {activeSpread + 1} of {totalSpreads} · Click page or press ← / →
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-6">
             <button
               type="button"
               onClick={onStartEstimate}
-              className="text-sm font-medium text-[#9A5616] dark:text-[#E8B178] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+              className="text-xs font-medium uppercase tracking-[0.16em] text-[#8C6937] dark:text-[#D6B47C] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
             >
               Estimate Custom Build →
             </button>
             <button
               type="button"
               onClick={() => onOpenBooking('Workshop Swatch & Raw Timber Visit')}
-              className="text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] hover:text-[#9A5616] dark:hover:text-[#E8B178] underline underline-offset-4 cursor-pointer whitespace-nowrap"
+              className="text-xs font-medium uppercase tracking-[0.16em] text-[#141210] dark:text-[#F4F1EA] hover:text-[#8C6937] dark:hover:text-[#D6B47C] underline underline-offset-4 cursor-pointer whitespace-nowrap"
             >
               Visit Kasheli Workshop
             </button>

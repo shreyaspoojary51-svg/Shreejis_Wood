@@ -1294,28 +1294,29 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     <section
       id="timber-atelier-3d"
       aria-labelledby="atelier-3d-heading"
-      className="relative scroll-mt-16 bg-[#161411] text-[#FAF8F3] border-y border-[#2E2A24] pt-14 pb-12 sm:pt-16 sm:pb-16"
+      className="relative scroll-mt-16 bg-[#0E0D0B] text-[#F4F1EA] border-y border-white/10 pt-20 pb-16 sm:pt-28 sm:pb-24"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Editorial Intro + 3-Piece Bespoke Model Selector */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#E8B178] mb-2">
-              Interactive 3D Joinery &amp; Timber Studio · Real-Time WebGL Configurator
+            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#D6B47C] mb-3">
+              Interactive 3D Joinery Studio · Real-Time WebGL
             </p>
             <h2
               id="atelier-3d-heading"
-              className="font-serif text-3xl sm:text-[44px] font-semibold tracking-tight text-[#FAF8F3] leading-[1.06]"
+              className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-light tracking-[-0.02em] text-[#F4F1EA] leading-[1.03]"
             >
-              Inspect solid-wood joinery across three signature builds.
+              Inspect solid-wood joinery{' '}
+              <span className="italic text-[#D6B47C]">across three builds.</span>
             </h2>
           </div>
 
-          {/* 3-Piece Furniture Switcher (Clean Architectural Segmented Tabs) */}
+          {/* 3-Piece Furniture Switcher (Sharp Architectural Tabs) */}
           <div
             role="tablist"
             aria-label="3D Furniture Models"
-            className="inline-flex flex-wrap items-center gap-1.5 rounded-md bg-[#1D1914] border border-white/12 p-1.5 self-start lg:self-end"
+            className="inline-flex flex-wrap items-center gap-1 rounded-[2px] bg-[#161411] border border-white/12 p-1 self-start lg:self-end"
           >
             {ATELIER_PIECES.map((piece) => {
               const selected = piece.id === pieceId;
@@ -1327,13 +1328,13 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                   aria-selected={selected}
                   data-testid={`atelier-piece-${piece.id}`}
                   onClick={() => handleSelectPiece(piece.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] text-[11px] font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap ${
                     selected
-                      ? 'bg-[#C8792A] text-white'
-                      : 'text-[#CFC7BA] hover:text-white hover:bg-white/5'
+                      ? 'bg-[#F4F1EA] text-[#141210]'
+                      : 'text-[#BDB4A7] hover:text-[#F4F1EA] hover:bg-white/5'
                   }`}
                 >
-                  <span className="font-mono text-[10px] opacity-80">{piece.code}</span>
+                  <span className="font-mono text-[10px] opacity-75">{piece.code}</span>
                   <span>{piece.shortLabel}</span>
                 </button>
               );
@@ -1351,7 +1352,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           data-light-mood={lightMood}
           data-xray={xrayMode ? 'true' : 'false'}
           data-exploded={explodedPercent}
-          className="relative w-full h-[500px] sm:h-[580px] rounded-md overflow-hidden border border-[#2E2A24] bg-[#161411]"
+          className="relative w-full h-[500px] sm:h-[580px] rounded-[2px] overflow-hidden border border-white/12 bg-[#0E0D0B]"
         >
           {/* Isolated WebGL Mount Ref */}
           <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
@@ -1373,13 +1374,13 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                     aria-label={`Inspect ${hs.label}`}
                     aria-pressed={isSelected}
                     style={{ opacity: 0 }}
-                    className={`pointer-events-auto absolute top-0 left-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shadow-lg ${
+                    className={`pointer-events-auto absolute top-0 left-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border text-[10px] font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap shadow-lg ${
                       isSelected
-                        ? 'bg-[#C8792A] border-[#FAF8F3] text-white'
-                        : 'bg-[#161411]/92 border-[#E8B178]/65 text-[#FAF8F3] hover:bg-[#C8792A] hover:border-white'
+                        ? 'bg-[#D6B47C] border-[#F4F1EA] text-[#141210]'
+                        : 'bg-[#0E0D0B]/92 border-[#D6B47C]/60 text-[#F4F1EA] hover:bg-[#F4F1EA] hover:text-[#141210] hover:border-[#F4F1EA]'
                     }`}
                   >
-                    <span className="font-mono text-[10px] opacity-85">0{idx + 1}</span>
+                    <span className="font-mono text-[10px] opacity-80">0{idx + 1}</span>
                     <span className="hidden md:inline">{hs.label}</span>
                   </button>
                 );
@@ -1388,8 +1389,8 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           )}
 
           {webglUnavailable && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-[#1B1815]">
-              <p className="font-serif text-2xl text-[#FAF8F3] mb-2">
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-[#141210]">
+              <p className="font-serif text-2xl font-light text-[#F4F1EA] mb-2">
                 Interactive 3D Preview Requires WebGL
               </p>
               <p className="text-sm text-[#BDB4A7] max-w-md">
@@ -1400,16 +1401,16 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           )}
 
           {/* Minimal Top-Left Specimen, Scale Selector & Live Price Readout (Solid dark surface — zero backdrop-blur over WebGL) */}
-          <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-20 bg-[#161411]/94 border border-white/12 rounded-md px-4 py-3 max-w-[285px] sm:max-w-[320px]">
-            <p className="font-mono text-[10px] text-[#E8B178] tracking-wide">
+          <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-20 bg-[#0E0D0B]/94 border border-white/12 rounded-[2px] px-4 py-3.5 max-w-[285px] sm:max-w-[325px]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#D6B47C]">
               {activeScale.dimensionsLabel}
             </p>
-            <p className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF8F3] leading-tight mt-0.5">
-              {activeTimber.name} · {activeFinish.shortLabel}
+            <p className="font-serif text-xl sm:text-2xl font-light text-[#F4F1EA] leading-tight mt-1">
+              {activeTimber.name} · <span className="italic">{activeFinish.shortLabel}</span>
             </p>
             <p
               data-testid="atelier-live-price"
-              className="font-mono text-xs font-medium text-[#E8B178] mt-1 tabular-nums"
+              className="font-mono text-xs font-medium text-[#D6B47C] mt-1 tabular-nums"
             >
               Est. {livePrice.rangeText}
             </p>
@@ -1418,7 +1419,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
             <div
               role="radiogroup"
               aria-label="3D Furniture Size Scale"
-              className="mt-2.5 inline-flex items-center gap-1 rounded bg-[#100E0C] p-0.5 border border-white/10"
+              className="mt-2.5 inline-flex items-center gap-0.5 rounded-[2px] bg-[#161411] p-0.5 border border-white/10"
             >
               {(['compact', 'standard', 'grand'] as AtelierScaleId[]).map((sid) => {
                 const s = activePiece.scales[sid];
@@ -1431,8 +1432,8 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                     aria-checked={active}
                     data-testid={`atelier-scale-${sid}`}
                     onClick={() => handleSelectScale(sid)}
-                    className={`px-2 py-1 rounded text-[10px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      active ? 'bg-[#C8792A] text-white' : 'text-[#BDB4A7] hover:text-white'
+                    className={`px-2 py-1 rounded-[2px] text-[10px] font-medium uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap ${
+                      active ? 'bg-[#F4F1EA] text-[#141210]' : 'text-[#BDB4A7] hover:text-[#F4F1EA]'
                     }`}
                   >
                     {s.shortLabel}
@@ -1441,10 +1442,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
               })}
             </div>
 
-            <p className="text-[11px] text-[#CFC7BA] mt-2 leading-snug hidden sm:block">
+            <p className="text-[11px] text-[#CFC7BA] mt-2.5 leading-relaxed hidden sm:block">
               {activeHotspot ? (
                 <>
-                  <strong className="text-[#E8B178]">{activeHotspot.label}:</strong>{' '}
+                  <strong className="text-[#D6B47C] font-medium">{activeHotspot.label}:</strong>{' '}
                   {activeHotspot.detail}
                 </>
               ) : (
@@ -1460,10 +1461,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
               onClick={handleToggleXray}
               aria-pressed={xrayMode}
               data-testid="atelier-xray-toggle"
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border text-[10px] font-medium uppercase tracking-[0.14em] transition-colors cursor-pointer whitespace-nowrap ${
                 xrayMode
-                  ? 'bg-[#E8B178] text-[#161411] border-[#E8B178]'
-                  : 'bg-[#161411]/94 text-[#EAE4DA] border-white/14 hover:border-[#E8B178]'
+                  ? 'bg-[#D6B47C] text-[#141210] border-[#D6B47C]'
+                  : 'bg-[#0E0D0B]/94 text-[#EAE4DA] border-white/14 hover:border-[#D6B47C]'
               }`}
             >
               <ScanLine className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1473,7 +1474,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
             <div
               role="group"
               aria-label="Studio Lighting Mood"
-              className="inline-flex items-center gap-1 rounded-md bg-[#161411]/94 border border-white/14 p-1"
+              className="inline-flex items-center gap-0.5 rounded-[2px] bg-[#0E0D0B]/94 border border-white/14 p-1"
             >
               {(
                 [
@@ -1490,8 +1491,8 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                     onClick={() => handleSelectLightMood(id)}
                     aria-pressed={active}
                     data-testid={`atelier-light-${id}`}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      active ? 'bg-[#C8792A] text-white' : 'text-[#CFC7BA] hover:text-white'
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] text-[10px] font-medium uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap ${
+                      active ? 'bg-[#F4F1EA] text-[#141210]' : 'text-[#CFC7BA] hover:text-[#F4F1EA]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1508,7 +1509,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
               type="button"
               onClick={() => setDockExpanded((prev) => !prev)}
               aria-expanded={dockExpanded}
-              className="mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#1D1A16]/95 hover:bg-[#28231D] border border-white/15 text-[11px] font-medium text-[#E5DDD0] transition-colors cursor-pointer whitespace-nowrap"
+              className="mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-[#141210]/95 hover:bg-[#1F1B17] border border-white/14 text-[10px] font-mono uppercase tracking-[0.16em] text-[#E5DDD0] transition-colors cursor-pointer whitespace-nowrap"
             >
               {dockExpanded ? (
                 <>
@@ -1524,7 +1525,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
             </button>
 
             <div
-              className={`w-full rounded-md bg-[#1B1814]/96 border border-white/14 shadow-2xl transition-all duration-300 overflow-hidden ${
+              className={`w-full rounded-[2px] bg-[#141210]/96 border border-white/14 shadow-2xl transition-all duration-300 overflow-hidden ${
                 dockExpanded
                   ? 'opacity-100 translate-y-0 max-h-[340px] px-4 py-3 sm:px-5 sm:py-3.5'
                   : 'opacity-0 translate-y-4 max-h-0 p-0 border-transparent pointer-events-none'
@@ -1533,7 +1534,9 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
               <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-5 gap-y-3">
                 {/* 1. Timber Species Swatches */}
                 <div className="shrink-0">
-                  <p className="text-[11px] font-medium text-[#ABA396] mb-1.5">Timber Species</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#ABA396] mb-1.5">
+                    Timber Species
+                  </p>
                   <div className="flex items-center gap-2" role="radiogroup" aria-label="3D Timber Species">
                     {ATELIER_TIMBERS.map((t) => {
                       const selected = t.id === timberId;
@@ -1548,7 +1551,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                           onClick={() => handleSelectTimber(t.id)}
                           className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-transform cursor-pointer ${
                             selected
-                              ? 'ring-2 ring-[#E8B178] ring-offset-2 ring-offset-[#1B1814] scale-105'
+                              ? 'ring-2 ring-[#D6B47C] ring-offset-2 ring-offset-[#141210] scale-105'
                               : 'opacity-80 hover:opacity-100'
                           }`}
                           style={{
@@ -1562,8 +1565,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
                 {/* 2. Hand-Rubbed Polish Sheen */}
                 <div className="shrink-0">
-                  <p className="text-[11px] font-medium text-[#ABA396] mb-1.5">Polish Sheen</p>
-                  <div className="inline-flex rounded-md bg-[#12100E] p-1 border border-white/10">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#ABA396] mb-1.5">
+                    Polish Sheen
+                  </p>
+                  <div className="inline-flex rounded-[2px] bg-[#0E0D0B] p-0.5 border border-white/10">
                     {ATELIER_FINISHES.map((f) => {
                       const active = f.id === finishId;
                       return (
@@ -1572,10 +1577,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                           type="button"
                           onClick={() => handleSelectFinish(f.id)}
                           aria-pressed={active}
-                          className={`px-2.5 py-1.5 text-[11px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.1em] rounded-[2px] transition-colors cursor-pointer whitespace-nowrap ${
                             active
-                              ? 'bg-[#C8792A] text-white'
-                              : 'text-[#BDB4A7] hover:text-white'
+                              ? 'bg-[#F4F1EA] text-[#141210]'
+                              : 'text-[#BDB4A7] hover:text-[#F4F1EA]'
                           }`}
                         >
                           {f.shortLabel}
@@ -1587,11 +1592,11 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
                 {/* 3. Exploded Mortise & Tenon Slider */}
                 <div className="w-full sm:w-44 lg:w-40 shrink-0">
-                  <div className="flex items-center justify-between text-[11px] mb-1.5">
-                    <label htmlFor="atelier-exploded-slider" className="font-medium text-[#ABA396]">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.14em] mb-1.5">
+                    <label htmlFor="atelier-exploded-slider" className="text-[#ABA396]">
                       Exploded Joinery
                     </label>
-                    <span className="font-mono text-[#E8B178] tabular-nums">{explodedPercent}%</span>
+                    <span className="text-[#D6B47C] tabular-nums">{explodedPercent}%</span>
                   </div>
                   <input
                     id="atelier-exploded-slider"
@@ -1616,10 +1621,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                           type="button"
                           onClick={() => handleSelectCamera(preset.id)}
                           aria-pressed={active}
-                          className={`px-2.5 py-1.5 text-[11px] font-medium rounded border transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-[0.12em] rounded-[2px] border transition-colors cursor-pointer whitespace-nowrap ${
                             active
-                              ? 'border-[#E8B178] text-[#E8B178] bg-[#E8B178]/10'
-                              : 'border-white/12 text-[#BDB4A7] hover:text-white'
+                              ? 'border-[#D6B47C] text-[#D6B47C] bg-[#D6B47C]/10'
+                              : 'border-white/12 text-[#BDB4A7] hover:text-[#F4F1EA]'
                           }`}
                         >
                           {preset.id === 'architectural'
@@ -1634,7 +1639,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                       type="button"
                       onClick={handleResetView}
                       aria-label="Reset 3D camera and joinery view"
-                      className="p-1.5 rounded border border-white/12 text-[#BDB4A7] hover:text-white transition-colors cursor-pointer"
+                      className="p-1.5 rounded-[2px] border border-white/12 text-[#BDB4A7] hover:text-[#F4F1EA] transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1650,7 +1655,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                         { lengthFt: activeScale.lengthFt, depthFt: activeScale.depthFt }
                       )
                     }
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#F4F1EA] hover:bg-[#D6B47C] text-[#141210] text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Quote {activeScale.shortLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

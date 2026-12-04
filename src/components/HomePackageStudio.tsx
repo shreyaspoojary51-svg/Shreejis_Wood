@@ -32,20 +32,23 @@ export function HomePackageStudio({ onOpenBooking }: HomePackageStudioProps) {
     <section
       id="full-home-packages"
       aria-labelledby="home-packages-heading"
-      className="py-20 sm:py-28 bg-[#FAF8F3] dark:bg-[#161411] border-t border-[#E5DDD0] dark:border-[#2E2A24]"
+      className="py-24 sm:py-32 bg-[#F4F1EA] dark:bg-[#0E0D0B] border-t border-[#E4DDD1] dark:border-[#24201B]"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header Row + Timber Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#9A5616] dark:text-[#E29A52] mb-3">
+            <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D2AF76] mb-3">
               Factory-Direct Full-Home &amp; Trade Packages · Zero Middlemen
             </p>
             <h2
               id="home-packages-heading"
-              className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1F1C18] dark:text-[#F0ECE4] leading-[1.08]"
+              className="font-serif text-4xl sm:text-5xl font-light tracking-[-0.02em] text-[#141210] dark:text-[#F2EFE9] leading-[1.06]"
             >
-              Furnish an entire home—see exactly what you save direct from Kasheli.
+              Furnish an entire home —{' '}
+              <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">
+                direct from Kasheli.
+              </span>
             </h2>
           </div>
 
@@ -114,17 +117,20 @@ export function HomePackageStudio({ onOpenBooking }: HomePackageStudioProps) {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT 7 COLS: ITEMIZED WORKSHOP SCHEDULE */}
-          <div className="lg:col-span-7 bg-white dark:bg-[#1E1A16] border border-[#E5DDD0] dark:border-[#2E2A24] rounded-md p-6 sm:p-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5 mb-6 border-b border-[#E5DDD0] dark:border-[#2E2A24]">
+          <div className="lg:col-span-7 bg-[#FCFBF8] dark:bg-[#151310] border border-[#E4DDD1] dark:border-[#26221C] rounded-[2px] p-6 sm:p-9">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5 mb-6 border-b border-[#E4DDD1] dark:border-[#26221C]">
               <div>
-                <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1C18] dark:text-[#F4F0E8]">
-                  {quote.packageSpec.label} · {quote.timberLabel}
+                <h3 className="font-serif text-2xl sm:text-3xl font-light text-[#141210] dark:text-[#F2EFE9]">
+                  {quote.packageSpec.label} ·{' '}
+                  <span className="italic text-[#8C6937] dark:text-[#D6B47C]">
+                    {quote.timberLabel}
+                  </span>
                 </h3>
-                <p className="text-sm text-[#5A534A] dark:text-[#BDB5A8] mt-1">
+                <p className="text-sm font-light text-[#5C564E] dark:text-[#BDB5A8] mt-1">
                   {quote.packageSpec.tagline}
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#9A5616] dark:text-[#E8B178] tabular-nums shrink-0">
+              <span className="font-mono text-xs text-[#8C6937] dark:text-[#D6B47C] tabular-nums shrink-0">
                 Build: {quote.packageSpec.timelineDays}
               </span>
             </div>
@@ -174,33 +180,33 @@ export function HomePackageStudio({ onOpenBooking }: HomePackageStudioProps) {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#1F7A44] hover:bg-[#176135] text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-[2px] bg-[#141210] dark:bg-[#F4F1EA] hover:bg-[#8C6937] dark:hover:bg-[#D6B47C] text-[#F4F1EA] dark:text-[#141210] text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors whitespace-nowrap"
                 >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Send Package on WhatsApp</span>
+                  <MessageCircle className="w-3.5 h-3.5 text-[#5CC281] dark:text-[#1F7A44]" aria-hidden="true" />
+                  <span>WhatsApp Package</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-md border border-[#DFD6C7] dark:border-[#342F28] text-xs font-medium text-[#1F1C18] dark:text-[#F0ECE4] hover:border-[#C8792A] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-[2px] border border-[#D8D1C4] dark:border-[#302B24] text-[11px] font-mono tracking-[0.06em] uppercase text-[#141210] dark:text-[#F2EFE9] hover:border-[#B8925A] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Print Spec Sheet</span>
+                  <span>Print Spec</span>
                 </button>
               </div>
             </div>
           </div>
 
           {/* RIGHT 5 COLS: HONEST SIDE-BY-SIDE MARKET COMPARISON LEDGER */}
-          <div className="lg:col-span-5 rounded-md bg-[#1B1814] text-[#FAF8F3] border border-[#322C24] p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-5 rounded-[2px] bg-[#141210] text-[#F4F1EA] border border-white/12 p-6 sm:p-9 space-y-6">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-[#E8B178] mb-2">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase text-[#D6B47C] mb-2.5">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Why Serious MMR Buyers Choose Kasheli Direct</span>
               </div>
-              <h3 className="font-serif text-2xl sm:text-3xl font-semibold leading-snug">
-                Honest Side-by-Side Value Ledger
+              <h3 className="font-serif text-2xl sm:text-3xl font-light leading-snug">
+                Honest Side-by-Side <span className="italic text-[#D6B47C]">Value Ledger</span>
               </h3>
             </div>
 
@@ -267,10 +273,10 @@ export function HomePackageStudio({ onOpenBooking }: HomePackageStudioProps) {
                     `${quote.packageSpec.label} (${quote.timberLabel}) Free Home Measurement`
                   )
                 }
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-[2px] bg-[#F4F1EA] hover:bg-[#D6B47C] text-[#141210] text-xs font-semibold tracking-[0.08em] uppercase transition-colors cursor-pointer"
               >
                 <span>Book Free {quote.packageSpec.label} Measurement</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
