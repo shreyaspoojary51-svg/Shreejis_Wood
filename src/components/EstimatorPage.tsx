@@ -20,6 +20,8 @@ interface EstimatorPageProps {
   initialCategory?: EstimatorCategoryId;
   initialWood?: WoodSpeciesId;
   initialFinish?: FinishId;
+  initialLengthFt?: number;
+  initialDepthFt?: number;
   onEnquirySaved: (enquiry: SubmittedEnquiry) => void;
   onOpenBooking: (context?: string) => void;
 }
@@ -35,16 +37,22 @@ export function EstimatorPage({
   initialCategory = 'sofa',
   initialWood,
   initialFinish,
+  initialLengthFt,
+  initialDepthFt,
   onEnquirySaved,
   onOpenBooking,
 }: EstimatorPageProps) {
   const defaultCat =
     ESTIMATOR_CATEGORIES.find((c) => c.id === initialCategory) ?? ESTIMATOR_CATEGORIES[0];
 
-  const [step, setStep] = useState<number>(initialWood || initialFinish ? 3 : 1);
+  const [step, setStep] = useState<number>(
+    initialWood || initialFinish ? 3 : initialLengthFt || initialDepthFt ? 2 : 1
+  );
   const [category, setCategory] = useState<EstimatorCategoryId>(defaultCat.id);
-  const [lengthFt, setLengthFt] = useState<number>(defaultCat.defaultLengthFt);
-  const [depthOrHeightFt, setDepthOrHeightFt] = useState<number>(defaultCat.defaultDepthFt);
+  const [lengthFt, setLengthFt] = useState<number>(initialLengthFt ?? defaultCat.defaultLengthFt);
+  const [depthOrHeightFt, setDepthOrHeightFt] = useState<number>(
+    initialDepthFt ?? defaultCat.defaultDepthFt
+  );
   const [pincode, setPincode] = useState<string>('421302');
   const [wood, setWood] = useState<WoodSpeciesId>(initialWood ?? 'sheesham');
   const [finish, setFinish] = useState<FinishId>(initialFinish ?? 'matte-melamine');

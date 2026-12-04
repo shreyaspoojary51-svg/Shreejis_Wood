@@ -12,6 +12,7 @@ import { MaterialsTrustPage } from './components/MaterialsTrustPage';
 import { OrderTrackerTradePage } from './components/OrderTrackerTradePage';
 import { LocationsPage } from './components/LocationsPage';
 import { ConversionDrawer } from './components/ConversionDrawer';
+import { WorkshopQuickPalette } from './components/WorkshopQuickPalette';
 import { Footer } from './components/Footer';
 
 const VALID_PAGES: PageRoute[] = [
@@ -49,9 +50,12 @@ export default function App() {
     category: EstimatorCategoryId;
     wood?: WoodSpeciesId;
     finish?: FinishId;
+    lengthFt?: number;
+    depthFt?: number;
     nonce: number;
   }>({ category: 'sofa', nonce: 0 });
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerContext, setDrawerContext] = useState('Free Doorstep Measurement Visit');
   const [enquiries, setEnquiries] = useState<SubmittedEnquiry[]>(() => loadSavedEnquiries());
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -61,7 +65,7 @@ export default function App() {
   const [silkKey, setSilkKey] = useState<number>(0);
 
   const scrollBarRef = useRef<HTMLDivElement | null>(null);
-  useSmoothScroll({ disabled: drawerOpen, progressBarRef: scrollBarRef });
+  useSmoothScroll({ disabled: drawerOpen || paletteOpen, progressBarRef: scrollBarRef });
 
   useEffect(() => {
     const root = document.documentElement;
@@ -83,6 +87,17 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const handleNavigate = (page: PageRoute) => {
     if (page !== currentPage) {
       setSilkKey((prev) => prev + 1);
@@ -96,12 +111,19 @@ export default function App() {
 
   const handleStartEstimate = (
     category?: EstimatorCategoryId,
-    preset?: { wood?: WoodSpeciesId; finish?: FinishId }
+    preset?: {
+      wood?: WoodSpeciesId;
+      finish?: FinishId;
+      lengthFt?: number;
+      depthFt?: number;
+    }
   ) => {
     setEstimatorPreset((prev) => ({
       category: category ?? prev.category,
       wood: preset?.wood,
       finish: preset?.finish,
+      lengthFt: preset?.lengthFt,
+      depthFt: preset?.depthFt,
       nonce: prev.nonce + 1,
     }));
     handleNavigate('estimator');
@@ -167,6 +189,8 @@ export default function App() {
             initialCategory={estimatorPreset.category}
             initialWood={estimatorPreset.wood}
             initialFinish={estimatorPreset.finish}
+            initialLengthFt={estimatorPreset.lengthFt}
+            initialDepthFt={estimatorPreset.depthFt}
             onEnquirySaved={handleEnquirySaved}
             onOpenBooking={handleOpenBooking}
           />
@@ -201,17 +225,25 @@ export default function App() {
         onOpenBooking={handleOpenBooking}
       />
 
-      {/* Contextual Floating WhatsApp Button (Unobtrusive, respects 15% mobile sticky cap) */}
+      {/* Contextual Floating WhatsApp Button (Unobtrusive, respects 15% mobile sticky cap, hidden on print) */}
       <a
         href={buildWhatsAppLink(CONTEXTUAL_WHATSAPP[currentPage])}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Shreeji's Wood on WhatsApp"
-        className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 h-12 px-4 rounded-full bg-[#1F7A44] hover:bg-[#176135] text-white text-xs font-semibold shadow-lg transition-transform duration-150 hover:scale-[1.03]"
+        className="print:hidden fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 h-12 px-4 rounded-full bg-[#1F7A44] hover:bg-[#176135] text-white text-xs font-semibold shadow-lg transition-transform duration-150 hover:scale-[1.03]"
       >
         <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
         <span className="hidden sm:inline whitespace-nowrap">WhatsApp Workshop</span>
       </a>
+
+      <WorkshopQuickPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={handleNavigate}
+        onStartEstimate={(cat) => handleStartEstimate(cat)}
+        onOpenBooking={handleOpenBooking}
+      />
 
       <ConversionDrawer
         open={drawerOpen}

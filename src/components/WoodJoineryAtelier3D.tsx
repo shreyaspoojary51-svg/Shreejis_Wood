@@ -20,7 +20,9 @@ import {
   ATELIER_TIMBERS,
   AtelierCameraPresetId,
   AtelierFinishId,
+  AtelierHotspot,
   AtelierPieceId,
+  AtelierScaleId,
   AtelierTimberId,
   computeAtelierLivePriceRange,
   computeExplodedOffsets,
@@ -99,13 +101,15 @@ interface WoodJoineryAtelier3DProps {
   onQuoteSelection: (
     wood: WoodSpeciesId,
     finish: FinishId,
-    category?: EstimatorCategoryId
+    category?: EstimatorCategoryId,
+    dimensions?: { lengthFt: number; depthFt: number }
   ) => void;
 }
 
 // Pre-allocated scratch vectors at module scope (zero GC in render ticks)
 const _camGoalPos = new THREE.Vector3();
 const _camGoalTarget = new THREE.Vector3();
+const _hotspotProj = new THREE.Vector3();
 
 function detectSoftwareGl(): boolean {
   try {
@@ -158,8 +162,11 @@ function createBeveledRoundedRectGeometry(
 
 export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DProps) {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
+  const hotspotElRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const [pieceId, setPieceId] = useState<AtelierPieceId>('table');
+  const [scaleId, setScaleId] = useState<AtelierScaleId>('standard');
+  const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [timberId, setTimberId] = useState<AtelierTimberId>('burma-teak');
   const [finishId, setFinishId] = useState<AtelierFinishId>('matte-melamine');
   const [lightMood, setLightMood] = useState<AtelierLightMood>('daylight');
@@ -173,6 +180,8 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
   const targetsRef = useRef({
     exploded: 0.22,
     pieceId: 'table' as AtelierPieceId,
+    scaleX: 1.0,
+    scaleZ: 1.0,
     timberId: 'burma-teak' as AtelierTimberId,
     finishId: 'matte-melamine' as AtelierFinishId,
     xray: false,
@@ -182,10 +191,12 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
   });
 
   const sceneApiRef = useRef<{
-    applyPiece: (piece: AtelierPieceId) => void;
+    applyPiece: (piece: AtelierPieceId, nextScaleX: number, nextScaleZ: number) => void;
+    applyScale: (nextScaleX: number, nextScaleZ: number) => void;
     applyMaterial: (timber: AtelierTimberId, finish: AtelierFinishId) => void;
     applyLighting: (mood: AtelierLightMood) => void;
     applyXray: (enabled: boolean) => void;
+    focusHotspot: (hotspot: AtelierHotspot) => void;
     requestRender: () => void;
     jumpCameraPreset: (preset: AtelierCameraPresetId) => void;
   } | null>(null);
@@ -857,6 +868,8 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     // ON-DEMAND RENDERING & EXPONENTIAL DAMPING ENGINE (ZERO IDLE CPU)
     // =========================================================================
     let currentExploded = targetsRef.current.exploded;
+    let currentScaleX = targetsRef.current.scaleX;
+    let currentScaleZ = targetsRef.current.scaleZ;
     let frameId = 0;
     let disposed = false;
     let renderBusy = false;
@@ -953,6 +966,23 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           applyExplodedPose(currentExploded);
         }
 
+        // Smooth exponential scale morphing across Compact / Standard / Grand sizes
+        const targetSX = targetsRef.current.scaleX;
+        const targetSZ = targetsRef.current.scaleZ;
+        if (Math.abs(currentScaleX - targetSX) > 0.002 || Math.abs(currentScaleZ - targetSZ) > 0.002) {
+          if (isSoftwareGl) {
+            currentScaleX = targetSX;
+            currentScaleZ = targetSZ;
+          } else {
+            currentScaleX = THREE.MathUtils.damp(currentScaleX, targetSX, 9.0, dt);
+            currentScaleZ = THREE.MathUtils.damp(currentScaleZ, targetSZ, 9.0, dt);
+            needsMoreFrames = true;
+          }
+          tableRoot.scale.set(currentScaleX, 1, currentScaleZ);
+          bedRoot.scale.set(currentScaleX, 1, currentScaleZ);
+          sofaRoot.scale.set(currentScaleX, 1, currentScaleZ);
+        }
+
         if (targetsRef.current.camPresetActive) {
           _camGoalPos.copy(targetsRef.current.camTargetPos);
           _camGoalTarget.copy(targetsRef.current.camTargetLook);
@@ -983,6 +1013,34 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
         }
 
         renderer.render(scene, camera);
+
+        // Project 3D world joinery hotspots directly onto DOM pin refs (zero React re-renders)
+        const currentPieceSpec = getAtelierPieceSpec(targetsRef.current.pieceId);
+        const cw = container?.clientWidth || initialW;
+        const ch = container?.clientHeight || initialH;
+        const expOffset = computeExplodedOffsets(currentExploded);
+        for (let i = 0; i < currentPieceSpec.hotspots.length; i++) {
+          const hs = currentPieceSpec.hotspots[i];
+          const el = hotspotElRefs.current[hs.id];
+          if (!el) continue;
+          const wy =
+            hs.id === 'table-slab'
+              ? hs.worldPos[1] + expOffset.topSlabY
+              : hs.id === 'table-ferrule'
+              ? hs.worldPos[1] + expOffset.ferruleDropY
+              : hs.worldPos[1];
+          _hotspotProj.set(
+            hs.worldPos[0] * currentScaleX,
+            wy,
+            hs.worldPos[2] * currentScaleZ
+          );
+          _hotspotProj.project(camera);
+          const visible = _hotspotProj.z >= -1 && _hotspotProj.z <= 1;
+          const sx = (_hotspotProj.x * 0.5 + 0.5) * cw;
+          const sy = (-_hotspotProj.y * 0.5 + 0.5) * ch;
+          el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -50%)`;
+          el.style.opacity = visible ? '1' : '0';
+        }
 
         const done = () => {
           renderBusy = false;
@@ -1017,10 +1075,18 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
     // Expose imperative bridge for React controls
     sceneApiRef.current = {
-      applyPiece: (nextPiece: AtelierPieceId) => {
+      applyPiece: (nextPiece: AtelierPieceId, nextScaleX: number, nextScaleZ: number) => {
         tableRoot.visible = nextPiece === 'table';
         bedRoot.visible = nextPiece === 'bed';
         sofaRoot.visible = nextPiece === 'sofa';
+        targetsRef.current.pieceId = nextPiece;
+        targetsRef.current.scaleX = nextScaleX;
+        targetsRef.current.scaleZ = nextScaleZ;
+        requestRender();
+      },
+      applyScale: (nextScaleX: number, nextScaleZ: number) => {
+        targetsRef.current.scaleX = nextScaleX;
+        targetsRef.current.scaleZ = nextScaleZ;
         requestRender();
       },
       applyMaterial: (nextTimber: AtelierTimberId, nextFinish: AtelierFinishId) => {
@@ -1078,6 +1144,12 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
         }
         requestRender();
       },
+      focusHotspot: (hotspot: AtelierHotspot) => {
+        targetsRef.current.camTargetPos.set(...hotspot.cameraPos);
+        targetsRef.current.camTargetLook.set(...hotspot.cameraTarget);
+        targetsRef.current.camPresetActive = true;
+        requestRender();
+      },
       requestRender,
       jumpCameraPreset: (presetId: AtelierCameraPresetId) => {
         const preset =
@@ -1132,15 +1204,37 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     };
   }, []);
 
+  // Re-project hotspot pins immediately after React mounts new piece pins or re-expands dock
+  useEffect(() => {
+    sceneApiRef.current?.requestRender();
+  }, [pieceId, dockExpanded]);
+
   const activePiece = getAtelierPieceSpec(pieceId);
+  const activeScale = activePiece.scales[scaleId];
   const activeTimber = getAtelierTimberSpec(timberId);
   const activeFinish = getAtelierFinishSpec(finishId);
-  const livePrice = computeAtelierLivePriceRange(pieceId, timberId, finishId);
+  const livePrice = computeAtelierLivePriceRange(pieceId, timberId, finishId, scaleId);
+  const activeHotspot =
+    activePiece.hotspots.find((h) => h.id === activeHotspotId) ?? null;
 
   const handleSelectPiece = (id: AtelierPieceId) => {
+    const nextSpec = getAtelierPieceSpec(id);
+    const nextScale = nextSpec.scales[scaleId];
     setPieceId(id);
+    setActiveHotspotId(null);
     targetsRef.current.pieceId = id;
-    sceneApiRef.current?.applyPiece(id);
+    sceneApiRef.current?.applyPiece(id, nextScale.scaleX, nextScale.scaleZ);
+  };
+
+  const handleSelectScale = (nextScaleId: AtelierScaleId) => {
+    setScaleId(nextScaleId);
+    const nextScale = activePiece.scales[nextScaleId];
+    sceneApiRef.current?.applyScale(nextScale.scaleX, nextScale.scaleZ);
+  };
+
+  const handleFocusHotspot = (hs: AtelierHotspot) => {
+    setActiveHotspotId((prev) => (prev === hs.id ? null : hs.id));
+    sceneApiRef.current?.focusHotspot(hs);
   };
 
   const handleSelectTimber = (id: AtelierTimberId) => {
@@ -1163,6 +1257,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
   const handleSelectCamera = (presetId: AtelierCameraPresetId) => {
     setCameraPreset(presetId);
+    setActiveHotspotId(null);
     sceneApiRef.current?.jumpCameraPreset(presetId);
   };
 
@@ -1183,10 +1278,13 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
   const handleResetView = () => {
     setExplodedPercent(22);
     targetsRef.current.exploded = 0.22;
+    setScaleId('standard');
+    setActiveHotspotId(null);
     setCameraPreset('architectural');
     setLightMood('daylight');
     setXrayMode(false);
     targetsRef.current.xray = false;
+    sceneApiRef.current?.applyScale(1.0, 1.0);
     sceneApiRef.current?.applyXray(false);
     sceneApiRef.current?.applyLighting('daylight');
     sceneApiRef.current?.jumpCameraPreset('architectural');
@@ -1247,6 +1345,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
         <div
           data-testid="wood-atelier-viewport"
           data-piece={pieceId}
+          data-scale={scaleId}
           data-timber={timberId}
           data-finish={finishId}
           data-light-mood={lightMood}
@@ -1256,6 +1355,37 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
         >
           {/* Isolated WebGL Mount Ref */}
           <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
+
+          {/* World-Projected Spatial 3D Joinery Inspection Pins (Zero Backdrop-Blur) */}
+          {!webglUnavailable && dockExpanded && (
+            <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+              {activePiece.hotspots.map((hs, idx) => {
+                const isSelected = activeHotspotId === hs.id;
+                return (
+                  <button
+                    key={hs.id}
+                    ref={(el) => {
+                      hotspotElRefs.current[hs.id] = el;
+                    }}
+                    type="button"
+                    data-testid={`atelier-hotspot-${hs.id}`}
+                    onClick={() => handleFocusHotspot(hs)}
+                    aria-label={`Inspect ${hs.label}`}
+                    aria-pressed={isSelected}
+                    style={{ opacity: 0 }}
+                    className={`pointer-events-auto absolute top-0 left-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shadow-lg ${
+                      isSelected
+                        ? 'bg-[#C8792A] border-[#FAF8F3] text-white'
+                        : 'bg-[#161411]/92 border-[#E8B178]/65 text-[#FAF8F3] hover:bg-[#C8792A] hover:border-white'
+                    }`}
+                  >
+                    <span className="font-mono text-[10px] opacity-85">0{idx + 1}</span>
+                    <span className="hidden md:inline">{hs.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {webglUnavailable && (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-[#1B1815]">
@@ -1269,19 +1399,57 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
             </div>
           )}
 
-          {/* Minimal Top-Left Specimen & Live Price Readout (Solid dark surface — zero backdrop-blur over WebGL) */}
-          <div className="pointer-events-none absolute top-4 left-4 sm:top-5 sm:left-5 z-10 bg-[#161411]/94 border border-white/12 rounded-md px-4 py-3 max-w-[275px] sm:max-w-[310px]">
+          {/* Minimal Top-Left Specimen, Scale Selector & Live Price Readout (Solid dark surface — zero backdrop-blur over WebGL) */}
+          <div className="absolute top-4 left-4 sm:top-5 sm:left-5 z-20 bg-[#161411]/94 border border-white/12 rounded-md px-4 py-3 max-w-[285px] sm:max-w-[320px]">
             <p className="font-mono text-[10px] text-[#E8B178] tracking-wide">
-              {activePiece.name}
+              {activeScale.dimensionsLabel}
             </p>
             <p className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF8F3] leading-tight mt-0.5">
               {activeTimber.name} · {activeFinish.shortLabel}
             </p>
-            <p className="font-mono text-xs font-medium text-[#E8B178] mt-1 tabular-nums">
+            <p
+              data-testid="atelier-live-price"
+              className="font-mono text-xs font-medium text-[#E8B178] mt-1 tabular-nums"
+            >
               Est. {livePrice.rangeText}
             </p>
-            <p className="text-[11px] text-[#ABA396] mt-1 leading-snug hidden sm:block">
-              {activePiece.joineryHighlight}
+
+            {/* Live Room Scale Switcher (Physically Morphs 3D Geometry & Price) */}
+            <div
+              role="radiogroup"
+              aria-label="3D Furniture Size Scale"
+              className="mt-2.5 inline-flex items-center gap-1 rounded bg-[#100E0C] p-0.5 border border-white/10"
+            >
+              {(['compact', 'standard', 'grand'] as AtelierScaleId[]).map((sid) => {
+                const s = activePiece.scales[sid];
+                const active = scaleId === sid;
+                return (
+                  <button
+                    key={sid}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    data-testid={`atelier-scale-${sid}`}
+                    onClick={() => handleSelectScale(sid)}
+                    className={`px-2 py-1 rounded text-[10px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      active ? 'bg-[#C8792A] text-white' : 'text-[#BDB4A7] hover:text-white'
+                    }`}
+                  >
+                    {s.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-[11px] text-[#CFC7BA] mt-2 leading-snug hidden sm:block">
+              {activeHotspot ? (
+                <>
+                  <strong className="text-[#E8B178]">{activeHotspot.label}:</strong>{' '}
+                  {activeHotspot.detail}
+                </>
+              ) : (
+                activePiece.joineryHighlight
+              )}
             </p>
           </div>
 
@@ -1478,12 +1646,13 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                       onQuoteSelection(
                         activeTimber.estimatorWood,
                         activeFinish.estimatorFinish,
-                        activePiece.estimatorCategory
+                        activePiece.estimatorCategory,
+                        { lengthFt: activeScale.lengthFt, depthFt: activeScale.depthFt }
                       )
                     }
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Quote {activePiece.shortLabel.split(' ')[0]}</span>
+                    <span>Quote {activeScale.shortLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>

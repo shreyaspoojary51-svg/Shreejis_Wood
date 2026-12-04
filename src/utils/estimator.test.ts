@@ -24,6 +24,7 @@ import {
   generateGlassShards,
   shouldSpawnTrailPhoto,
 } from './sensoryEffects';
+import { calculateRoomFit } from './roomFit';
 
 test('calculateEstimate scales properly with Burma Teak and add-ons', () => {
   const baseSheesham = calculateEstimate({
@@ -186,6 +187,16 @@ test('3-piece 3D atelier live price and Full-Home Package quotes scale accuratel
   assert.ok(teakBed.minPrice > sheeshamBed.maxPrice);
   assert.match(teakBed.rangeText, /₹/);
 
+  const tableCompact = computeAtelierLivePriceRange('table', 'burma-teak', 'matte-melamine', 'compact');
+  const tableStandard = computeAtelierLivePriceRange('table', 'burma-teak', 'matte-melamine', 'standard');
+  const tableGrand = computeAtelierLivePriceRange('table', 'burma-teak', 'matte-melamine', 'grand');
+  assert.ok(tableCompact.minPrice < tableStandard.minPrice);
+  assert.ok(tableStandard.minPrice < tableGrand.minPrice);
+
+  const sofaCompact = computeAtelierLivePriceRange('sofa', 'sheesham', 'natural-oil', 'compact');
+  const sofaGrand = computeAtelierLivePriceRange('sofa', 'sheesham', 'natural-oil', 'grand');
+  assert.ok(sofaCompact.maxPrice < sofaGrand.minPrice);
+
   const twoBhkSheesham = computeHomePackageQuote('2bhk', 'sheesham');
   const twoBhkTeak = computeHomePackageQuote('2bhk', 'burma-teak');
   assert.equal(twoBhkSheesham.lineItems.length, 4);
@@ -193,6 +204,44 @@ test('3-piece 3D atelier live price and Full-Home Package quotes scale accuratel
   assert.ok(twoBhkSheesham.estimatedSavings > 50000);
   assert.ok(twoBhkTeak.showroomEquivalentMid > twoBhkTeak.maxTotal);
 });
+
+test('calculateRoomFit evaluates walkway clearances and MMR service-lift diagonals', () => {
+  const optimalLiving = calculateRoomFit({
+    presetId: 'living-sofa',
+    roomWidthFt: 13,
+    roomLengthFt: 16,
+    itemWidthFt: 7.0,
+    itemDepthFt: 3.0,
+    serviceLiftHeightFt: 7.5,
+  });
+  assert.equal(optimalLiving.ergonomicStatus, 'optimal');
+  assert.equal(optimalLiving.sideClearanceEachFt, 3);
+  assert.equal(optimalLiving.liftStatus, 'single-piece');
+
+  const tightBedroom = calculateRoomFit({
+    presetId: 'master-bed',
+    roomWidthFt: 8.5,
+    roomLengthFt: 10,
+    itemWidthFt: 7.0,
+    itemDepthFt: 6.5,
+    serviceLiftHeightFt: 6.4,
+  });
+  assert.equal(tightBedroom.ergonomicStatus, 'tight');
+  assert.ok(tightBedroom.sideClearanceEachFt < 1.0);
+  assert.equal(tightBedroom.liftStatus, 'split-frame');
+
+  const splitGrandSofa = calculateRoomFit({
+    presetId: 'living-sofa',
+    roomWidthFt: 14,
+    roomLengthFt: 16,
+    itemWidthFt: 8.8,
+    itemDepthFt: 3.2,
+    serviceLiftHeightFt: 6.8,
+  });
+  assert.equal(splitGrandSofa.liftStatus, 'split-frame');
+  assert.ok(splitGrandSofa.liftDiagonalFt > 8.0);
+});
+
 
 
 

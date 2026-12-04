@@ -17,7 +17,9 @@ import { BookFlipMonograph } from './BookFlipMonograph';
 import { TorchlightGrainInspector } from './TorchlightGrainInspector';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { HomePackageStudio } from './HomePackageStudio';
+import { RoomFitStudio } from './RoomFitStudio';
 import { StudioArchiveTrailStage } from './StudioArchiveTrailStage';
+import { BuyerFaqBand } from './BuyerFaqBand';
 
 type HeroMoodId = 'sunlit' | 'golden-sunset' | 'smoked-evening';
 
@@ -61,7 +63,12 @@ interface HomePageProps {
   onNavigate: (page: PageRoute) => void;
   onStartEstimate: (
     category?: EstimatorCategoryId,
-    preset?: { wood?: WoodSpeciesId; finish?: FinishId }
+    preset?: {
+      wood?: WoodSpeciesId;
+      finish?: FinishId;
+      lengthFt?: number;
+      depthFt?: number;
+    }
   ) => void;
   onOpenBooking: (context?: string) => void;
 }
@@ -328,10 +335,15 @@ export function HomePage({
         onStartEstimate={(cat) => onStartEstimate(cat)}
       />
 
-      {/* 3. INTERACTIVE 3-PIECE 3D SOLID TIMBER, JOINERY & X-RAY CAD STUDIO (THREE.JS WEBGL) */}
+      {/* 3. INTERACTIVE 3-PIECE 3D SOLID TIMBER, JOINERY, SCALE & X-RAY CAD STUDIO (THREE.JS WEBGL) */}
       <WoodJoineryAtelier3D
-        onQuoteSelection={(wood, finish, category) =>
-          onStartEstimate(category ?? 'dining', { wood, finish })
+        onQuoteSelection={(wood, finish, category, dimensions) =>
+          onStartEstimate(category ?? 'dining', {
+            wood,
+            finish,
+            lengthFt: dimensions?.lengthFt,
+            depthFt: dimensions?.depthFt,
+          })
         }
       />
 
@@ -418,10 +430,21 @@ export function HomePage({
       {/* 8. FULL-HOME SOLID-WOOD PACKAGE & HONEST VALUE COMPARISON STUDIO */}
       <HomePackageStudio onOpenBooking={onOpenBooking} />
 
-      {/* 9. STUDIO ARCHIVE PHOTO TRAIL + FOLLOW-TEXT STAGE */}
+      {/* 9. ARCHITECTURAL ROOM-FIT & APARTMENT LIFT-CLEARANCE BLUEPRINT STUDIO */}
+      <RoomFitStudio
+        onLoadIntoEstimator={(category, dims) =>
+          onStartEstimate(category, { lengthFt: dims.lengthFt, depthFt: dims.depthFt })
+        }
+        onOpenBooking={onOpenBooking}
+      />
+
+      {/* 10. STUDIO ARCHIVE PHOTO TRAIL + FOLLOW-TEXT STAGE */}
       <StudioArchiveTrailStage onNavigate={onNavigate} />
 
-      {/* 10. TRUST & LOCALITY ARCHITECTURE BAND */}
+      {/* 11. BUYER QUESTIONS ANSWERED OPENLY (MIRRORS SCHEMA.ORG FAQPAGE) */}
+      <BuyerFaqBand onNavigate={onNavigate} onOpenBooking={onOpenBooking} />
+
+      {/* 12. TRUST & LOCALITY ARCHITECTURE BAND */}
       <section
         aria-labelledby="trust-band-heading"
         className="py-20 bg-[#1F1C18] text-[#FAF8F3] border-t border-[#2E2A24]"
