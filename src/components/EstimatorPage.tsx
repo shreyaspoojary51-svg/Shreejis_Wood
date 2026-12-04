@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, MessageCircle, Printer } from 'lucide-react';
 import { WoodSpeciesId } from '../data/catalog';
 import {
   ADDON_OPTIONS,
@@ -663,7 +663,7 @@ export function EstimatorPage({
         {/* Right Sticky Transparent Estimate Ledger */}
         <aside
           aria-label="Live Budget Estimate Summary"
-          className="lg:col-span-5 lg:sticky lg:top-24 bg-[#1F1C18] text-[#FAF8F3] rounded-md p-6 sm:p-8 space-y-6"
+          className="lg:col-span-5 lg:sticky lg:top-24 liquid-glass border border-[#322C24] text-[#FAF8F3] rounded-md p-6 sm:p-8 space-y-6"
         >
           <div>
             <p className="text-xs text-[#E8B178] font-medium mb-2">
@@ -705,16 +705,25 @@ export function EstimatorPage({
             </ul>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 space-y-2.5 print:hidden">
             <a
               href={whatsappSummaryUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-md border border-white/25 hover:border-[#E8B178] text-sm font-medium text-white transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-md bg-[#1F7A44] hover:bg-[#176135] text-sm font-semibold text-white transition-colors"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               <span>Discuss This Range on WhatsApp</span>
             </a>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md border border-white/22 hover:border-[#E8B178] text-xs font-medium text-[#EAE4DA] hover:text-[#E8B178] transition-colors cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Print / Save Architectural Quote Sheet</span>
+            </button>
           </div>
         </aside>
       </div>

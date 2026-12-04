@@ -1,9 +1,87 @@
 import { WoodSpeciesId } from '../data/catalog';
-import { FinishId } from './estimator';
+import { EstimatorCategoryId, FinishId, formatINR } from './estimator';
 
+export type AtelierPieceId = 'table' | 'bed' | 'sofa';
 export type AtelierTimberId = 'burma-teak' | 'sheesham' | 'rosewood' | 'smoked-walnut';
 export type AtelierFinishId = 'natural-oil' | 'matte-melamine' | 'pu-satin';
 export type AtelierCameraPresetId = 'architectural' | 'joinery-macro' | 'top-grain';
+
+export interface AtelierPieceSpec {
+  id: AtelierPieceId;
+  code: string;
+  name: string;
+  shortLabel: string;
+  dimensionsLabel: string;
+  estimatorCategory: EstimatorCategoryId;
+  basePrice: number;
+  leadTime: string;
+  joineryHighlight: string;
+}
+
+export const ATELIER_PIECES: AtelierPieceSpec[] = [
+  {
+    id: 'table',
+    code: '01',
+    name: 'Mortise & Tenon Dining Table',
+    shortLabel: 'Dining Table',
+    dimensionsLabel: '6.0 × 3.5 ft · 1.5" Solid Slab',
+    estimatorCategory: 'dining',
+    basePrice: 52000,
+    leadTime: '21 – 26 days',
+    joineryHighlight: 'Drawbore hardwood dowels + sliding dovetail battens',
+  },
+  {
+    id: 'bed',
+    code: '02',
+    name: 'Slatted Headboard King Bed',
+    shortLabel: 'Slatted King Bed',
+    dimensionsLabel: '6.5 × 6.0 ft · Solid Rails + BWR Base',
+    estimatorCategory: 'bed',
+    basePrice: 48000,
+    leadTime: '18 – 22 days',
+    joineryHighlight: 'Solid timber perimeter rails + central load spine (zero MDF)',
+  },
+  {
+    id: 'sofa',
+    code: '03',
+    name: 'Kasheli Solid-Frame 3-Seater Sofa',
+    shortLabel: 'Kasheli Sofa',
+    dimensionsLabel: '7.0 × 3.0 ft · 40-Density Linen',
+    estimatorCategory: 'sofa',
+    basePrice: 46000,
+    leadTime: '21 – 25 days',
+    joineryHighlight: 'Exposed heartwood rear dowel slats + mortised arm frames',
+  },
+];
+
+export function getAtelierPieceSpec(id: AtelierPieceId): AtelierPieceSpec {
+  return ATELIER_PIECES.find((p) => p.id === id) ?? ATELIER_PIECES[0];
+}
+
+export function computeAtelierLivePriceRange(
+  pieceId: AtelierPieceId,
+  timberId: AtelierTimberId,
+  finishId: AtelierFinishId
+): { minPrice: number; maxPrice: number; rangeText: string } {
+  const piece = getAtelierPieceSpec(pieceId);
+  const timberMultiplier =
+    timberId === 'burma-teak'
+      ? 1.32
+      : timberId === 'rosewood'
+      ? 1.38
+      : timberId === 'smoked-walnut'
+      ? 1.12
+      : 1.0;
+  const finishAdd = finishId === 'pu-satin' ? 6500 : finishId === 'matte-melamine' ? 3000 : 0;
+  const center = Math.round((piece.basePrice * timberMultiplier + finishAdd) / 500) * 500;
+  const minPrice = Math.round((center * 0.92) / 500) * 500;
+  const maxPrice = Math.round((center * 1.14) / 500) * 500;
+  return {
+    minPrice,
+    maxPrice,
+    rangeText: `${formatINR(minPrice)} – ${formatINR(maxPrice)}`,
+  };
+}
 
 export interface AtelierTimberSpec {
   id: AtelierTimberId;

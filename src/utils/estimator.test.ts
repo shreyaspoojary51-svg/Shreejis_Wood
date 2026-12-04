@@ -9,6 +9,7 @@ import {
 import { filterPortfolioProjects, lookupOrderByCode } from './filters';
 import { PORTFOLIO_PROJECTS } from '../data/catalog';
 import {
+  computeAtelierLivePriceRange,
   computeExplodedOffsets,
   computeHeroScrollTransforms,
   computeHorizontalTrackState,
@@ -17,6 +18,7 @@ import {
 } from './woodAtelier';
 import {
   computeBookSpreadState,
+  computeHomePackageQuote,
   computePourProgress,
   computeSunsetScrollState,
   generateGlassShards,
@@ -177,5 +179,20 @@ test('sensory effect pure helpers remain deterministic and bounded', () => {
   assert.equal(shouldSpawnTrailPhoto(100, 100, 140, 130, 115), false);
   assert.equal(shouldSpawnTrailPhoto(100, 100, 220, 130, 115), true);
 });
+
+test('3-piece 3D atelier live price and Full-Home Package quotes scale accurately', () => {
+  const sheeshamBed = computeAtelierLivePriceRange('bed', 'sheesham', 'natural-oil');
+  const teakBed = computeAtelierLivePriceRange('bed', 'burma-teak', 'pu-satin');
+  assert.ok(teakBed.minPrice > sheeshamBed.maxPrice);
+  assert.match(teakBed.rangeText, /₹/);
+
+  const twoBhkSheesham = computeHomePackageQuote('2bhk', 'sheesham');
+  const twoBhkTeak = computeHomePackageQuote('2bhk', 'burma-teak');
+  assert.equal(twoBhkSheesham.lineItems.length, 4);
+  assert.ok(twoBhkTeak.minTotal > twoBhkSheesham.minTotal);
+  assert.ok(twoBhkSheesham.estimatedSavings > 50000);
+  assert.ok(twoBhkTeak.showroomEquivalentMid > twoBhkTeak.maxTotal);
+});
+
 
 

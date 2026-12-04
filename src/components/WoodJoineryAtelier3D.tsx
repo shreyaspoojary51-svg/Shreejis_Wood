@@ -3,21 +3,38 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { ArrowRight, ChevronDown, ChevronUp, Lamp, RotateCcw, Sun, Sunset } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Lamp,
+  RotateCcw,
+  ScanLine,
+  Sun,
+  Sunset,
+} from 'lucide-react';
 import {
   ATELIER_CAMERA_PRESETS,
   ATELIER_FINISHES,
+  ATELIER_PIECES,
   ATELIER_TIMBERS,
   AtelierCameraPresetId,
   AtelierFinishId,
+  AtelierPieceId,
   AtelierTimberId,
+  computeAtelierLivePriceRange,
   computeExplodedOffsets,
   getAtelierFinishSpec,
+  getAtelierPieceSpec,
   getAtelierTimberSpec,
 } from '../utils/woodAtelier';
-import { createContactShadowTexture, createWoodTextures, ProceduralWoodMaps } from '../utils/proceduralWoodTexture';
+import {
+  createContactShadowTexture,
+  createWoodTextures,
+  ProceduralWoodMaps,
+} from '../utils/proceduralWoodTexture';
 import { WoodSpeciesId } from '../data/catalog';
-import { FinishId } from '../utils/estimator';
+import { EstimatorCategoryId, FinishId } from '../utils/estimator';
 
 type AtelierLightMood = 'daylight' | 'sunset' | 'warm-lamp';
 
@@ -79,7 +96,11 @@ const STUDIO_LIGHT_MOODS: Record<
 };
 
 interface WoodJoineryAtelier3DProps {
-  onQuoteSelection: (wood: WoodSpeciesId, finish: FinishId) => void;
+  onQuoteSelection: (
+    wood: WoodSpeciesId,
+    finish: FinishId,
+    category?: EstimatorCategoryId
+  ) => void;
 }
 
 // Pre-allocated scratch vectors at module scope (zero GC in render ticks)
@@ -138,9 +159,11 @@ function createBeveledRoundedRectGeometry(
 export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DProps) {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
 
+  const [pieceId, setPieceId] = useState<AtelierPieceId>('table');
   const [timberId, setTimberId] = useState<AtelierTimberId>('burma-teak');
   const [finishId, setFinishId] = useState<AtelierFinishId>('matte-melamine');
   const [lightMood, setLightMood] = useState<AtelierLightMood>('daylight');
+  const [xrayMode, setXrayMode] = useState<boolean>(false);
   const [cameraPreset, setCameraPreset] = useState<AtelierCameraPresetId>('architectural');
   const [explodedPercent, setExplodedPercent] = useState<number>(22);
   const [dockExpanded, setDockExpanded] = useState<boolean>(true);
@@ -149,16 +172,20 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
   // Mutable scene state refs so React UI updates never tear down the WebGLRenderer
   const targetsRef = useRef({
     exploded: 0.22,
+    pieceId: 'table' as AtelierPieceId,
     timberId: 'burma-teak' as AtelierTimberId,
     finishId: 'matte-melamine' as AtelierFinishId,
+    xray: false,
     camPresetActive: false,
     camTargetPos: new THREE.Vector3(3.25, 2.05, 3.65),
     camTargetLook: new THREE.Vector3(0, 0.48, 0),
   });
 
   const sceneApiRef = useRef<{
+    applyPiece: (piece: AtelierPieceId) => void;
     applyMaterial: (timber: AtelierTimberId, finish: AtelierFinishId) => void;
     applyLighting: (mood: AtelierLightMood) => void;
+    applyXray: (enabled: boolean) => void;
     requestRender: () => void;
     jumpCameraPreset: (preset: AtelierCameraPresetId) => void;
   } | null>(null);
@@ -167,7 +194,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      ) {
         return;
       }
       if (e.key === 'h' || e.key === 'H') {
@@ -288,7 +318,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     scene.add(floorMesh);
 
     const contactTex = createContactShadowTexture();
-    const contactGeo = new THREE.PlaneGeometry(3.5, 2.4);
+    const contactGeo = new THREE.PlaneGeometry(3.8, 2.8);
     contactGeo.rotateX(-Math.PI / 2);
     const contactMat = new THREE.MeshBasicMaterial({
       map: contactTex,
@@ -301,7 +331,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     scene.add(contactPlane);
 
     // Subtle inlaid architectural dimension ring on floor (polygonOffset prevents Z-fighting)
-    const ringGeo = new THREE.RingGeometry(1.78, 1.805, 64);
+    const ringGeo = new THREE.RingGeometry(1.88, 1.905, 64);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xc8792a,
@@ -344,7 +374,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       envMapIntensity: initialFinish.envMapIntensity,
     });
 
-    // Contrasting end-grain / tenon heartwood material (slightly deeper & more matte to showcase joinery)
+    // Contrasting end-grain / tenon heartwood material
     const tenonWoodMat = new THREE.MeshPhysicalMaterial({
       color: 0xdccab4,
       map: initialMaps.albedo,
@@ -363,7 +393,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       metalness: 0.0,
     });
 
-    // Brushed solid brass hardware & ferrules (distinct roughness/metalness contrast)
+    // Brushed solid brass hardware & ferrules
     const brassMat = new THREE.MeshPhysicalMaterial({
       color: 0xd6a656,
       metalness: 0.92,
@@ -372,17 +402,64 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       envMapIntensity: 1.25,
     });
 
-    // =========================================================================
-    // COMPOSITE 16-PART PROCEDURAL SOLID-WOOD HANDCRAFTED TABLE (THREE.Group)
-    // =========================================================================
-    const furnitureGroup = new THREE.Group();
-    scene.add(furnitureGroup);
+    // Unbleached handloom cotton-linen fabric material (for Bed Mattress & Sofa Cushions)
+    const linenMat = new THREE.MeshStandardMaterial({
+      color: 0xe9e1d2,
+      roughness: 0.9,
+      metalness: 0.0,
+    });
+
+    const linenPillowMat = new THREE.MeshStandardMaterial({
+      color: 0xf4eee3,
+      roughness: 0.92,
+      metalness: 0.0,
+    });
+
+    // Transparently disclosed IS:710 BWR marine-grade plywood storage deck (Bed base)
+    const marinePlyMat = new THREE.MeshStandardMaterial({
+      color: 0xb79976,
+      roughness: 0.82,
+      metalness: 0.0,
+    });
+
+    // Blueprint Architectural CAD X-Ray Wireframe Line Material
+    const xrayLineMat = new THREE.LineBasicMaterial({
+      color: 0xe8b178,
+      transparent: true,
+      opacity: 0.82,
+    });
 
     const geometriesToDispose: THREE.BufferGeometry[] = [];
+    const xrayLines: THREE.LineSegments[] = [];
+
     const registerGeo = <T extends THREE.BufferGeometry>(g: T): T => {
       geometriesToDispose.push(g);
       return g;
     };
+
+    const createCraftMesh = (
+      geo: THREE.BufferGeometry,
+      mat: THREE.Material,
+      withXray = true
+    ): THREE.Mesh => {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = !isSoftwareGl;
+      mesh.receiveShadow = !isSoftwareGl;
+      if (withXray) {
+        const edgeGeo = registerGeo(new THREE.EdgesGeometry(geo, 26));
+        const edges = new THREE.LineSegments(edgeGeo, xrayLineMat);
+        edges.visible = false;
+        mesh.add(edges);
+        xrayLines.push(edges);
+      }
+      return mesh;
+    };
+
+    // =========================================================================
+    // PIECE 01: 16-PART SOLID-WOOD MORTISE & TENON DINING TABLE
+    // =========================================================================
+    const tableRoot = new THREE.Group();
+    scene.add(tableRoot);
 
     const tableW = 2.15;
     const tableD = 1.18;
@@ -391,28 +468,21 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     const legSpanZ = 0.44;
     const apronY = 0.78;
 
-    // 1. Beveled Solid Timber Top Slab
     const topSlabGroup = new THREE.Group();
     const topSlabGeo = registerGeo(createBeveledRoundedRectGeometry(tableW, tableD, 0.068, 0.06, 0.016));
-    const topSlabMesh = new THREE.Mesh(topSlabGeo, primaryWoodMat);
-    topSlabMesh.castShadow = !isSoftwareGl;
-    topSlabMesh.receiveShadow = !isSoftwareGl;
-    topSlabGroup.add(topSlabMesh);
+    topSlabGroup.add(createCraftMesh(topSlabGeo, primaryWoodMat));
     topSlabGroup.position.y = tableH;
-    furnitureGroup.add(topSlabGroup);
+    tableRoot.add(topSlabGroup);
 
-    // 2. Under-top Sliding Dovetail Anti-Warp Battens (2 solid cleats)
     const battensGroup = new THREE.Group();
     const battenGeo = registerGeo(new THREE.BoxGeometry(0.11, 0.036, tableD - 0.24));
     [-0.56, 0.56].forEach((bx) => {
-      const batten = new THREE.Mesh(battenGeo, tenonWoodMat);
+      const batten = createCraftMesh(battenGeo, tenonWoodMat);
       batten.position.set(bx, tableH - 0.06, 0);
-      batten.castShadow = !isSoftwareGl;
       battensGroup.add(batten);
     });
-    furnitureGroup.add(battensGroup);
+    tableRoot.add(battensGroup);
 
-    // 3. Four Tapered Solid Timber Legs + Recessed Mortise Pockets + Brushed Brass Ferrules
     const legsGroup = new THREE.Group();
     const ferrulesGroup = new THREE.Group();
     const legShaftGeo = registerGeo(new THREE.CylinderGeometry(0.044, 0.031, tableH - 0.14, 16));
@@ -431,14 +501,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       const legPost = new THREE.Group();
       legPost.position.set(lx, 0, lz);
 
-      // Upper square mortise block
-      const block = new THREE.Mesh(legCapGeo, primaryWoodMat);
+      const block = createCraftMesh(legCapGeo, primaryWoodMat);
       block.position.y = apronY;
-      block.castShadow = !isSoftwareGl;
-      block.receiveShadow = !isSoftwareGl;
       legPost.add(block);
 
-      // Dark visible mortise slots on inward faces (revealed during Exploded View!)
       const slotX = new THREE.Mesh(mortiseSlotGeo, mortiseMat);
       slotX.position.set(lx > 0 ? -0.046 : 0.046, apronY, 0);
       slotX.rotation.y = Math.PI / 2;
@@ -448,126 +514,103 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       slotZ.position.set(0, apronY, lz > 0 ? -0.046 : 0.046);
       legPost.add(slotZ);
 
-      // Tapered lower leg shaft
-      const shaft = new THREE.Mesh(legShaftGeo, primaryWoodMat);
+      const shaft = createCraftMesh(legShaftGeo, primaryWoodMat, false);
       shaft.position.y = (tableH - 0.14) / 2 + 0.09;
-      shaft.castShadow = !isSoftwareGl;
-      shaft.receiveShadow = !isSoftwareGl;
       legPost.add(shaft);
-
       legsGroup.add(legPost);
 
-      // Brushed solid brass foot ferrule (grounded at y = 0.055 -> bottom flush at y = 0)
-      const ferrule = new THREE.Mesh(ferruleGeo, brassMat);
+      const ferrule = createCraftMesh(ferruleGeo, brassMat, false);
       ferrule.position.set(lx, 0.055, lz);
-      ferrule.castShadow = !isSoftwareGl;
       ferrulesGroup.add(ferrule);
     });
-    furnitureGroup.add(legsGroup);
-    furnitureGroup.add(ferrulesGroup);
+    tableRoot.add(legsGroup);
+    tableRoot.add(ferrulesGroup);
 
-    // 4. Front & Back Mortise-and-Tenon Apron Rails (with protruding tenon tongues!)
     const frontApronGroup = new THREE.Group();
     const backApronGroup = new THREE.Group();
     const longRailGeo = registerGeo(new THREE.BoxGeometry(legSpanX * 2 - 0.095, 0.135, 0.042));
     const tenonTongueXGeo = registerGeo(new THREE.BoxGeometry(0.085, 0.082, 0.022));
 
-    // Back rail (continuous solid beam + dual tenons)
-    const backRail = new THREE.Mesh(longRailGeo, primaryWoodMat);
+    const backRail = createCraftMesh(longRailGeo, primaryWoodMat);
     backRail.position.set(0, apronY, -legSpanZ);
-    backRail.castShadow = !isSoftwareGl;
     backApronGroup.add(backRail);
 
     [-1, 1].forEach((dir) => {
-      const tenon = new THREE.Mesh(tenonTongueXGeo, tenonWoodMat);
+      const tenon = createCraftMesh(tenonTongueXGeo, tenonWoodMat);
       tenon.position.set(dir * (legSpanX - 0.015), apronY, -legSpanZ);
       backApronGroup.add(tenon);
     });
 
-    // Front rail split around center drawer opening + dual tenons
     const frontSideRailGeo = registerGeo(new THREE.BoxGeometry(0.46, 0.135, 0.042));
-    [-0.60, 0.60].forEach((fx) => {
-      const seg = new THREE.Mesh(frontSideRailGeo, primaryWoodMat);
+    [-0.6, 0.6].forEach((fx) => {
+      const seg = createCraftMesh(frontSideRailGeo, primaryWoodMat);
       seg.position.set(fx, apronY, legSpanZ);
-      seg.castShadow = !isSoftwareGl;
       frontApronGroup.add(seg);
     });
     [-1, 1].forEach((dir) => {
-      const tenon = new THREE.Mesh(tenonTongueXGeo, tenonWoodMat);
+      const tenon = createCraftMesh(tenonTongueXGeo, tenonWoodMat);
       tenon.position.set(dir * (legSpanX - 0.015), apronY, legSpanZ);
       frontApronGroup.add(tenon);
     });
-    furnitureGroup.add(frontApronGroup);
-    furnitureGroup.add(backApronGroup);
+    tableRoot.add(frontApronGroup);
+    tableRoot.add(backApronGroup);
 
-    // 5. Left & Right Side Apron Rails (with protruding Z tenons)
     const leftApronGroup = new THREE.Group();
     const rightApronGroup = new THREE.Group();
     const sideRailGeo = registerGeo(new THREE.BoxGeometry(0.042, 0.135, legSpanZ * 2 - 0.095));
     const tenonTongueZGeo = registerGeo(new THREE.BoxGeometry(0.022, 0.082, 0.085));
 
     const buildSideRail = (group: THREE.Group, xPos: number) => {
-      const rail = new THREE.Mesh(sideRailGeo, primaryWoodMat);
+      const rail = createCraftMesh(sideRailGeo, primaryWoodMat);
       rail.position.set(xPos, apronY, 0);
-      rail.castShadow = !isSoftwareGl;
       group.add(rail);
-
       [-1, 1].forEach((zDir) => {
-        const tenon = new THREE.Mesh(tenonTongueZGeo, tenonWoodMat);
+        const tenon = createCraftMesh(tenonTongueZGeo, tenonWoodMat);
         tenon.position.set(xPos, apronY, zDir * (legSpanZ - 0.015));
         group.add(tenon);
       });
     };
     buildSideRail(leftApronGroup, -legSpanX);
     buildSideRail(rightApronGroup, legSpanX);
-    furnitureGroup.add(leftApronGroup);
-    furnitureGroup.add(rightApronGroup);
+    tableRoot.add(leftApronGroup);
+    tableRoot.add(rightApronGroup);
 
-    // 6. Eight Drawbore Solid Wood Dowel Pins (slide outward along X/Z in Exploded View)
     const dowelGeo = registerGeo(new THREE.CylinderGeometry(0.009, 0.009, 0.095, 10));
     const dowels: { mesh: THREE.Mesh; base: [number, number, number]; dir: [number, number, number] }[] = [];
     legCoords.forEach(([lx, lz]) => {
-      // Pin along Z face
       const pinZ = new THREE.Mesh(dowelGeo, tenonWoodMat);
       pinZ.rotation.x = Math.PI / 2;
       const pzBase: [number, number, number] = [lx, apronY + 0.02, lz + (lz > 0 ? 0.048 : -0.048)];
       pinZ.position.set(...pzBase);
-      furnitureGroup.add(pinZ);
+      tableRoot.add(pinZ);
       dowels.push({ mesh: pinZ, base: pzBase, dir: [0, 0, lz > 0 ? 1 : -1] });
 
-      // Pin along X face
       const pinX = new THREE.Mesh(dowelGeo, tenonWoodMat);
       pinX.rotation.z = Math.PI / 2;
       const pxBase: [number, number, number] = [lx + (lx > 0 ? 0.048 : -0.048), apronY - 0.02, lz];
       pinX.position.set(...pxBase);
-      furnitureGroup.add(pinX);
+      tableRoot.add(pinX);
       dowels.push({ mesh: pinX, base: pxBase, dir: [lx > 0 ? 1 : -1, 0, 0] });
     });
 
-    // 7. Hand-Fitted Center Dovetail Drawer with Sculpted Brushed Brass Pull
     const drawerGroup = new THREE.Group();
-    const drawerFaceGeo = registerGeo(
-      createBeveledRoundedRectGeometry(0.72, 0.125, 0.028, 0.01, 0.004)
-    );
+    const drawerFaceGeo = registerGeo(createBeveledRoundedRectGeometry(0.72, 0.125, 0.028, 0.01, 0.004));
     drawerFaceGeo.rotateX(Math.PI / 2);
-    const drawerFace = new THREE.Mesh(drawerFaceGeo, primaryWoodMat);
+    const drawerFace = createCraftMesh(drawerFaceGeo, primaryWoodMat);
     drawerFace.position.set(0, apronY, legSpanZ + 0.014);
-    drawerFace.castShadow = !isSoftwareGl;
     drawerGroup.add(drawerFace);
 
-    // Dovetail drawer box sides & bottom
     const drawerSideGeo = registerGeo(new THREE.BoxGeometry(0.022, 0.102, 0.62));
     [-0.33, 0.33].forEach((dx) => {
-      const side = new THREE.Mesh(drawerSideGeo, tenonWoodMat);
+      const side = createCraftMesh(drawerSideGeo, tenonWoodMat);
       side.position.set(dx, apronY, legSpanZ - 0.31);
       drawerGroup.add(side);
     });
-    const drawerFloorGeo = registerGeo(new THREE.BoxGeometry(0.64, 0.016, 0.60));
-    const drawerFloor = new THREE.Mesh(drawerFloorGeo, tenonWoodMat);
+    const drawerFloorGeo = registerGeo(new THREE.BoxGeometry(0.64, 0.016, 0.6));
+    const drawerFloor = createCraftMesh(drawerFloorGeo, tenonWoodMat);
     drawerFloor.position.set(0, apronY - 0.042, legSpanZ - 0.31);
     drawerGroup.add(drawerFloor);
 
-    // Sculpted solid brass bar pull
     const pullBarGeo = registerGeo(new THREE.CylinderGeometry(0.0085, 0.0085, 0.22, 12));
     pullBarGeo.rotateZ(Math.PI / 2);
     const pullBar = new THREE.Mesh(pullBarGeo, brassMat);
@@ -581,26 +624,231 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       stand.position.set(sx, apronY, legSpanZ + 0.038);
       drawerGroup.add(stand);
     });
-    furnitureGroup.add(drawerGroup);
+    tableRoot.add(drawerGroup);
 
-    // 8. Architectural Lower Stretcher Beam (H-frame joinery stability)
     const stretcherGroup = new THREE.Group();
     const stretcherMainGeo = registerGeo(new THREE.BoxGeometry(legSpanX * 2 - 0.07, 0.044, 0.058));
-    const stretcherMain = new THREE.Mesh(stretcherMainGeo, primaryWoodMat);
+    const stretcherMain = createCraftMesh(stretcherMainGeo, primaryWoodMat);
     stretcherMain.position.set(0, 0.24, 0);
-    stretcherMain.castShadow = !isSoftwareGl;
     stretcherGroup.add(stretcherMain);
 
     const stretcherCrossGeo = registerGeo(new THREE.BoxGeometry(0.048, 0.044, legSpanZ * 2 - 0.06));
     [-legSpanX, legSpanX].forEach((sx) => {
-      const cross = new THREE.Mesh(stretcherCrossGeo, primaryWoodMat);
+      const cross = createCraftMesh(stretcherCrossGeo, primaryWoodMat);
       cross.position.set(sx, 0.24, 0);
-      cross.castShadow = !isSoftwareGl;
       stretcherGroup.add(cross);
     });
-    furnitureGroup.add(stretcherGroup);
+    tableRoot.add(stretcherGroup);
 
-    // Pre-warm shaders once on hardware GPUs (skip on software WebGL)
+    // =========================================================================
+    // PIECE 02: SLATTED HEADBOARD SOLID KING BED (ZERO PARTICLE BOARD PROOF)
+    // =========================================================================
+    const bedRoot = new THREE.Group();
+    bedRoot.visible = false;
+    scene.add(bedRoot);
+
+    const bedW = 1.98;
+    const bedL = 2.18;
+    const bedRailY = 0.29;
+
+    // Bed Frame Perimeter Rails + 4 Corner Legs + Brass Feet
+    const bedFrameGroup = new THREE.Group();
+    const bedSideRailGeo = registerGeo(new THREE.BoxGeometry(0.065, 0.22, bedL - 0.14));
+    [-bedW / 2 + 0.035, bedW / 2 - 0.035].forEach((bx) => {
+      const rail = createCraftMesh(bedSideRailGeo, primaryWoodMat);
+      rail.position.set(bx, bedRailY, 0);
+      bedFrameGroup.add(rail);
+    });
+    const bedFootRailGeo = registerGeo(new THREE.BoxGeometry(bedW, 0.24, 0.07));
+    const bedFootRail = createCraftMesh(bedFootRailGeo, primaryWoodMat);
+    bedFootRail.position.set(0, bedRailY, bedL / 2 - 0.035);
+    bedFrameGroup.add(bedFootRail);
+
+    const bedBackRail = createCraftMesh(bedFootRailGeo, primaryWoodMat);
+    bedBackRail.position.set(0, bedRailY, -bedL / 2 + 0.035);
+    bedFrameGroup.add(bedBackRail);
+
+    const bedLegGeo = registerGeo(new THREE.CylinderGeometry(0.042, 0.032, 0.18, 14));
+    const bedFerruleGeo = registerGeo(new THREE.CylinderGeometry(0.034, 0.03, 0.06, 14));
+    const bedCorners: [number, number][] = [
+      [-bedW / 2 + 0.07, -bedL / 2 + 0.07],
+      [bedW / 2 - 0.07, -bedL / 2 + 0.07],
+      [-bedW / 2 + 0.07, bedL / 2 - 0.07],
+      [bedW / 2 - 0.07, bedL / 2 - 0.07],
+    ];
+    bedCorners.forEach(([cx, cz]) => {
+      const leg = createCraftMesh(bedLegGeo, primaryWoodMat, false);
+      leg.position.set(cx, 0.13, cz);
+      bedFrameGroup.add(leg);
+      const cap = createCraftMesh(bedFerruleGeo, brassMat, false);
+      cap.position.set(cx, 0.03, cz);
+      bedFrameGroup.add(cap);
+    });
+    bedRoot.add(bedFrameGroup);
+
+    // Solid Timber Center Load Spine + Cross Joists (Exposed in Exploded View!)
+    const bedSpineGroup = new THREE.Group();
+    const centerSpineGeo = registerGeo(new THREE.BoxGeometry(0.09, 0.14, bedL - 0.16));
+    const centerSpine = createCraftMesh(centerSpineGeo, tenonWoodMat);
+    centerSpine.position.set(0, bedRailY - 0.02, 0);
+    bedSpineGroup.add(centerSpine);
+
+    const crossJoistGeo = registerGeo(new THREE.BoxGeometry(bedW - 0.14, 0.07, 0.06));
+    [-0.56, 0, 0.56].forEach((jz) => {
+      const joist = createCraftMesh(crossJoistGeo, tenonWoodMat);
+      joist.position.set(0, bedRailY + 0.01, jz);
+      bedSpineGroup.add(joist);
+    });
+    bedRoot.add(bedSpineGroup);
+
+    // Disclosed 18mm BWR Marine-Grade Plywood Storage Deck
+    const bedDeckGroup = new THREE.Group();
+    const deckGeo = registerGeo(new THREE.BoxGeometry(bedW - 0.13, 0.028, bedL - 0.14));
+    const deckMesh = createCraftMesh(deckGeo, marinePlyMat);
+    deckMesh.position.set(0, bedRailY + 0.08, 0);
+    bedDeckGroup.add(deckMesh);
+    bedRoot.add(bedDeckGroup);
+
+    // Vertical Slatted Solid-Wood Headboard
+    const bedHeadboardGroup = new THREE.Group();
+    const hbTopRailGeo = registerGeo(createBeveledRoundedRectGeometry(bedW + 0.04, 0.08, 0.07, 0.02, 0.008));
+    const hbTopRail = createCraftMesh(hbTopRailGeo, primaryWoodMat);
+    hbTopRail.position.set(0, 1.18, -bedL / 2 + 0.04);
+    bedHeadboardGroup.add(hbTopRail);
+
+    const hbPostGeo = registerGeo(new THREE.BoxGeometry(0.08, 0.92, 0.075));
+    [-bedW / 2 + 0.04, bedW / 2 - 0.04].forEach((px) => {
+      const post = createCraftMesh(hbPostGeo, primaryWoodMat);
+      post.position.set(px, 0.74, -bedL / 2 + 0.04);
+      bedHeadboardGroup.add(post);
+    });
+
+    const hbSlatGeo = registerGeo(new THREE.BoxGeometry(0.088, 0.78, 0.032));
+    for (let i = -5; i <= 5; i++) {
+      const slat = createCraftMesh(hbSlatGeo, primaryWoodMat);
+      slat.position.set(i * 0.162, 0.76, -bedL / 2 + 0.04);
+      bedHeadboardGroup.add(slat);
+    }
+    bedRoot.add(bedHeadboardGroup);
+
+    // Sculpted Unbleached Linen Mattress + 2 Pillows
+    const bedMattressGroup = new THREE.Group();
+    const mattressGeo = registerGeo(createBeveledRoundedRectGeometry(bedW - 0.16, bedL - 0.18, 0.21, 0.07, 0.025));
+    const mattressMesh = createCraftMesh(mattressGeo, linenMat, false);
+    mattressMesh.position.set(0, bedRailY + 0.22, 0.02);
+    bedMattressGroup.add(mattressMesh);
+
+    const pillowGeo = registerGeo(createBeveledRoundedRectGeometry(0.72, 0.42, 0.11, 0.08, 0.035));
+    [-0.44, 0.44].forEach((px) => {
+      const pillow = createCraftMesh(pillowGeo, linenPillowMat, false);
+      pillow.position.set(px, bedRailY + 0.39, -bedL / 2 + 0.36);
+      pillow.rotation.x = 0.16;
+      bedMattressGroup.add(pillow);
+    });
+    bedRoot.add(bedMattressGroup);
+
+    // =========================================================================
+    // PIECE 03: KASHELI SOLID-FRAME THREE-SEATER TEAK SOFA
+    // =========================================================================
+    const sofaRoot = new THREE.Group();
+    sofaRoot.visible = false;
+    scene.add(sofaRoot);
+
+    const sofaW = 2.28;
+    const sofaD = 0.96;
+
+    // Solid Timber Base Frame + Tapered Legs + Brass Ferrules
+    const sofaBaseGroup = new THREE.Group();
+    const sofaFrontRailGeo = registerGeo(new THREE.BoxGeometry(sofaW - 0.06, 0.11, 0.065));
+    const sofaFrontRail = createCraftMesh(sofaFrontRailGeo, primaryWoodMat);
+    sofaFrontRail.position.set(0, 0.28, sofaD / 2 - 0.05);
+    sofaBaseGroup.add(sofaFrontRail);
+
+    const sofaBackRail = createCraftMesh(sofaFrontRailGeo, primaryWoodMat);
+    sofaBackRail.position.set(0, 0.28, -sofaD / 2 + 0.05);
+    sofaBaseGroup.add(sofaBackRail);
+
+    const sofaSideRailGeo = registerGeo(new THREE.BoxGeometry(0.065, 0.11, sofaD - 0.08));
+    [-sofaW / 2 + 0.05, sofaW / 2 - 0.05].forEach((sx) => {
+      const sRail = createCraftMesh(sofaSideRailGeo, primaryWoodMat);
+      sRail.position.set(sx, 0.28, 0);
+      sofaBaseGroup.add(sRail);
+    });
+
+    // Interlocking Solid Heartwood Seat Support Slats (Revealed in Exploded View!)
+    const seatSlatGeo = registerGeo(new THREE.BoxGeometry(0.08, 0.034, sofaD - 0.16));
+    for (let i = -4; i <= 4; i++) {
+      const slat = createCraftMesh(seatSlatGeo, tenonWoodMat);
+      slat.position.set(i * 0.24, 0.305, 0);
+      sofaBaseGroup.add(slat);
+    }
+
+    const sofaLegGeo = registerGeo(new THREE.CylinderGeometry(0.036, 0.025, 0.24, 14));
+    const sofaFerruleGeo = registerGeo(new THREE.CylinderGeometry(0.028, 0.024, 0.07, 14));
+    const sofaCorners: [number, number][] = [
+      [-sofaW / 2 + 0.08, -sofaD / 2 + 0.08],
+      [sofaW / 2 - 0.08, -sofaD / 2 + 0.08],
+      [-sofaW / 2 + 0.08, sofaD / 2 - 0.08],
+      [sofaW / 2 - 0.08, sofaD / 2 - 0.08],
+    ];
+    sofaCorners.forEach(([lx, lz]) => {
+      const leg = createCraftMesh(sofaLegGeo, primaryWoodMat, false);
+      leg.position.set(lx, 0.14, lz);
+      sofaBaseGroup.add(leg);
+      const cap = createCraftMesh(sofaFerruleGeo, brassMat, false);
+      cap.position.set(lx, 0.035, lz);
+      sofaBaseGroup.add(cap);
+    });
+    sofaRoot.add(sofaBaseGroup);
+
+    // Sculpted Left & Right Timber Arm Frames
+    const sofaArmsGroup = new THREE.Group();
+    const armTopGeo = registerGeo(createBeveledRoundedRectGeometry(0.095, sofaD - 0.04, 0.055, 0.025, 0.008));
+    const armPostGeo = registerGeo(new THREE.BoxGeometry(0.068, 0.36, 0.068));
+    [-sofaW / 2 + 0.055, sofaW / 2 - 0.055].forEach((ax) => {
+      const armTop = createCraftMesh(armTopGeo, primaryWoodMat);
+      armTop.position.set(ax, 0.64, 0);
+      sofaArmsGroup.add(armTop);
+
+      [sofaD / 2 - 0.09, -sofaD / 2 + 0.09].forEach((az) => {
+        const post = createCraftMesh(armPostGeo, primaryWoodMat);
+        post.position.set(ax, 0.46, az);
+        sofaArmsGroup.add(post);
+      });
+    });
+    sofaRoot.add(sofaArmsGroup);
+
+    // Architectural Slatted Timber Backrest (Rear Dowels)
+    const sofaBackGroup = new THREE.Group();
+    const backCrestGeo = registerGeo(createBeveledRoundedRectGeometry(sofaW - 0.04, 0.065, 0.06, 0.02, 0.008));
+    const backCrest = createCraftMesh(backCrestGeo, primaryWoodMat);
+    backCrest.position.set(0, 0.84, -sofaD / 2 + 0.04);
+    sofaBackGroup.add(backCrest);
+
+    const backSpindleGeo = registerGeo(new THREE.BoxGeometry(0.046, 0.54, 0.028));
+    for (let i = -6; i <= 6; i++) {
+      const sp = createCraftMesh(backSpindleGeo, primaryWoodMat);
+      sp.position.set(i * 0.165, 0.56, -sofaD / 2 + 0.04);
+      sofaBackGroup.add(sp);
+    }
+    sofaRoot.add(sofaBackGroup);
+
+    // Three Plush Handloom Linen Seat Cushions + Three Back Cushions
+    const sofaCushionsGroup = new THREE.Group();
+    const seatCushionGeo = registerGeo(createBeveledRoundedRectGeometry(0.66, 0.78, 0.145, 0.055, 0.028));
+    const backCushionGeo = registerGeo(createBeveledRoundedRectGeometry(0.64, 0.16, 0.42, 0.055, 0.028));
+    [-0.69, 0, 0.69].forEach((cx) => {
+      const seat = createCraftMesh(seatCushionGeo, linenMat, false);
+      seat.position.set(cx, 0.42, 0.04);
+      sofaCushionsGroup.add(seat);
+
+      const back = createCraftMesh(backCushionGeo, linenPillowMat, false);
+      back.position.set(cx, 0.66, -0.28);
+      back.rotation.x = -0.18;
+      sofaCushionsGroup.add(back);
+    });
+    sofaRoot.add(sofaCushionsGroup);
+
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
@@ -617,6 +865,9 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
     function applyExplodedPose(factor: number) {
       const offsets = computeExplodedOffsets(factor);
+      const t = Math.max(0, Math.min(1, factor));
+
+      // Piece 01: Dining Table explode
       topSlabGroup.position.y = tableH + offsets.topSlabY;
       battensGroup.position.y = offsets.battensY;
       frontApronGroup.position.z = offsets.frontBackApronZ;
@@ -635,6 +886,18 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           d.base[2] + d.dir[2] * offsets.dowelOutward
         );
       }
+
+      // Piece 02: Slatted King Bed explode
+      bedMattressGroup.position.y = t * 0.66;
+      bedDeckGroup.position.y = t * 0.34;
+      bedSpineGroup.position.y = t * 0.14;
+      bedHeadboardGroup.position.z = -t * 0.32;
+
+      // Piece 03: Kasheli 3-Seater Sofa explode
+      sofaCushionsGroup.position.y = t * 0.56;
+      sofaCushionsGroup.position.z = t * 0.24;
+      sofaBackGroup.position.z = -t * 0.28;
+      sofaArmsGroup.position.y = t * 0.18;
     }
 
     applyExplodedPose(currentExploded);
@@ -676,7 +939,6 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
         let needsMoreFrames = false;
 
-        // Smooth exponential damping for exploded joinery
         const targetExp = targetsRef.current.exploded;
         if (Math.abs(currentExploded - targetExp) > 0.0015) {
           if (isSoftwareGl) {
@@ -691,7 +953,6 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           applyExplodedPose(currentExploded);
         }
 
-        // Smooth camera preset transition (cancelled immediately when user drags OrbitControls)
         if (targetsRef.current.camPresetActive) {
           _camGoalPos.copy(targetsRef.current.camTargetPos);
           _camGoalTarget.copy(targetsRef.current.camTargetLook);
@@ -744,7 +1005,6 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     controls.addEventListener('start', onControlStart);
     controls.addEventListener('change', onControlChange);
 
-    // ResizeObserver for crisp responsive framing
     const resizeObserver = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (!rect || rect.width < 10 || rect.height < 10) return;
@@ -757,6 +1017,12 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
     // Expose imperative bridge for React controls
     sceneApiRef.current = {
+      applyPiece: (nextPiece: AtelierPieceId) => {
+        tableRoot.visible = nextPiece === 'table';
+        bedRoot.visible = nextPiece === 'bed';
+        sofaRoot.visible = nextPiece === 'sofa';
+        requestRender();
+      },
       applyMaterial: (nextTimber: AtelierTimberId, nextFinish: AtelierFinishId) => {
         const maps = getMaps(nextTimber);
         const fSpec = getAtelierFinishSpec(nextFinish);
@@ -791,6 +1057,27 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
         renderer.toneMappingExposure = cfg.exposure;
         requestRender();
       },
+      applyXray: (enabled: boolean) => {
+        primaryWoodMat.transparent = enabled;
+        primaryWoodMat.opacity = enabled ? 0.32 : 1.0;
+        primaryWoodMat.depthWrite = !enabled;
+        primaryWoodMat.needsUpdate = true;
+
+        linenMat.transparent = enabled;
+        linenMat.opacity = enabled ? 0.28 : 1.0;
+        linenMat.depthWrite = !enabled;
+        linenMat.needsUpdate = true;
+
+        linenPillowMat.transparent = enabled;
+        linenPillowMat.opacity = enabled ? 0.25 : 1.0;
+        linenPillowMat.depthWrite = !enabled;
+        linenPillowMat.needsUpdate = true;
+
+        for (let i = 0; i < xrayLines.length; i++) {
+          xrayLines[i].visible = enabled;
+        }
+        requestRender();
+      },
       requestRender,
       jumpCameraPreset: (presetId: AtelierCameraPresetId) => {
         const preset =
@@ -802,7 +1089,6 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       },
     };
 
-    // Initial render
     requestRender();
 
     return () => {
@@ -823,6 +1109,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       tenonWoodMat.dispose();
       mortiseMat.dispose();
       brassMat.dispose();
+      linenMat.dispose();
+      linenPillowMat.dispose();
+      marinePlyMat.dispose();
+      xrayLineMat.dispose();
       floorMat.dispose();
       contactMat.dispose();
       ringMat.dispose();
@@ -842,8 +1132,16 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     };
   }, []);
 
+  const activePiece = getAtelierPieceSpec(pieceId);
   const activeTimber = getAtelierTimberSpec(timberId);
   const activeFinish = getAtelierFinishSpec(finishId);
+  const livePrice = computeAtelierLivePriceRange(pieceId, timberId, finishId);
+
+  const handleSelectPiece = (id: AtelierPieceId) => {
+    setPieceId(id);
+    targetsRef.current.pieceId = id;
+    sceneApiRef.current?.applyPiece(id);
+  };
 
   const handleSelectTimber = (id: AtelierTimberId) => {
     setTimberId(id);
@@ -873,11 +1171,23 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     sceneApiRef.current?.applyLighting(mood);
   };
 
+  const handleToggleXray = () => {
+    setXrayMode((prev) => {
+      const next = !prev;
+      targetsRef.current.xray = next;
+      sceneApiRef.current?.applyXray(next);
+      return next;
+    });
+  };
+
   const handleResetView = () => {
     setExplodedPercent(22);
     targetsRef.current.exploded = 0.22;
     setCameraPreset('architectural');
     setLightMood('daylight');
+    setXrayMode(false);
+    targetsRef.current.xray = false;
+    sceneApiRef.current?.applyXray(false);
     sceneApiRef.current?.applyLighting('daylight');
     sceneApiRef.current?.jumpCameraPreset('architectural');
   };
@@ -886,38 +1196,65 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     <section
       id="timber-atelier-3d"
       aria-labelledby="atelier-3d-heading"
-      className="relative scroll-mt-16 bg-[#161411] text-[#FAF8F3] border-y border-[#2E2A24] pt-20 pb-16 sm:pt-24 sm:pb-24"
+      className="relative scroll-mt-16 bg-[#161411] text-[#FAF8F3] border-y border-[#2E2A24] pt-14 pb-12 sm:pt-16 sm:pb-16"
     >
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Intro Row */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        {/* Editorial Intro + 3-Piece Bespoke Model Selector */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#E8B178] mb-3">
-              Interactive 3D Joinery &amp; Timber Studio · Real-Time WebGL Inspection
+            <p className="text-xs font-medium text-[#E8B178] mb-2">
+              Interactive 3D Joinery &amp; Timber Studio · Real-Time WebGL Configurator
             </p>
             <h2
               id="atelier-3d-heading"
-              className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#FAF8F3] leading-[1.08]"
+              className="font-serif text-3xl sm:text-[44px] font-semibold tracking-tight text-[#FAF8F3] leading-[1.06]"
             >
-              Inspect our mortise-and-tenon craft from every angle.
+              Inspect solid-wood joinery across three signature builds.
             </h2>
           </div>
-          <p className="text-sm text-[#BDB4A7] max-w-md leading-relaxed">
-            Drag to orbit, switch between Daylight, Golden Sunset, and Evening Lamp lighting, and
-            slide the exploded blueprint to inspect drawbore wooden pins and solid tenon tongues.
-          </p>
+
+          {/* 3-Piece Furniture Switcher (Clean Architectural Segmented Tabs) */}
+          <div
+            role="tablist"
+            aria-label="3D Furniture Models"
+            className="inline-flex flex-wrap items-center gap-1.5 rounded-md bg-[#1D1914] border border-white/12 p-1.5 self-start lg:self-end"
+          >
+            {ATELIER_PIECES.map((piece) => {
+              const selected = piece.id === pieceId;
+              return (
+                <button
+                  key={piece.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  data-testid={`atelier-piece-${piece.id}`}
+                  onClick={() => handleSelectPiece(piece.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    selected
+                      ? 'bg-[#C8792A] text-white'
+                      : 'text-[#CFC7BA] hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] opacity-80">{piece.code}</span>
+                  <span>{piece.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Dedicated 3D Viewport Container (100% unobstructed center; unified collapsible bottom dock) */}
+        {/* Dedicated 3D Viewport Container (Fits 100% inside 1440x900 with unobstructed center) */}
         <div
           data-testid="wood-atelier-viewport"
+          data-piece={pieceId}
           data-timber={timberId}
           data-finish={finishId}
           data-light-mood={lightMood}
+          data-xray={xrayMode ? 'true' : 'false'}
           data-exploded={explodedPercent}
-          className="relative w-full h-[520px] sm:h-[620px] rounded-md overflow-hidden border border-[#2E2A24] bg-[#161411]"
+          className="relative w-full h-[500px] sm:h-[580px] rounded-md overflow-hidden border border-[#2E2A24] bg-[#161411]"
         >
-          {/* Isolated WebGL Mount Ref (Never re-mounted by React HUD updates) */}
+          {/* Isolated WebGL Mount Ref */}
           <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
 
           {webglUnavailable && (
@@ -932,60 +1269,78 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
             </div>
           )}
 
-          {/* Minimal Top-Left Specimen Readout (Zero viewport obstruction, solid dark surface — no backdrop-blur over WebGL) */}
-          <div className="pointer-events-none absolute top-4 left-4 sm:top-5 sm:left-5 z-10 bg-[#161411]/92 border border-white/12 rounded-md px-4 py-3 max-w-[270px] sm:max-w-[290px]">
-            <p className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF8F3] leading-tight">
-              {activeTimber.name}
+          {/* Minimal Top-Left Specimen & Live Price Readout (Solid dark surface — zero backdrop-blur over WebGL) */}
+          <div className="pointer-events-none absolute top-4 left-4 sm:top-5 sm:left-5 z-10 bg-[#161411]/94 border border-white/12 rounded-md px-4 py-3 max-w-[275px] sm:max-w-[310px]">
+            <p className="font-mono text-[10px] text-[#E8B178] tracking-wide">
+              {activePiece.name}
             </p>
-            <p className="text-xs text-[#D4CCC0] mt-1 font-mono tabular-nums">
-              {activeTimber.densityKgM3} · {activeTimber.moistureSpec} · {activeFinish.shortLabel}
+            <p className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF8F3] leading-tight mt-0.5">
+              {activeTimber.name} · {activeFinish.shortLabel}
+            </p>
+            <p className="font-mono text-xs font-medium text-[#E8B178] mt-1 tabular-nums">
+              Est. {livePrice.rangeText}
             </p>
             <p className="text-[11px] text-[#ABA396] mt-1 leading-snug hidden sm:block">
-              {activeTimber.note}
+              {activePiece.joineryHighlight}
             </p>
           </div>
 
-          {/* Compact Top-Right Studio Lighting Mood Switcher (Solid surface — zero backdrop-blur over WebGL) */}
-          <div
-            role="group"
-            aria-label="Studio Lighting Mood"
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 inline-flex items-center gap-1 rounded-md bg-[#161411]/94 border border-white/14 p-1"
-          >
-            {(
-              [
-                { id: 'daylight', label: 'Day', Icon: Sun },
-                { id: 'sunset', label: 'Sunset', Icon: Sunset },
-                { id: 'warm-lamp', label: 'Lamp', Icon: Lamp },
-              ] as const
-            ).map(({ id, label, Icon }) => {
-              const active = lightMood === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => handleSelectLightMood(id)}
-                  aria-pressed={active}
-                  data-testid={`atelier-light-${id}`}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-[#C8792A] text-white'
-                      : 'text-[#CFC7BA] hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">{label}</span>
-                </button>
-              );
-            })}
+          {/* Compact Top-Right Lighting Mood + X-Ray Blueprint CAD Toggle (Solid surface — zero backdrop-blur) */}
+          <div className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleToggleXray}
+              aria-pressed={xrayMode}
+              data-testid="atelier-xray-toggle"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                xrayMode
+                  ? 'bg-[#E8B178] text-[#161411] border-[#E8B178]'
+                  : 'bg-[#161411]/94 text-[#EAE4DA] border-white/14 hover:border-[#E8B178]'
+              }`}
+            >
+              <ScanLine className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>X-Ray CAD</span>
+            </button>
+
+            <div
+              role="group"
+              aria-label="Studio Lighting Mood"
+              className="inline-flex items-center gap-1 rounded-md bg-[#161411]/94 border border-white/14 p-1"
+            >
+              {(
+                [
+                  { id: 'daylight', label: 'Day', Icon: Sun },
+                  { id: 'sunset', label: 'Sunset', Icon: Sunset },
+                  { id: 'warm-lamp', label: 'Lamp', Icon: Lamp },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const active = lightMood === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleSelectLightMood(id)}
+                    aria-pressed={active}
+                    data-testid={`atelier-light-${id}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      active ? 'bg-[#C8792A] text-white' : 'text-[#CFC7BA] hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="hidden sm:inline">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Unified Collapsible Bottom Control Dock (Zero Side Panels; Zero Backdrop-Blur Over WebGL) */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 w-[min(980px,calc(100%-24px))] flex flex-col items-center">
+          <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 w-[min(980px,calc(100%-24px))] flex flex-col items-center">
             <button
               type="button"
               onClick={() => setDockExpanded((prev) => !prev)}
               aria-expanded={dockExpanded}
-              className="mb-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#1D1A16]/95 hover:bg-[#28231D] border border-white/15 text-[11px] font-medium text-[#E5DDD0] transition-colors cursor-pointer whitespace-nowrap"
+              className="mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#1D1A16]/95 hover:bg-[#28231D] border border-white/15 text-[11px] font-medium text-[#E5DDD0] transition-colors cursor-pointer whitespace-nowrap"
             >
               {dockExpanded ? (
                 <>
@@ -1003,11 +1358,11 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
             <div
               className={`w-full rounded-md bg-[#1B1814]/96 border border-white/14 shadow-2xl transition-all duration-300 overflow-hidden ${
                 dockExpanded
-                  ? 'opacity-100 translate-y-0 max-h-[360px] px-4 py-3.5 sm:px-5 sm:py-4'
+                  ? 'opacity-100 translate-y-0 max-h-[340px] px-4 py-3 sm:px-5 sm:py-3.5'
                   : 'opacity-0 translate-y-4 max-h-0 p-0 border-transparent pointer-events-none'
               }`}
             >
-              <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-5 gap-y-3.5">
+              <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-5 gap-y-3">
                 {/* 1. Timber Species Swatches */}
                 <div className="shrink-0">
                   <p className="text-[11px] font-medium text-[#ABA396] mb-1.5">Timber Species</p>
@@ -1120,11 +1475,15 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
                   <button
                     type="button"
                     onClick={() =>
-                      onQuoteSelection(activeTimber.estimatorWood, activeFinish.estimatorFinish)
+                      onQuoteSelection(
+                        activeTimber.estimatorWood,
+                        activeFinish.estimatorFinish,
+                        activePiece.estimatorCategory
+                      )
                     }
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Quote Timber</span>
+                    <span>Quote {activePiece.shortLabel.split(' ')[0]}</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>

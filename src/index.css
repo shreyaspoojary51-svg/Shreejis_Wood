@@ -230,6 +230,78 @@ html.lenis body {
   transform: rotateY(180deg);
 }
 
+/* Interactive Cursor Specular Glint on Liquid Glass Surfaces */
+.liquid-glass-interactive {
+  position: relative;
+}
+
+.liquid-glass-interactive::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    360px circle at var(--glass-x, 50%) var(--glass-y, 50%),
+    rgba(255, 232, 198, 0.14) 0%,
+    rgba(200, 121, 42, 0.05) 45%,
+    transparent 72%
+  );
+  opacity: 0.9;
+  transition: opacity 0.25s ease;
+}
+
+/* Subtle Golden Sunbeam Timber-Dust Mote Drift (GPU transform & opacity only) */
+@keyframes sunbeamMoteDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.85);
+  }
+  25% {
+    opacity: 0.65;
+  }
+  75% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(24px, -42px, 0) scale(1.1);
+  }
+}
+
+.sunbeam-mote {
+  animation: sunbeamMoteDrift var(--mote-dur, 9s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+/* Glass Shatter Impact Shockwave Ring */
+@keyframes glassShockwave {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.6);
+  }
+}
+
+.glass-shockwave {
+  animation: glassShockwave 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Clean Architectural Print Styling for Spec Sheets */
+@media print {
+  header,
+  footer,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #1f1c18 !important;
+  }
+}
+
 /* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   html {

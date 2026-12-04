@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Box, MapPin, ShieldCheck } from 'lucide-react';
 import {
   BUSINESS_FACTS,
@@ -16,7 +16,46 @@ import { CraftNarrativeScroll } from './CraftNarrativeScroll';
 import { BookFlipMonograph } from './BookFlipMonograph';
 import { TorchlightGrainInspector } from './TorchlightGrainInspector';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
+import { HomePackageStudio } from './HomePackageStudio';
 import { StudioArchiveTrailStage } from './StudioArchiveTrailStage';
+
+type HeroMoodId = 'sunlit' | 'golden-sunset' | 'smoked-evening';
+
+const HERO_MOODS: Record<
+  HeroMoodId,
+  { label: string; imgFilter: string; sunGradient: string; baseSunOpacity: number }
+> = {
+  sunlit: {
+    label: 'Sunlit Teak',
+    imgFilter: 'contrast(1.02) saturate(1.04)',
+    sunGradient:
+      'radial-gradient(68% 60% at 78% 22%, rgba(236, 154, 72, 0.52) 0%, rgba(200, 121, 42, 0.22) 45%, transparent 76%)',
+    baseSunOpacity: 0.16,
+  },
+  'golden-sunset': {
+    label: 'Golden Sunset',
+    imgFilter: 'sepia(0.18) saturate(1.22) contrast(1.06) brightness(0.98)',
+    sunGradient:
+      'radial-gradient(74% 66% at 82% 28%, rgba(246, 146, 56, 0.72) 0%, rgba(200, 102, 28, 0.32) 46%, transparent 78%)',
+    baseSunOpacity: 0.36,
+  },
+  'smoked-evening': {
+    label: 'Evening Walnut',
+    imgFilter: 'contrast(1.12) brightness(0.82) saturate(0.92)',
+    sunGradient:
+      'radial-gradient(62% 58% at 74% 34%, rgba(224, 156, 86, 0.44) 0%, rgba(154, 86, 22, 0.16) 45%, transparent 74%)',
+    baseSunOpacity: 0.22,
+  },
+};
+
+const SUNBEAM_MOTES = [
+  { left: '62%', top: '28%', size: 3, dur: '9.5s', delay: '0s' },
+  { left: '74%', top: '42%', size: 2.5, dur: '11s', delay: '1.8s' },
+  { left: '81%', top: '24%', size: 3.5, dur: '8.5s', delay: '3.2s' },
+  { left: '68%', top: '54%', size: 2, dur: '10.5s', delay: '4.6s' },
+  { left: '86%', top: '48%', size: 3, dur: '12s', delay: '2.4s' },
+  { left: '56%', top: '38%', size: 2, dur: '9s', delay: '5.5s' },
+];
 
 interface HomePageProps {
   onNavigate: (page: PageRoute) => void;
@@ -32,10 +71,12 @@ export function HomePage({
   onStartEstimate,
   onOpenBooking,
 }: HomePageProps) {
+  const [heroMood, setHeroMood] = useState<HeroMoodId>('sunlit');
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroMediaRef = useRef<HTMLDivElement | null>(null);
   const heroSunsetRef = useRef<HTMLDivElement | null>(null);
   const heroContentRef = useRef<HTMLDivElement | null>(null);
+  const proofStripRef = useRef<HTMLDivElement | null>(null);
 
   // Scroll-scrubbed architectural hero aperture zoom, parallax & Golden-Hour Sunset sweep (GPU compositor only)
   useEffect(() => {
@@ -64,7 +105,10 @@ export function HomePage({
       content.style.opacity = String(contentOpacity);
 
       if (heroSunsetRef.current) {
-        heroSunsetRef.current.style.opacity = String(sunset.warmOverlayOpacity);
+        const moodBase = HERO_MOODS[heroMood].baseSunOpacity;
+        heroSunsetRef.current.style.opacity = String(
+          Math.min(0.75, moodBase + sunset.warmOverlayOpacity * 0.65)
+        );
         heroSunsetRef.current.style.transform = `translate3d(0, ${sunset.sunGlowTranslateY}px, 0) scale(${sunset.sunGlowScale})`;
       }
     };
@@ -79,19 +123,29 @@ export function HomePage({
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [heroMood]);
+
+  const handleProofStripPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = proofStripRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--glass-x', `${Math.round(e.clientX - rect.left)}px`);
+    el.style.setProperty('--glass-y', `${Math.round(e.clientY - rect.top)}px`);
+  };
 
   const handleJumpToAtelier = () => {
     const el = document.getElementById('timber-atelier-3d');
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const activeMood = HERO_MOODS[heroMood];
+
   return (
     <div className="bg-[#FAF8F3] dark:bg-[#161411]">
       {/* 1. SCROLL-SCRUBBED FULL-BLEED ARCHITECTURAL HERO */}
       <section
         ref={heroSectionRef}
-        className="relative min-h-[88svh] flex flex-col justify-between overflow-hidden bg-[#181512] pt-20 sm:pt-28"
+        className="relative min-h-[88svh] flex flex-col justify-between overflow-hidden bg-[#181512] pt-20 sm:pt-24"
       >
         <div
           ref={heroMediaRef}
@@ -101,32 +155,51 @@ export function HomePage({
             src={IMAGES.heroLiving}
             alt="Handcrafted solid Burma teak sofa and center table in a sunlit Indian living room"
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center"
+            style={{ filter: activeMood.imgFilter }}
+            className="w-full h-full object-cover object-center transition-[filter] duration-500"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#161411]/94 via-[#161411]/48 to-[#161411]/35"
+            className="absolute inset-0 bg-gradient-to-t from-[#161411]/94 via-[#161411]/46 to-[#161411]/35"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#161411]/82 via-[#161411]/42 to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-[#161411]/84 via-[#161411]/42 to-transparent"
           />
           {/* Golden-Hour Sunset Scroll Architectural Light Sweep */}
           <div
             ref={heroSunsetRef}
             aria-hidden="true"
             style={{
-              opacity: 0.14,
-              background:
-                'radial-gradient(68% 60% at 78% 22%, rgba(236, 154, 72, 0.52) 0%, rgba(200, 121, 42, 0.22) 45%, transparent 76%)',
+              opacity: activeMood.baseSunOpacity,
+              background: activeMood.sunGradient,
             }}
-            className="absolute inset-0 will-change-transform mix-blend-screen pointer-events-none"
+            className="absolute inset-0 will-change-transform mix-blend-screen pointer-events-none transition-[background] duration-500"
           />
+          {/* Subtle Floating Golden Timber-Dust Motes in Sunbeam */}
+          <div aria-hidden="true" className="hidden sm:block pointer-events-none absolute inset-0 overflow-hidden">
+            {SUNBEAM_MOTES.map((mote, i) => (
+              <span
+                key={i}
+                className="sunbeam-mote absolute rounded-full bg-[#F5CFA0]/75 blur-[0.5px]"
+                style={
+                  {
+                    left: mote.left,
+                    top: mote.top,
+                    width: `${mote.size}px`,
+                    height: `${mote.size}px`,
+                    '--mote-dur': mote.dur,
+                    '--mote-delay': mote.delay,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
         </div>
 
         <div
           ref={heroContentRef}
-          className="relative z-10 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-10 sm:py-16 will-change-transform"
+          className="relative z-10 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 my-auto py-8 sm:py-14 will-change-transform flex flex-col lg:flex-row lg:items-end justify-between gap-8"
         >
           <div className="max-w-3xl">
             <p className="editorial-reveal text-xs sm:text-sm font-medium text-[#E8B178] mb-4">
@@ -172,10 +245,46 @@ export function HomePage({
               </button>
             </div>
           </div>
+
+          {/* Unobtrusive Architectural Ambiance Light Switcher (Desktop Bottom-Right of Hero) */}
+          <div className="hidden lg:flex flex-col items-end gap-2 shrink-0 pb-1">
+            <span className="font-mono text-[10px] tracking-wider text-[#D4CCC0]/80">
+              19.2813° N, 73.0483° E · LIVE ROOM LIGHT
+            </span>
+            <div
+              role="group"
+              aria-label="Hero Living Room Ambiance"
+              className="inline-flex items-center gap-1 p-1 rounded-md liquid-glass border border-white/15"
+            >
+              {(Object.keys(HERO_MOODS) as HeroMoodId[]).map((id) => {
+                const active = heroMood === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    data-testid={`hero-mood-${id}`}
+                    onClick={() => setHeroMood(id)}
+                    className={`px-3 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[#C8792A] text-white'
+                        : 'text-[#EAE4DA]/80 hover:text-white'
+                    }`}
+                  >
+                    {HERO_MOODS[id].label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        {/* Full-Width 4-Column Liquid Glass Architectural Proof Strip (Verified Public Facts Only) */}
-        <div className="relative z-10 border-t border-white/18 liquid-glass">
+        {/* Full-Width 4-Column Interactive Specular Liquid Glass Proof Strip (Verified Public Facts Only) */}
+        <div
+          ref={proofStripRef}
+          onPointerMove={handleProofStripPointerMove}
+          className="relative z-10 border-t border-white/18 liquid-glass liquid-glass-interactive overflow-hidden"
+        >
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-[#FAF8F3]">
             <div>
               <p className="font-serif text-2xl sm:text-3xl font-semibold tabular-nums">
@@ -219,10 +328,10 @@ export function HomePage({
         onStartEstimate={(cat) => onStartEstimate(cat)}
       />
 
-      {/* 3. INTERACTIVE 3D SOLID TIMBER & MORTISE-AND-TENON ATELIER (THREE.JS WEBGL) */}
+      {/* 3. INTERACTIVE 3-PIECE 3D SOLID TIMBER, JOINERY & X-RAY CAD STUDIO (THREE.JS WEBGL) */}
       <WoodJoineryAtelier3D
-        onQuoteSelection={(wood, finish) =>
-          onStartEstimate('dining', { wood, finish })
+        onQuoteSelection={(wood, finish, category) =>
+          onStartEstimate(category ?? 'dining', { wood, finish })
         }
       />
 
@@ -306,10 +415,13 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 8. STUDIO ARCHIVE PHOTO TRAIL + FOLLOW-TEXT STAGE */}
+      {/* 8. FULL-HOME SOLID-WOOD PACKAGE & HONEST VALUE COMPARISON STUDIO */}
+      <HomePackageStudio onOpenBooking={onOpenBooking} />
+
+      {/* 9. STUDIO ARCHIVE PHOTO TRAIL + FOLLOW-TEXT STAGE */}
       <StudioArchiveTrailStage onNavigate={onNavigate} />
 
-      {/* 9. TRUST & LOCALITY ARCHITECTURE BAND */}
+      {/* 10. TRUST & LOCALITY ARCHITECTURE BAND */}
       <section
         aria-labelledby="trust-band-heading"
         className="py-20 bg-[#1F1C18] text-[#FAF8F3] border-t border-[#2E2A24]"

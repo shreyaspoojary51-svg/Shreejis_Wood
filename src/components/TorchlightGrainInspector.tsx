@@ -246,6 +246,13 @@ export function TorchlightGrainInspector({
               aria-hidden={shattered}
               className={`absolute inset-0 z-20 ${shattered ? 'pointer-events-none' : 'pointer-events-auto'}`}
             >
+              {shattered && (
+                <span
+                  aria-hidden="true"
+                  className="glass-shockwave pointer-events-none absolute left-1/2 top-1/2 w-36 h-36 rounded-full border-2 border-[#E8B178]/90"
+                />
+              )}
+
               {shards.map((shard) => (
                 <div
                   key={shard.id}
