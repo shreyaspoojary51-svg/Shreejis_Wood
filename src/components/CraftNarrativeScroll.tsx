@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CRAFT_CHAPTERS } from '../data/catalog';
+import { computePourProgress } from '../utils/sensoryEffects';
 import { ResilientImage } from './ResilientImage';
 
 interface CraftNarrativeScrollProps {
@@ -10,6 +11,8 @@ interface CraftNarrativeScrollProps {
 export function CraftNarrativeScroll({ onOpenEstimator }: CraftNarrativeScrollProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const articleRefs = useRef<(HTMLElement | null)[]>([]);
+  const chaptersWrapRef = useRef<HTMLDivElement | null>(null);
+  const pourSpineRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -36,6 +39,36 @@ export function CraftNarrativeScroll({ onOpenEstimator }: CraftNarrativeScrollPr
     });
 
     return () => observer.disconnect();
+  }, []);
+
+  // Scroll-linked Liquid Amber Polish Pour spine (direct DOM transform, zero 60Hz React state churn)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let rafId = 0;
+
+    const updatePour = () => {
+      rafId = 0;
+      const wrap = chaptersWrapRef.current;
+      const spine = pourSpineRef.current;
+      if (!wrap || !spine) return;
+
+      const rect = wrap.getBoundingClientRect();
+      const viewportMid = window.innerHeight * 0.52;
+      const raw = (viewportMid - rect.top) / Math.max(1, rect.height);
+      const { pourScaleY } = computePourProgress(raw, CRAFT_CHAPTERS.length);
+      spine.style.transform = `scaleY(${pourScaleY})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updatePour);
+    };
+
+    updatePour();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   const activeChapter = CRAFT_CHAPTERS[activeIndex];
@@ -129,52 +162,79 @@ export function CraftNarrativeScroll({ onOpenEstimator }: CraftNarrativeScrollPr
             </div>
           </div>
 
-          {/* Right Flowing Chapters */}
-          <div className="lg:col-span-6 divide-y divide-[#E2D9C9] dark:divide-[#2E2A24]">
-            {CRAFT_CHAPTERS.map((chapter, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <article
-                  key={chapter.index}
-                  ref={(el) => {
-                    articleRefs.current[idx] = el;
-                  }}
-                  data-chapter-index={idx}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`py-8 sm:py-10 first:pt-2 transition-opacity duration-300 cursor-pointer ${
-                    isActive ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <div className="flex items-baseline gap-4 mb-2">
+          {/* Right Flowing Chapters with Liquid Amber Polish Pour Scroll Spine */}
+          <div ref={chaptersWrapRef} className="lg:col-span-6 relative pl-6 sm:pl-8">
+            {/* Base Timber Channel Rail */}
+            <div
+              aria-hidden="true"
+              className="absolute top-3 bottom-24 left-1.5 w-[3px] rounded-full bg-[#E2D9C9] dark:bg-[#2E2A24]"
+            />
+            {/* Liquid Amber Pour Stream (GPU scaleY driven by scroll) */}
+            <div
+              ref={pourSpineRef}
+              aria-hidden="true"
+              data-testid="pour-scroll-spine"
+              style={{ transform: 'scaleY(0.18)' }}
+              className="absolute top-3 bottom-24 left-1.5 w-[3px] rounded-full origin-top will-change-transform bg-gradient-to-b from-[#F0BA78] via-[#C8792A] to-[#8C4D14] shadow-[0_0_12px_rgba(200,121,42,0.55)]"
+            />
+
+            <div className="divide-y divide-[#E2D9C9] dark:divide-[#2E2A24]">
+              {CRAFT_CHAPTERS.map((chapter, idx) => {
+                const isActive = idx === activeIndex;
+                const isReached = idx <= activeIndex;
+                return (
+                  <article
+                    key={chapter.index}
+                    ref={(el) => {
+                      articleRefs.current[idx] = el;
+                    }}
+                    data-chapter-index={idx}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={() => setActiveIndex(idx)}
+                    className={`relative py-8 sm:py-10 first:pt-2 transition-opacity duration-300 cursor-pointer ${
+                      isActive ? 'opacity-100' : 'opacity-72 hover:opacity-100'
+                    }`}
+                  >
+                    {/* Amber Pour Node Marker */}
                     <span
-                      className={`font-mono text-xs tabular-nums ${
-                        isActive
-                          ? 'text-[#9A5616] dark:text-[#E29A52] font-medium'
-                          : 'text-[#7A7267] dark:text-[#8A8277]'
+                      aria-hidden="true"
+                      className={`absolute -left-[22px] sm:-left-[30px] top-9 first:top-3 w-3 h-3 rounded-full border-2 transition-colors duration-300 ${
+                        isReached
+                          ? 'bg-[#C8792A] border-[#FAF8F3] dark:border-[#1B1815] shadow-[0_0_0_3px_rgba(200,121,42,0.22)]'
+                          : 'bg-[#FAF8F3] dark:bg-[#1B1815] border-[#CFC4B2] dark:border-[#443C32]'
                       }`}
-                    >
-                      {chapter.index}.
-                    </span>
-                    <span className="text-xs font-medium text-[#5A534A] dark:text-[#ABA396]">
-                      {chapter.subtitle}
-                    </span>
-                  </div>
+                    />
 
-                  <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4] mb-3 leading-snug">
-                    {chapter.title}
-                  </h3>
+                    <div className="flex items-baseline gap-4 mb-2">
+                      <span
+                        className={`font-mono text-xs tabular-nums ${
+                          isActive
+                            ? 'text-[#9A5616] dark:text-[#E29A52] font-medium'
+                            : 'text-[#7A7267] dark:text-[#8A8277]'
+                        }`}
+                      >
+                        {chapter.index}.
+                      </span>
+                      <span className="text-xs font-medium text-[#5A534A] dark:text-[#ABA396]">
+                        {chapter.subtitle}
+                      </span>
+                    </div>
 
-                  <p className="text-[15px] leading-relaxed text-[#4E4840] dark:text-[#C4BCB0] mb-3 max-w-prose">
-                    {chapter.description}
-                  </p>
+                    <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4] mb-3 leading-snug">
+                      {chapter.title}
+                    </h3>
 
-                  <p className="text-xs font-medium text-[#4D6B42] dark:text-[#8EB57E]">
-                    Workshop standard: {chapter.workshopFact}
-                  </p>
-                </article>
-              );
-            })}
+                    <p className="text-[15px] leading-relaxed text-[#4E4840] dark:text-[#C4BCB0] mb-3 max-w-prose">
+                      {chapter.description}
+                    </p>
+
+                    <p className="text-xs font-medium text-[#4D6B42] dark:text-[#8EB57E]">
+                      Workshop standard: {chapter.workshopFact}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
 
             <div className="pt-8">
               <button

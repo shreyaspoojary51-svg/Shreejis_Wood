@@ -58,6 +58,7 @@ export default function App() {
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem('shreejis_theme') === 'dark';
   });
+  const [silkKey, setSilkKey] = useState<number>(0);
 
   const scrollBarRef = useRef<HTMLDivElement | null>(null);
   useSmoothScroll({ disabled: drawerOpen, progressBarRef: scrollBarRef });
@@ -83,6 +84,9 @@ export default function App() {
   }, []);
 
   const handleNavigate = (page: PageRoute) => {
+    if (page !== currentPage) {
+      setSilkKey((prev) => prev + 1);
+    }
     setCurrentPage(page);
     if (typeof window !== 'undefined') {
       window.history.replaceState(null, '', page === 'home' ? '#/' : `#/${page}`);
@@ -131,6 +135,15 @@ export default function App() {
           style={{ transform: 'scaleX(0)' }}
         />
       </div>
+
+      {/* Silk Page Navigation Veil (GPU compositor glide on route switch; zero blocking) */}
+      {silkKey > 0 && (
+        <div
+          key={silkKey}
+          aria-hidden="true"
+          className="silk-page-veil fixed inset-0 z-50 pointer-events-none bg-gradient-to-b from-[#1F1B17] via-[#2C241B] to-[#C8792A]/35"
+        />
+      )}
 
       <main id="main-content" className="flex-1">
         {currentPage === 'home' && (

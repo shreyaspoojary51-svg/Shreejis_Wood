@@ -9,10 +9,14 @@ import {
 } from '../data/catalog';
 import { EstimatorCategoryId, FinishId } from '../utils/estimator';
 import { computeHeroScrollTransforms } from '../utils/woodAtelier';
+import { computeSunsetScrollState } from '../utils/sensoryEffects';
 import { HorizontalCollectionGallery } from './HorizontalCollectionGallery';
 import { WoodJoineryAtelier3D } from './WoodJoineryAtelier3D';
 import { CraftNarrativeScroll } from './CraftNarrativeScroll';
+import { BookFlipMonograph } from './BookFlipMonograph';
+import { TorchlightGrainInspector } from './TorchlightGrainInspector';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
+import { StudioArchiveTrailStage } from './StudioArchiveTrailStage';
 
 interface HomePageProps {
   onNavigate: (page: PageRoute) => void;
@@ -30,9 +34,10 @@ export function HomePage({
 }: HomePageProps) {
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroMediaRef = useRef<HTMLDivElement | null>(null);
+  const heroSunsetRef = useRef<HTMLDivElement | null>(null);
   const heroContentRef = useRef<HTMLDivElement | null>(null);
 
-  // Scroll-scrubbed architectural hero aperture zoom & parallax (GPU compositor only)
+  // Scroll-scrubbed architectural hero aperture zoom, parallax & Golden-Hour Sunset sweep (GPU compositor only)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,10 +57,16 @@ export function HomePage({
       const progress = Math.max(0, Math.min(1, -rect.top / total));
       const { imageScale, imageTranslateY, contentOpacity, contentTranslateY } =
         computeHeroScrollTransforms(progress);
+      const sunset = computeSunsetScrollState(progress);
 
       media.style.transform = `translate3d(0, ${imageTranslateY}px, 0) scale(${imageScale})`;
       content.style.transform = `translate3d(0, ${contentTranslateY}px, 0)`;
       content.style.opacity = String(contentOpacity);
+
+      if (heroSunsetRef.current) {
+        heroSunsetRef.current.style.opacity = String(sunset.warmOverlayOpacity);
+        heroSunsetRef.current.style.transform = `translate3d(0, ${sunset.sunGlowTranslateY}px, 0) scale(${sunset.sunGlowScale})`;
+      }
     };
 
     const onScroll = () => {
@@ -99,6 +110,17 @@ export function HomePage({
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-r from-[#161411]/82 via-[#161411]/42 to-transparent"
+          />
+          {/* Golden-Hour Sunset Scroll Architectural Light Sweep */}
+          <div
+            ref={heroSunsetRef}
+            aria-hidden="true"
+            style={{
+              opacity: 0.14,
+              background:
+                'radial-gradient(68% 60% at 78% 22%, rgba(236, 154, 72, 0.52) 0%, rgba(200, 121, 42, 0.22) 45%, transparent 76%)',
+            }}
+            className="absolute inset-0 will-change-transform mix-blend-screen pointer-events-none"
           />
         </div>
 
@@ -152,8 +174,8 @@ export function HomePage({
           </div>
         </div>
 
-        {/* Full-Width 4-Column Architectural Proof Strip (Verified Public Facts Only) */}
-        <div className="relative z-10 border-t border-white/15 bg-[#161411]/86 backdrop-blur-md">
+        {/* Full-Width 4-Column Liquid Glass Architectural Proof Strip (Verified Public Facts Only) */}
+        <div className="relative z-10 border-t border-white/18 liquid-glass">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 text-[#FAF8F3]">
             <div>
               <p className="font-serif text-2xl sm:text-3xl font-semibold tabular-nums">
@@ -204,10 +226,22 @@ export function HomePage({
         }
       />
 
-      {/* 4. SCROLL-DRIVEN 5-CHAPTER WORKSHOP CRAFT NARRATIVE */}
+      {/* 4. SCROLL-DRIVEN 5-CHAPTER WORKSHOP CRAFT NARRATIVE (LIQUID AMBER POUR SCROLL) */}
       <CraftNarrativeScroll onOpenEstimator={() => onStartEstimate('sofa')} />
 
-      {/* 5. BEFORE & AFTER FURNITURE POLISHING & RESTORATION SHOWCASE */}
+      {/* 5. INTERACTIVE 3D BOOK FLIP CRAFT MONOGRAPH */}
+      <BookFlipMonograph
+        onOpenBooking={onOpenBooking}
+        onStartEstimate={() => onStartEstimate('dining')}
+      />
+
+      {/* 6. WORKSHOP TORCHLIGHT (FLASHLIGHT MODE) + GLASS SHATTER VENEER MYTH-BUSTER */}
+      <TorchlightGrainInspector
+        onOpenBooking={onOpenBooking}
+        onNavigateMaterials={() => onNavigate('materials')}
+      />
+
+      {/* 7. BEFORE & AFTER FURNITURE POLISHING & RESTORATION SHOWCASE (POND RIPPLE) */}
       <section
         id="restoration-showcase"
         aria-labelledby="restoration-heading"
@@ -272,7 +306,10 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 6. TRUST & LOCALITY ARCHITECTURE BAND */}
+      {/* 8. STUDIO ARCHIVE PHOTO TRAIL + FOLLOW-TEXT STAGE */}
+      <StudioArchiveTrailStage onNavigate={onNavigate} />
+
+      {/* 9. TRUST & LOCALITY ARCHITECTURE BAND */}
       <section
         aria-labelledby="trust-band-heading"
         className="py-20 bg-[#1F1C18] text-[#FAF8F3] border-t border-[#2E2A24]"

@@ -15,6 +15,13 @@ import {
   getAtelierFinishSpec,
   getAtelierTimberSpec,
 } from './woodAtelier';
+import {
+  computeBookSpreadState,
+  computePourProgress,
+  computeSunsetScrollState,
+  generateGlassShards,
+  shouldSpawnTrailPhoto,
+} from './sensoryEffects';
 
 test('calculateEstimate scales properly with Burma Teak and add-ons', () => {
   const baseSheesham = calculateEstimate({
@@ -142,4 +149,33 @@ test('scroll transform and horizontal track helpers stay strictly bounded', () =
   assert.equal(puSpec.estimatorFinish, 'pu-satin');
   assert.ok(puSpec.clearcoat > 0.8);
 });
+
+test('sensory effect pure helpers remain deterministic and bounded', () => {
+  const sunsetStart = computeSunsetScrollState(-0.5);
+  const sunsetEnd = computeSunsetScrollState(1.5);
+  assert.equal(sunsetStart.warmOverlayOpacity, 0.12);
+  assert.equal(sunsetEnd.warmOverlayOpacity, 0.54);
+  assert.ok(sunsetEnd.sunGlowTranslateY < 0);
+
+  const pourStart = computePourProgress(-0.2, 5);
+  const pourMid = computePourProgress(0.6, 5);
+  const pourEnd = computePourProgress(2, 5);
+  assert.equal(pourStart.pourScaleY, 0.06);
+  assert.equal(pourMid.litStageCount, 3);
+  assert.equal(pourEnd.pourScaleY, 1);
+  assert.equal(pourEnd.litStageCount, 5);
+
+  const shards = generateGlassShards();
+  assert.equal(shards.length, 6);
+  assert.ok(shards.every((s) => s.clipPath.startsWith('polygon(')));
+
+  assert.equal(computeBookSpreadState(0, 4, 'prev'), 0);
+  assert.equal(computeBookSpreadState(0, 4, 'next'), 1);
+  assert.equal(computeBookSpreadState(3, 4, 'next'), 3);
+  assert.equal(computeBookSpreadState(1, 4, 9), 3);
+
+  assert.equal(shouldSpawnTrailPhoto(100, 100, 140, 130, 115), false);
+  assert.equal(shouldSpawnTrailPhoto(100, 100, 220, 130, 115), true);
+});
+
 

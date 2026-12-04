@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { ArrowRight, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Lamp, RotateCcw, Sun, Sunset } from 'lucide-react';
 import {
   ATELIER_CAMERA_PRESETS,
   ATELIER_FINISHES,
@@ -18,6 +18,65 @@ import {
 import { createContactShadowTexture, createWoodTextures, ProceduralWoodMaps } from '../utils/proceduralWoodTexture';
 import { WoodSpeciesId } from '../data/catalog';
 import { FinishId } from '../utils/estimator';
+
+type AtelierLightMood = 'daylight' | 'sunset' | 'warm-lamp';
+
+const STUDIO_LIGHT_MOODS: Record<
+  AtelierLightMood,
+  {
+    label: string;
+    bgHex: number;
+    keyColor: number;
+    keyIntensity: number;
+    keyPos: [number, number, number];
+    rimColor: number;
+    rimIntensity: number;
+    hemiSky: number;
+    hemiGround: number;
+    hemiIntensity: number;
+    exposure: number;
+  }
+> = {
+  daylight: {
+    label: 'Daylight',
+    bgHex: 0x161411,
+    keyColor: 0xfff1dc,
+    keyIntensity: 2.15,
+    keyPos: [4.5, 6.2, 4.2],
+    rimColor: 0xffe1b5,
+    rimIntensity: 0.95,
+    hemiSky: 0xd9e4f5,
+    hemiGround: 0x3b2c1e,
+    hemiIntensity: 0.65,
+    exposure: 1.12,
+  },
+  sunset: {
+    label: 'Sunset',
+    bgHex: 0x1d1410,
+    keyColor: 0xffa65c,
+    keyIntensity: 2.55,
+    keyPos: [6.0, 2.6, 3.6],
+    rimColor: 0xffc88a,
+    rimIntensity: 1.25,
+    hemiSky: 0xf4b686,
+    hemiGround: 0x3a2012,
+    hemiIntensity: 0.72,
+    exposure: 1.18,
+  },
+  'warm-lamp': {
+    label: 'Lamp',
+    bgHex: 0x12100e,
+    keyColor: 0xffd7a1,
+    keyIntensity: 1.85,
+    keyPos: [2.2, 4.6, 2.8],
+    rimColor: 0xe69f58,
+    rimIntensity: 0.75,
+    hemiSky: 0x7b6550,
+    hemiGround: 0x241911,
+    hemiIntensity: 0.5,
+    exposure: 1.08,
+  },
+};
 
 interface WoodJoineryAtelier3DProps {
   onQuoteSelection: (wood: WoodSpeciesId, finish: FinishId) => void;
@@ -81,6 +140,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
   const [timberId, setTimberId] = useState<AtelierTimberId>('burma-teak');
   const [finishId, setFinishId] = useState<AtelierFinishId>('matte-melamine');
+  const [lightMood, setLightMood] = useState<AtelierLightMood>('daylight');
   const [cameraPreset, setCameraPreset] = useState<AtelierCameraPresetId>('architectural');
   const [explodedPercent, setExplodedPercent] = useState<number>(22);
   const [dockExpanded, setDockExpanded] = useState<boolean>(true);
@@ -98,6 +158,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
   const sceneApiRef = useRef<{
     applyMaterial: (timber: AtelierTimberId, finish: AtelierFinishId) => void;
+    applyLighting: (mood: AtelierLightMood) => void;
     requestRender: () => void;
     jumpCameraPreset: (preset: AtelierCameraPresetId) => void;
   } | null>(null);
@@ -715,6 +776,21 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
 
         requestRender();
       },
+      applyLighting: (mood: AtelierLightMood) => {
+        const cfg = STUDIO_LIGHT_MOODS[mood];
+        scene.background = new THREE.Color(cfg.bgHex);
+        scene.fog = new THREE.FogExp2(cfg.bgHex, 0.068);
+        keyLight.color.setHex(cfg.keyColor);
+        keyLight.intensity = cfg.keyIntensity;
+        keyLight.position.set(...cfg.keyPos);
+        rimLight.color.setHex(cfg.rimColor);
+        rimLight.intensity = cfg.rimIntensity;
+        hemiLight.color.setHex(cfg.hemiSky);
+        hemiLight.groundColor.setHex(cfg.hemiGround);
+        hemiLight.intensity = cfg.hemiIntensity;
+        renderer.toneMappingExposure = cfg.exposure;
+        requestRender();
+      },
       requestRender,
       jumpCameraPreset: (presetId: AtelierCameraPresetId) => {
         const preset =
@@ -792,10 +868,17 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     sceneApiRef.current?.jumpCameraPreset(presetId);
   };
 
+  const handleSelectLightMood = (mood: AtelierLightMood) => {
+    setLightMood(mood);
+    sceneApiRef.current?.applyLighting(mood);
+  };
+
   const handleResetView = () => {
     setExplodedPercent(22);
     targetsRef.current.exploded = 0.22;
     setCameraPreset('architectural');
+    setLightMood('daylight');
+    sceneApiRef.current?.applyLighting('daylight');
     sceneApiRef.current?.jumpCameraPreset('architectural');
   };
 
@@ -820,8 +903,8 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
             </h2>
           </div>
           <p className="text-sm text-[#BDB4A7] max-w-md leading-relaxed">
-            Drag to orbit, slide the exploded blueprint to inspect drawbore wooden pins and solid
-            tenon tongues, and compare real wood species under architectural studio lighting.
+            Drag to orbit, switch between Daylight, Golden Sunset, and Evening Lamp lighting, and
+            slide the exploded blueprint to inspect drawbore wooden pins and solid tenon tongues.
           </p>
         </div>
 
@@ -830,6 +913,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           data-testid="wood-atelier-viewport"
           data-timber={timberId}
           data-finish={finishId}
+          data-light-mood={lightMood}
           data-exploded={explodedPercent}
           className="relative w-full h-[520px] sm:h-[620px] rounded-md overflow-hidden border border-[#2E2A24] bg-[#161411]"
         >
@@ -849,7 +933,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           )}
 
           {/* Minimal Top-Left Specimen Readout (Zero viewport obstruction, solid dark surface — no backdrop-blur over WebGL) */}
-          <div className="pointer-events-none absolute top-4 left-4 sm:top-5 sm:left-5 z-10 bg-[#161411]/90 border border-white/12 rounded-md px-4 py-3 max-w-[290px]">
+          <div className="pointer-events-none absolute top-4 left-4 sm:top-5 sm:left-5 z-10 bg-[#161411]/92 border border-white/12 rounded-md px-4 py-3 max-w-[270px] sm:max-w-[290px]">
             <p className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF8F3] leading-tight">
               {activeTimber.name}
             </p>
@@ -859,6 +943,40 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
             <p className="text-[11px] text-[#ABA396] mt-1 leading-snug hidden sm:block">
               {activeTimber.note}
             </p>
+          </div>
+
+          {/* Compact Top-Right Studio Lighting Mood Switcher (Solid surface — zero backdrop-blur over WebGL) */}
+          <div
+            role="group"
+            aria-label="Studio Lighting Mood"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 z-20 inline-flex items-center gap-1 rounded-md bg-[#161411]/94 border border-white/14 p-1"
+          >
+            {(
+              [
+                { id: 'daylight', label: 'Day', Icon: Sun },
+                { id: 'sunset', label: 'Sunset', Icon: Sunset },
+                { id: 'warm-lamp', label: 'Lamp', Icon: Lamp },
+              ] as const
+            ).map(({ id, label, Icon }) => {
+              const active = lightMood === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSelectLightMood(id)}
+                  aria-pressed={active}
+                  data-testid={`atelier-light-${id}`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#C8792A] text-white'
+                      : 'text-[#CFC7BA] hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">{label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Unified Collapsible Bottom Control Dock (Zero Side Panels; Zero Backdrop-Blur Over WebGL) */}

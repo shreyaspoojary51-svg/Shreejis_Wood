@@ -9,15 +9,39 @@ interface BeforeAfterSliderProps {
   caption?: string;
 }
 
+interface PondRipple {
+  id: number;
+  x: number;
+  y: number;
+}
+
 export function BeforeAfterSlider({
   imageSrc = IMAGES.polishingTable,
   beforeLabel = 'Before Restoration · Sun-Faded & Scratched',
   afterLabel = 'After 5-Coat Hand-Rubbed Satin Oil',
-  caption = 'Drag or use Left/Right arrow keys to compare weathered timber against our Kasheli workshop hand-rubbed satin finish.',
+  caption = 'Drag, tap to ripple satin oil coat, or use Left/Right keys to compare weathered timber against our Kasheli hand-rubbed finish.',
 }: BeforeAfterSliderProps) {
   const [position, setPosition] = useState(50);
+  const [ripples, setRipples] = useState<PondRipple[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
+  const rippleIdRef = useRef(1);
+
+  const spawnPondRipple = (clientX: number, clientY: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const id = rippleIdRef.current++;
+    setRipples((prev) => [...prev.slice(-2), { id, x, y }]);
+    window.setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== id));
+    }, 960);
+  };
 
   const updateFromClientX = (clientX: number) => {
     const el = containerRef.current;
@@ -31,6 +55,7 @@ export function BeforeAfterSlider({
     draggingRef.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
     updateFromClientX(e.clientX);
+    spawnPondRipple(e.clientX, e.clientY);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -66,6 +91,7 @@ export function BeforeAfterSlider({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        data-testid="restoration-pond-stage"
         className="relative aspect-[4/3] w-full overflow-hidden rounded-md select-none touch-none cursor-ew-resize bg-[#24201B]"
       >
         {/* After Layer (Full Luminous Restored Wood) */}
@@ -98,8 +124,24 @@ export function BeforeAfterSlider({
           />
         </div>
 
+        {/* Tactile Pond Ripple Concentric Satin-Oil Waves */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-10">
+          {ripples.map((r) => (
+            <React.Fragment key={r.id}>
+              <span
+                className="pond-ripple-ring absolute w-24 h-24 rounded-full border-2 border-[#E8B178]/85"
+                style={{ left: `${r.x}px`, top: `${r.y}px` }}
+              />
+              <span
+                className="pond-ripple-ring absolute w-16 h-16 rounded-full border border-[#FAF8F3]/75"
+                style={{ left: `${r.x}px`, top: `${r.y}px`, animationDelay: '90ms' }}
+              />
+            </React.Fragment>
+          ))}
+        </div>
+
         {/* Clean scrim labels */}
-        <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none text-xs font-medium text-white">
+        <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none text-xs font-medium text-white z-20">
           <span className="px-2.5 py-1 bg-[#161411]/75 backdrop-blur-sm rounded-sm">
             {beforeLabel}
           </span>
@@ -110,7 +152,7 @@ export function BeforeAfterSlider({
 
         {/* Vertical Divider Line + Accessible Handle */}
         <div
-          className="absolute top-0 bottom-0 w-[2px] bg-[#FAF8F3]/90 pointer-events-none"
+          className="absolute top-0 bottom-0 w-[2px] bg-[#FAF8F3]/90 pointer-events-none z-20"
           style={{ left: `${position}%` }}
         />
 
@@ -124,7 +166,7 @@ export function BeforeAfterSlider({
           aria-valuetext={`${position}% restored comparison`}
           onKeyDown={handleKeyDown}
           style={{ left: `${position}%` }}
-          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#FAF8F3] text-[#1F1C18] border-2 border-[#C8792A] shadow-lg flex items-center justify-center cursor-ew-resize"
+          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#FAF8F3] text-[#1F1C18] border-2 border-[#C8792A] shadow-lg flex items-center justify-center cursor-ew-resize"
         >
           <MoveHorizontal className="w-5 h-5" aria-hidden="true" />
         </div>
