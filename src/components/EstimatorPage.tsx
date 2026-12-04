@@ -1,0 +1,723 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, MessageCircle } from 'lucide-react';
+import { WoodSpeciesId } from '../data/catalog';
+import {
+  ADDON_OPTIONS,
+  AddonId,
+  buildWhatsAppLink,
+  calculateEstimate,
+  ESTIMATOR_CATEGORIES,
+  EstimatorCategoryId,
+  FINISH_COSTS,
+  FinishId,
+  formatINR,
+  validateLeadContact,
+  WOOD_MULTIPLIERS,
+} from '../utils/estimator';
+import { saveEnquiryRecord, SubmittedEnquiry } from '../utils/filters';
+
+interface EstimatorPageProps {
+  initialCategory?: EstimatorCategoryId;
+  initialWood?: WoodSpeciesId;
+  initialFinish?: FinishId;
+  onEnquirySaved: (enquiry: SubmittedEnquiry) => void;
+  onOpenBooking: (context?: string) => void;
+}
+
+const STEPS = [
+  { id: 1, label: 'Category' },
+  { id: 2, label: 'Space & Pincode' },
+  { id: 3, label: 'Timber & Finish' },
+  { id: 4, label: 'Save Estimate' },
+] as const;
+
+export function EstimatorPage({
+  initialCategory = 'sofa',
+  initialWood,
+  initialFinish,
+  onEnquirySaved,
+  onOpenBooking,
+}: EstimatorPageProps) {
+  const defaultCat =
+    ESTIMATOR_CATEGORIES.find((c) => c.id === initialCategory) ?? ESTIMATOR_CATEGORIES[0];
+
+  const [step, setStep] = useState<number>(initialWood || initialFinish ? 3 : 1);
+  const [category, setCategory] = useState<EstimatorCategoryId>(defaultCat.id);
+  const [lengthFt, setLengthFt] = useState<number>(defaultCat.defaultLengthFt);
+  const [depthOrHeightFt, setDepthOrHeightFt] = useState<number>(defaultCat.defaultDepthFt);
+  const [pincode, setPincode] = useState<string>('421302');
+  const [wood, setWood] = useState<WoodSpeciesId>(initialWood ?? 'sheesham');
+  const [finish, setFinish] = useState<FinishId>(initialFinish ?? 'matte-melamine');
+  const [addons, setAddons] = useState<AddonId[]>([]);
+
+  // Step 4 contact capture
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [channel, setChannel] = useState<'whatsapp' | 'callback'>('whatsapp');
+  const [consent, setConsent] = useState(false);
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; consent?: string }>({});
+  const [submittedRecord, setSubmittedRecord] = useState<SubmittedEnquiry | null>(null);
+
+  const activeCategoryConfig =
+    ESTIMATOR_CATEGORIES.find((c) => c.id === category) ?? ESTIMATOR_CATEGORIES[0];
+
+  const estimate = useMemo(
+    () =>
+      calculateEstimate({
+        category,
+        lengthFt,
+        depthOrHeightFt,
+        wood,
+        finish,
+        addons,
+        pincode,
+      }),
+    [category, lengthFt, depthOrHeightFt, wood, finish, addons, pincode]
+  );
+
+  const handleSelectCategory = (nextCat: EstimatorCategoryId) => {
+    const cfg = ESTIMATOR_CATEGORIES.find((c) => c.id === nextCat) ?? ESTIMATOR_CATEGORIES[0];
+    setCategory(cfg.id);
+    setLengthFt(cfg.defaultLengthFt);
+    setDepthOrHeightFt(cfg.defaultDepthFt);
+    setSubmittedRecord(null);
+  };
+
+  const toggleAddon = (id: AddonId) => {
+    setAddons((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validation = validateLeadContact({ name, phone, pincode, consent });
+    if (!validation.valid) {
+      setErrors(validation.errors);
+      return;
+    }
+    setErrors({});
+
+    const summary = `${activeCategoryConfig.label} (${lengthFt}×${depthOrHeightFt} ft) · ${
+      WOOD_MULTIPLIERS[wood].label
+    } · Est. ${formatINR(estimate.minPrice)} – ${formatINR(estimate.maxPrice)}`;
+
+    const saved = saveEnquiryRecord({
+      channel: 'Budget Estimator',
+      name: name.trim(),
+      phone: phone.trim(),
+      localityOrPincode: `${estimate.serviceability.zoneName} (${pincode})`,
+      summary,
+      preferredSlot: channel === 'callback' ? '2-Hour Callback Requested' : 'WhatsApp Estimate',
+    });
+
+    setSubmittedRecord(saved);
+    onEnquirySaved(saved);
+  };
+
+  const whatsappSummaryUrl = buildWhatsAppLink(
+    `Namaste Ramesh ji, I used Shreeji's Wood Budget Estimator:\n` +
+      `• Item: ${activeCategoryConfig.label} (${lengthFt} ft × ${depthOrHeightFt} ft)\n` +
+      `• Timber: ${WOOD_MULTIPLIERS[wood].label}\n` +
+      `• Finish: ${FINISH_COSTS[finish].label}\n` +
+      `• Pincode: ${pincode} (${estimate.serviceability.zoneName})\n` +
+      `• Shown Range: ${formatINR(estimate.minPrice)} – ${formatINR(estimate.maxPrice)}\n` +
+      `Can we schedule a free measurement visit?`
+  );
+
+  return (
+    <div className="pt-24 sm:pt-28 pb-24 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mb-10">
+        <p className="text-xs font-medium text-[#9A5616] dark:text-[#E29A52] mb-3">
+          Transparent Custom Pricing · 60-Second Estimator
+        </p>
+        <h1 className="font-serif text-4xl sm:text-6xl font-semibold tracking-tight text-[#1F1C18] dark:text-[#F0ECE4] leading-[1.08] mb-4">
+          Know your realistic budget before making a single call.
+        </h1>
+        <p className="text-base text-[#5A534A] dark:text-[#BDB5A8] leading-relaxed">
+          Select your furniture type, room dimensions, and wood species. Final pricing is locked in
+          writing after our free doorstep measurement visit.
+        </p>
+      </div>
+
+      {/* Stepper Bar */}
+      <nav aria-label="Estimator Steps" className="mb-10 border-b border-[#E5DDD0] dark:border-[#2E2A24]">
+        <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {STEPS.map((s) => {
+            const isCurrent = step === s.id;
+            const isDone = step > s.id;
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => setStep(s.id)}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`w-full text-left pb-3.5 border-b-2 transition-colors cursor-pointer flex items-center gap-2 text-xs sm:text-sm font-medium ${
+                    isCurrent
+                      ? 'border-[#C8792A] text-[#1F1C18] dark:text-[#F0ECE4]'
+                      : isDone
+                      ? 'border-[#4D6B42] text-[#4D6B42] dark:text-[#8EB57E]'
+                      : 'border-transparent text-[#7A7267] dark:text-[#8A8277]'
+                  }`}
+                >
+                  <span className="font-mono text-xs tabular-nums">0{s.id}.</span>
+                  <span className="truncate">{s.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      {/* Main 2-Column Interactive Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left Interactive Step Panel */}
+        <div className="lg:col-span-7 bg-white dark:bg-[#201D19] border border-[#E5DDD0] dark:border-[#2E2A24] rounded-md p-6 sm:p-8">
+          {step === 1 && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4] mb-1">
+                  01. What are we crafting for your home?
+                </h2>
+                <p className="text-sm text-[#5A534A] dark:text-[#ABA396]">
+                  Choose a category to load workshop baseline dimensions and build timelines.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" role="radiogroup" aria-label="Furniture category">
+                {ESTIMATOR_CATEGORIES.map((cat) => {
+                  const selected = category === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => handleSelectCategory(cat.id)}
+                      className={`text-left p-5 rounded-md border transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-[#C8792A] bg-[#C8792A]/[0.07] dark:bg-[#C8792A]/15'
+                          : 'border-[#E5DDD0] dark:border-[#342F28] hover:border-[#C8792A]/60'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <span className="font-serif text-xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4]">
+                          {cat.label}
+                        </span>
+                        {selected && (
+                          <Check className="w-4 h-4 text-[#C8792A] shrink-0 mt-1" aria-hidden="true" />
+                        )}
+                      </div>
+                      <p className="text-xs text-[#5A534A] dark:text-[#ABA396] mb-3">
+                        {cat.shortDesc}
+                      </p>
+                      <p className="font-mono text-xs text-[#9A5616] dark:text-[#E8B178] tabular-nums">
+                        Starts around {formatINR(cat.basePrice)}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <span>Next: Space &amp; Pincode</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4] mb-1">
+                  02. Approximate dimensions &amp; delivery pincode
+                </h2>
+                <p className="text-sm text-[#5A534A] dark:text-[#ABA396]">
+                  Rough estimates in feet are fine—we verify exact millimeters on our free site visit.
+                </p>
+              </div>
+
+              <div className="space-y-6">
+                <div>
+                  <div className="flex items-center justify-between text-sm mb-2">
+                    <label htmlFor="est-length" className="font-medium text-[#1F1C18] dark:text-[#F0ECE4]">
+                      Length / Width Span (ft)
+                    </label>
+                    <span className="font-mono text-base font-medium text-[#9A5616] dark:text-[#E8B178] tabular-nums">
+                      {lengthFt.toFixed(1)} ft
+                    </span>
+                  </div>
+                  <input
+                    id="est-length"
+                    type="range"
+                    min={activeCategoryConfig.minLengthFt}
+                    max={activeCategoryConfig.maxLengthFt}
+                    step={0.5}
+                    value={lengthFt}
+                    onChange={(e) => setLengthFt(parseFloat(e.target.value))}
+                    className="w-full wood-slider"
+                  />
+                  <div className="flex justify-between text-xs text-[#7A7267] font-mono tabular-nums mt-1">
+                    <span>{activeCategoryConfig.minLengthFt} ft</span>
+                    <span>{activeCategoryConfig.maxLengthFt} ft</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-sm mb-2">
+                    <label htmlFor="est-depth" className="font-medium text-[#1F1C18] dark:text-[#F0ECE4]">
+                      {activeCategoryConfig.depthLabel}
+                    </label>
+                    <span className="font-mono text-base font-medium text-[#9A5616] dark:text-[#E8B178] tabular-nums">
+                      {depthOrHeightFt.toFixed(1)} ft
+                    </span>
+                  </div>
+                  <input
+                    id="est-depth"
+                    type="range"
+                    min={activeCategoryConfig.minDepthFt}
+                    max={activeCategoryConfig.maxDepthFt}
+                    step={0.5}
+                    value={depthOrHeightFt}
+                    onChange={(e) => setDepthOrHeightFt(parseFloat(e.target.value))}
+                    className="w-full wood-slider"
+                  />
+                  <div className="flex justify-between text-xs text-[#7A7267] font-mono tabular-nums mt-1">
+                    <span>{activeCategoryConfig.minDepthFt} ft</span>
+                    <span>{activeCategoryConfig.maxDepthFt} ft</span>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <label
+                    htmlFor="est-pincode"
+                    className="block text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] mb-2"
+                  >
+                    Delivery Pincode (e.g., 421302 Bhiwandi, 400607 Thane, 421301 Kalyan)
+                  </label>
+                  <input
+                    id="est-pincode"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="421302"
+                    className="w-full sm:w-56 px-3.5 py-2.5 rounded-md font-mono text-sm bg-[#FAF8F3] dark:bg-[#161411] border border-[#DFD6C7] dark:border-[#342F28] text-[#1F1C18] dark:text-[#F0ECE4]"
+                  />
+
+                  <div
+                    aria-live="polite"
+                    className={`mt-3 p-4 rounded-md border text-xs space-y-1 ${
+                      estimate.serviceability.serviceable
+                        ? 'border-[#4D6B42]/40 bg-[#4D6B42]/[0.07] text-[#2F4726] dark:text-[#A8CFA0]'
+                        : 'border-[#C8792A]/40 bg-[#C8792A]/[0.07] text-[#7A4411] dark:text-[#E8B178]'
+                    }`}
+                  >
+                    <p className="font-semibold text-sm">{estimate.serviceability.zoneName}</p>
+                    <p>{estimate.serviceability.measurementNote}</p>
+                    <p>{estimate.serviceability.deliveryNote}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="inline-flex items-center gap-1.5 text-sm text-[#5A534A] dark:text-[#ABA396] hover:text-[#1F1C18] dark:hover:text-[#F0ECE4] cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>Back</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep(3)}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <span>Next: Timber &amp; Finish</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-7">
+              <div>
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4] mb-1">
+                  03. Timber species, finish &amp; craft options
+                </h2>
+                <p className="text-sm text-[#5A534A] dark:text-[#ABA396]">
+                  We disclose exact species and board grade on every estimate—zero hidden swaps.
+                </p>
+              </div>
+
+              <div>
+                <p className="text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] mb-3">
+                  Wood Species
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Select wood species">
+                  {(Object.keys(WOOD_MULTIPLIERS) as WoodSpeciesId[]).map((wId) => {
+                    const selected = wood === wId;
+                    return (
+                      <button
+                        key={wId}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setWood(wId)}
+                        className={`text-left p-4 rounded-md border transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-[#C8792A] bg-[#C8792A]/[0.08] dark:bg-[#C8792A]/15'
+                            : 'border-[#E5DDD0] dark:border-[#342F28] hover:border-[#C8792A]/60'
+                        }`}
+                      >
+                        <p className="text-sm font-semibold text-[#1F1C18] dark:text-[#F0ECE4] mb-1">
+                          {WOOD_MULTIPLIERS[wId].label}
+                        </p>
+                        <p className="text-xs text-[#6B6257] dark:text-[#ABA396]">
+                          {wId === 'burma-teak'
+                            ? '+34% · Premier monsoon resistance'
+                            : wId === 'sheesham'
+                            ? 'Baseline · Dense solid hardwood'
+                            : 'Best for flat tall panels'}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="est-finish"
+                  className="block text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] mb-2"
+                >
+                  Surface Finish &amp; Polish
+                </label>
+                <select
+                  id="est-finish"
+                  value={finish}
+                  onChange={(e) => setFinish(e.target.value as FinishId)}
+                  className="w-full px-3.5 py-2.5 rounded-md text-sm bg-[#FAF8F3] dark:bg-[#161411] border border-[#DFD6C7] dark:border-[#342F28] text-[#1F1C18] dark:text-[#F0ECE4]"
+                >
+                  {(Object.keys(FINISH_COSTS) as FinishId[]).map((fId) => (
+                    <option key={fId} value={fId}>
+                      {FINISH_COSTS[fId].label}
+                      {FINISH_COSTS[fId].surcharge > 0
+                        ? ` (+${formatINR(FINISH_COSTS[fId].surcharge)})`
+                        : ' (Included)'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <p className="text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] mb-3">
+                  Optional Craft Upgrades
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(Object.keys(ADDON_OPTIONS) as AddonId[]).map((aId) => {
+                    const checked = addons.includes(aId);
+                    const opt = ADDON_OPTIONS[aId];
+                    return (
+                      <label
+                        key={aId}
+                        className={`flex items-start gap-3 p-3.5 rounded-md border cursor-pointer transition-colors ${
+                          checked
+                            ? 'border-[#C8792A] bg-[#C8792A]/[0.06] dark:bg-[#C8792A]/15'
+                            : 'border-[#E5DDD0] dark:border-[#342F28]'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleAddon(aId)}
+                          className="mt-1 accent-[#C8792A] w-4 h-4"
+                        />
+                        <div className="text-xs">
+                          <span className="block font-medium text-[#1F1C18] dark:text-[#F0ECE4]">
+                            {opt.label}
+                          </span>
+                          <span className="font-mono text-[#6B6257] dark:text-[#ABA396] tabular-nums">
+                            +{formatINR(opt.price)}
+                          </span>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pt-4 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="inline-flex items-center gap-1.5 text-sm text-[#5A534A] dark:text-[#ABA396] hover:text-[#1F1C18] dark:hover:text-[#F0ECE4] cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                  <span>Back</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep(4)}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <span>Next: Save &amp; Lock Quote</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div>
+              {submittedRecord ? (
+                <div className="space-y-5 py-2" role="status" aria-live="polite">
+                  <div className="flex items-center gap-3 text-[#4D6B42] dark:text-[#8EB57E]">
+                    <CheckCircle2 className="w-6 h-6 shrink-0" aria-hidden="true" />
+                    <h2 className="font-serif text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4]">
+                      Estimate Saved · Ref {submittedRecord.id}
+                    </h2>
+                  </div>
+
+                  <p className="text-sm text-[#4E4840] dark:text-[#C4BCB0] leading-relaxed">
+                    Thank you, <strong>{submittedRecord.name}</strong>. Your custom estimate for{' '}
+                    <strong>{submittedRecord.summary}</strong> has been logged for Ramesh Patel&apos;s
+                    Kasheli workshop desk.
+                  </p>
+
+                  <div className="p-4 rounded-md bg-[#FAF8F3] dark:bg-[#161411] border border-[#E5DDD0] dark:border-[#342F28] text-xs space-y-1.5">
+                    <p>
+                      <span className="text-[#6B6257] dark:text-[#ABA396]">Service Zone:</span>{' '}
+                      <strong>{submittedRecord.localityOrPincode}</strong>
+                    </p>
+                    <p>
+                      <span className="text-[#6B6257] dark:text-[#ABA396]">Response SLA:</span>{' '}
+                      Within 2 hours (10:00 AM – 8:00 PM IST)
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    <a
+                      href={whatsappSummaryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-[#257B46] hover:bg-[#1D6338] text-white text-sm font-semibold transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                      <span>Send Summary on WhatsApp Now</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenBooking(`Measurement Visit for ${submittedRecord.summary}`)
+                      }
+                      className="px-5 py-3 rounded-md border border-[#D4C9B8] dark:border-[#3D372E] text-sm font-medium cursor-pointer"
+                    >
+                      Pick Measurement Slot
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  <div>
+                    <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4] mb-1">
+                      04. Save your estimate &amp; request exact measurement
+                    </h2>
+                    <p className="text-sm text-[#5A534A] dark:text-[#ABA396]">
+                      No spam calls. Ramesh Patel&apos;s team replies within 2 hours (10 AM – 8 PM).
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="est-name"
+                        className="block text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] mb-1.5"
+                      >
+                        Your Full Name
+                      </label>
+                      <input
+                        id="est-name"
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="e.g., Priya Kulkarni"
+                        aria-invalid={Boolean(errors.name)}
+                        className="w-full px-3.5 py-2.5 rounded-md text-sm bg-[#FAF8F3] dark:bg-[#161411] border border-[#DFD6C7] dark:border-[#342F28]"
+                      />
+                      {errors.name && (
+                        <p role="alert" className="text-xs text-[#B42318] dark:text-[#F97066] mt-1">
+                          {errors.name}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="est-phone"
+                        className="block text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] mb-1.5"
+                      >
+                        Mobile / WhatsApp Number
+                      </label>
+                      <input
+                        id="est-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+91 98XXX XXXXX"
+                        aria-invalid={Boolean(errors.phone)}
+                        className="w-full px-3.5 py-2.5 rounded-md font-mono text-sm bg-[#FAF8F3] dark:bg-[#161411] border border-[#DFD6C7] dark:border-[#342F28]"
+                      />
+                      {errors.phone && (
+                        <p role="alert" className="text-xs text-[#B42318] dark:text-[#F97066] mt-1">
+                          {errors.phone}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <fieldset>
+                    <legend className="text-sm font-medium text-[#1F1C18] dark:text-[#F0ECE4] mb-2">
+                      Preferred Follow-Up Channel
+                    </legend>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setChannel('whatsapp')}
+                        aria-pressed={channel === 'whatsapp'}
+                        className={`py-2.5 px-3 text-xs sm:text-sm font-medium rounded-md border cursor-pointer ${
+                          channel === 'whatsapp'
+                            ? 'border-[#C8792A] bg-[#C8792A]/10 text-[#9A5616] dark:text-[#E8B178]'
+                            : 'border-[#DFD6C7] dark:border-[#342F28]'
+                        }`}
+                      >
+                        Send via WhatsApp
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setChannel('callback')}
+                        aria-pressed={channel === 'callback'}
+                        className={`py-2.5 px-3 text-xs sm:text-sm font-medium rounded-md border cursor-pointer ${
+                          channel === 'callback'
+                            ? 'border-[#C8792A] bg-[#C8792A]/10 text-[#9A5616] dark:text-[#E8B178]'
+                            : 'border-[#DFD6C7] dark:border-[#342F28]'
+                        }`}
+                      >
+                        Call Me Within 2 Hours
+                      </button>
+                    </div>
+                  </fieldset>
+
+                  {/* DPDP Act 2023 Unchecked-By-Default Explicit Consent */}
+                  <div>
+                    <label className="flex items-start gap-2.5 text-xs text-[#5A534A] dark:text-[#ABA396] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={consent}
+                        onChange={(e) => setConsent(e.target.checked)}
+                        className="mt-0.5 accent-[#C8792A] w-4 h-4 shrink-0"
+                      />
+                      <span>
+                        I agree to receive a call or WhatsApp message from Shreeji&apos;s Wood
+                        strictly regarding this custom furniture estimate (DPDP Act 2023 compliant;
+                        we never share your number with third-party directories).
+                      </span>
+                    </label>
+                    {errors.consent && (
+                      <p role="alert" className="text-xs text-[#B42318] dark:text-[#F97066] mt-1">
+                        {errors.consent}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-2 flex items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className="inline-flex items-center gap-1.5 text-sm text-[#5A534A] dark:text-[#ABA396] hover:text-[#1F1C18] dark:hover:text-[#F0ECE4] cursor-pointer"
+                    >
+                      <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                      <span>Back</span>
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-6 py-3 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Save Estimate &amp; Request Quote
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Right Sticky Transparent Estimate Ledger */}
+        <aside
+          aria-label="Live Budget Estimate Summary"
+          className="lg:col-span-5 lg:sticky lg:top-24 bg-[#1F1C18] text-[#FAF8F3] rounded-md p-6 sm:p-8 space-y-6"
+        >
+          <div>
+            <p className="text-xs text-[#E8B178] font-medium mb-2">
+              Live Workshop Estimate Range
+            </p>
+            <p
+              aria-live="polite"
+              data-testid="estimator-price-range"
+              className="font-mono text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums text-white"
+            >
+              {formatINR(estimate.minPrice)} – {formatINR(estimate.maxPrice)}
+            </p>
+            <p className="text-xs text-[#D1C9BC] mt-2 tabular-nums">
+              Typical build &amp; polish time: {estimate.minDays} – {estimate.maxDays} days
+            </p>
+          </div>
+
+          <div className="border-t border-white/15 pt-5 space-y-3">
+            <p className="text-xs font-medium text-[#E8B178]">Itemized Cost Drivers</p>
+            <dl className="space-y-2.5 text-sm">
+              {estimate.breakdown.map((row) => (
+                <div key={row.label} className="flex items-baseline justify-between gap-4">
+                  <dt className="text-[#D4CCC0]">{row.label}</dt>
+                  <dd className="font-mono tabular-nums text-white shrink-0">
+                    {row.amount >= 0 ? formatINR(row.amount) : `-${formatINR(Math.abs(row.amount))}`}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="border-t border-white/15 pt-5 space-y-2 text-xs text-[#D1C9BC]">
+            <p className="font-medium text-white">What is included at zero extra surprise:</p>
+            <ul className="space-y-1.5 list-disc pl-4">
+              <li>Raw sanded wood inspection before polish at Kasheli workshop</li>
+              <li>Written 5-year structural frame warranty card</li>
+              <li>{estimate.serviceability.measurementNote}</li>
+              <li>Line-by-line wood &amp; hardware specification on final GST quote</li>
+            </ul>
+          </div>
+
+          <div className="pt-2">
+            <a
+              href={whatsappSummaryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-md border border-white/25 hover:border-[#E8B178] text-sm font-medium text-white transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              <span>Discuss This Range on WhatsApp</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

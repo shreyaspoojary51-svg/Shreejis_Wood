@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #FAF8F3;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F2EDE4;
+  --color-ink: #1F1C18;
+  --color-ink-muted: #5A534A;
+  --color-amber-wood: #C8792A;
+  --color-amber-wood-dark: #9A5616;
+  --color-teak: #4A2E1A;
+  --color-sage: #4D6B42;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FAF8F3;
+    color: #1F1C18;
+  }
+
+  html.dark {
+    background-color: #161411;
+    color: #F0ECE4;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  /* Accessible high-visibility amber focus rings */
+  :focus-visible {
+    outline: 2px solid #C8792A;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Subtle warm timber grain shimmer for loading / fallbacks */
+@keyframes woodShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.wood-shimmer {
+  background: linear-gradient(110deg, #EDE7DE 8%, #F7F3EB 18%, #EDE7DE 33%);
+  background-size: 200% 100%;
+  animation: woodShimmer 1.6s linear infinite;
+}
+
+.dark .wood-shimmer {
+  background: linear-gradient(110deg, #221F1A 8%, #2E2922 18%, #221F1A 33%);
+  background-size: 200% 100%;
+}
+
+/* Lenis smooth scroll ergonomics */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Editorial split-mask entrance (GPU compositor only: transform & opacity) */
+@keyframes editorialMaskUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.editorial-reveal {
+  animation: editorialMaskUp 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.editorial-reveal-delay-1 {
+  animation: editorialMaskUp 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.editorial-reveal-delay-2 {
+  animation: editorialMaskUp 0.84s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Range input custom wood styling */
+input[type="range"].wood-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].wood-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #DFD6C7;
+}
+
+.dark input[type="range"].wood-slider::-webkit-slider-runnable-track {
+  background: #3A342B;
+}
+
+input[type="range"].wood-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 999px;
+  background: #C8792A;
+  border: 2px solid #FAF8F3;
+  margin-top: -8px;
+  box-shadow: 0 2px 6px rgba(31, 28, 24, 0.25);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].wood-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.dark input[type="range"].wood-slider::-webkit-slider-thumb {
+  border-color: #161411;
+}
