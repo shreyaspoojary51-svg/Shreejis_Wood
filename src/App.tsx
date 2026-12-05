@@ -5,6 +5,7 @@ import { buildWhatsAppLink, EstimatorCategoryId, FinishId } from './utils/estima
 import { loadSavedEnquiries, SubmittedEnquiry } from './utils/filters';
 import { useSmoothScroll } from './utils/useSmoothScroll';
 import { AtelierIntroCurtain } from './components/AtelierIntroCurtain';
+import { AtelierCursorHalo } from './components/AtelierCursorHalo';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
 import { PortfolioPage } from './components/PortfolioPage';
@@ -150,6 +151,7 @@ export default function App() {
   return (
     <div className="atelier-grain min-h-screen flex flex-col bg-[#F4F1EA] dark:bg-[#0E0D0B] text-[#141210] dark:text-[#F2EFE9] transition-colors duration-200">
       <AtelierIntroCurtain />
+      <AtelierCursorHalo />
 
       <Header
         currentPage={currentPage}

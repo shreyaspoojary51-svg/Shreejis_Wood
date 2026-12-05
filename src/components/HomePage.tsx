@@ -13,12 +13,10 @@ import { computeSunsetScrollState } from '../utils/sensoryEffects';
 import { ArchitecturalManifestoBand } from './ArchitecturalManifestoBand';
 import { HorizontalCollectionGallery } from './HorizontalCollectionGallery';
 import { WoodJoineryAtelier3D } from './WoodJoineryAtelier3D';
-import { CraftNarrativeScroll } from './CraftNarrativeScroll';
 import { BookFlipMonograph } from './BookFlipMonograph';
 import { TorchlightGrainInspector } from './TorchlightGrainInspector';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
-import { HomePackageStudio } from './HomePackageStudio';
-import { RoomFitStudio } from './RoomFitStudio';
+import { BespokePlanningAtelier } from './BespokePlanningAtelier';
 import { StudioArchiveTrailStage } from './StudioArchiveTrailStage';
 import { BuyerFaqBand } from './BuyerFaqBand';
 
@@ -264,6 +262,7 @@ export function HomePage({
                 <button
                   type="button"
                   data-testid={`hero-hotspot-${spot.id}`}
+                  data-cursor="INSPECT"
                   aria-expanded={isSelected}
                   aria-label={`Inspect ${spot.label}: ${spot.priceRange}`}
                   onClick={() => setActiveHotspotId(isSelected ? null : spot.id)}
@@ -484,7 +483,7 @@ export function HomePage({
         onStartEstimate={(cat) => onStartEstimate(cat)}
       />
 
-      {/* 4. INTERACTIVE 3-PIECE 3D SOLID TIMBER, JOINERY, SCALE & X-RAY CAD STUDIO (THREE.JS WEBGL) */}
+      {/* ACT IV: INTERACTIVE 3-PIECE 3D SOLID TIMBER, JOINERY, SCALE & X-RAY CAD STUDIO (THREE.JS WEBGL) */}
       <WoodJoineryAtelier3D
         onQuoteSelection={(wood, finish, category, dimensions) =>
           onStartEstimate(category ?? 'dining', {
@@ -496,16 +495,13 @@ export function HomePage({
         }
       />
 
-      {/* 5. SCROLL-DRIVEN 5-CHAPTER WORKSHOP CRAFT NARRATIVE (LIQUID AMBER POUR SCROLL) */}
-      <CraftNarrativeScroll onOpenEstimator={() => onStartEstimate('sofa')} />
-
-      {/* 6. INTERACTIVE 3D BOOK FLIP CRAFT MONOGRAPH */}
+      {/* ACT V: INTERACTIVE 3D BOOK FLIP CRAFT MONOGRAPH */}
       <BookFlipMonograph
         onOpenBooking={onOpenBooking}
         onStartEstimate={() => onStartEstimate('dining')}
       />
 
-      {/* 7. WORKSHOP TORCHLIGHT (FLASHLIGHT MODE) + GLASS SHATTER VENEER MYTH-BUSTER */}
+      {/* ACT VI: WORKSHOP TORCHLIGHT (FLASHLIGHT MODE) + LIQUID GLASS SHATTER ANATOMY */}
       <TorchlightGrainInspector
         onOpenBooking={onOpenBooking}
         onNavigateMaterials={() => onNavigate('materials')}
@@ -580,24 +576,21 @@ export function HomePage({
             </div>
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7" data-cursor="DRAG">
             <BeforeAfterSlider />
           </div>
         </div>
       </section>
 
-      {/* 9. FULL-HOME SOLID-WOOD PACKAGE & HONEST VALUE COMPARISON STUDIO */}
-      <HomePackageStudio onOpenBooking={onOpenBooking} />
-
-      {/* 10. ARCHITECTURAL ROOM-FIT & APARTMENT LIFT-CLEARANCE BLUEPRINT STUDIO */}
-      <RoomFitStudio
+      {/* ACT VII: UNIFIED KASHELI PLANNING DESK (FULL-HOME SUITES + ROOM-FIT & LIFT BLUEPRINT) */}
+      <BespokePlanningAtelier
         onLoadIntoEstimator={(category, dims) =>
           onStartEstimate(category, { lengthFt: dims.lengthFt, depthFt: dims.depthFt })
         }
         onOpenBooking={onOpenBooking}
       />
 
-      {/* 11. STUDIO ARCHIVE PHOTO TRAIL + FOLLOW-TEXT STAGE */}
+      {/* ACT VIII: STUDIO ARCHIVE PHOTO TRAIL + BUYER FAQ */}
       <StudioArchiveTrailStage onNavigate={onNavigate} />
 
       {/* 12. BUYER QUESTIONS ANSWERED OPENLY (MIRRORS SCHEMA.ORG FAQPAGE) */}

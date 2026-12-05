@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowRight, Flashlight, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Flashlight, RotateCcw, ShieldCheck } from 'lucide-react';
 import { BUSINESS_FACTS } from '../data/catalog';
 import { generateGlassShards } from '../utils/sensoryEffects';
 
@@ -12,28 +12,78 @@ const TORCH_PROOFS = [
   {
     code: '01',
     title: 'Kiln-Seasoned Heartwood (<12%)',
+    spec: '650–820 kg/m³',
     detail:
       'Every load-bearing leg and sofa rail is milled from matured heartwood tested below 12% moisture—preventing monsoon splits.',
   },
   {
     code: '02',
     title: 'Drawbore Mortise & Tenon',
+    spec: 'Hardwood Dowels',
     detail:
       'Interlocking timber tongues pinned with solid hardwood dowels—zero pneumatic staple-gun shortcuts hidden inside corners.',
   },
   {
     code: '03',
     title: '5-Coat Hand-Rubbed Finish',
+    spec: 'Open-Pore Linen Oil',
     detail:
       'Four grit sanding passes, pore sealing, and linen-rubbed oil or matte melamine that preserves tactile open wood grain.',
   },
   {
     code: '04',
     title: 'Daylight Pre-Polish Approval',
+    spec: 'Raw Frame Sign-Off',
     detail:
       'Inspect your raw unsanded frame in person at Kasheli or via daylight WhatsApp video before the first drop of stain is applied.',
   },
 ];
+
+/**
+ * Isometric Drawbore Mortise-and-Tenon schematic mark (inspired by wheresryan22/anatomy).
+ * Replaces generic sparkle clichés with authentic joinery geometry.
+ */
+function MortiseTenonAnatomyMark() {
+  return (
+    <svg
+      viewBox="0 0 88 88"
+      fill="none"
+      aria-hidden="true"
+      className="w-16 h-16 mb-5 text-[#D6B47C] transition-transform duration-500 group-hover:scale-105"
+    >
+      {/* Outer framing hairline ring */}
+      <circle cx="44" cy="44" r="41" stroke="currentColor" strokeWidth="0.75" strokeOpacity="0.35" />
+      {/* Isometric Mortise Post */}
+      <path
+        d="M22 30 L40 20 L56 29 L56 64 L38 74 L22 65 Z"
+        stroke="currentColor"
+        strokeWidth="1.15"
+        fill="rgba(214, 180, 124, 0.05)"
+      />
+      <path d="M22 30 L38 39 L56 29" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.65" />
+      <path d="M38 39 L38 74" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.65" />
+      {/* Isometric Tenon Rail Sliding Into Socket */}
+      <path
+        d="M46 43 L68 31 L76 36 L76 50 L54 62 L46 57 Z"
+        stroke="#F4F1EA"
+        strokeWidth="1.15"
+        fill="rgba(14, 13, 11, 0.85)"
+      />
+      <path d="M46 43 L54 48 L76 36" stroke="#F4F1EA" strokeWidth="0.85" strokeOpacity="0.6" />
+      {/* Drawbore Hardwood Dowel Pin */}
+      <line
+        x1="50"
+        y1="23"
+        x2="50"
+        y2="52"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeDasharray="2.5 2"
+      />
+      <circle cx="50" cy="23" r="2.2" fill="currentColor" />
+    </svg>
+  );
+}
 
 export function TorchlightGrainInspector({
   onOpenBooking,
@@ -68,11 +118,11 @@ export function TorchlightGrainInspector({
       aria-labelledby="truth-inspector-heading"
       className="py-24 sm:py-32 bg-[#0E0D0B] text-[#F4F1EA] border-t border-white/10"
     >
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
           <div className="max-w-2xl">
             <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#D6B47C] mb-3">
-              Bhiwandi Buyer Protection · Interactive Craft Inspection
+              Bhiwandi Buyer Protection · Structural Inspection
             </p>
             <h2
               id="truth-inspector-heading"
@@ -95,28 +145,29 @@ export function TorchlightGrainInspector({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* LEFT 7 COLS: WORKSHOP TORCHLIGHT (FLASHLIGHT MODE) INSPECTION BOARD */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          {/* LEFT 7 COLS: BORDERLESS HAIRLINE ARCHITECTURAL LEDGER WITH RADIAL TORCHLIGHT (ZERO CARDS-IN-CARDS) */}
           <div
             ref={boardRef}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
             data-testid="torchlight-board"
+            data-cursor="INSPECT"
             style={
               {
                 '--torch-x': '38%',
                 '--torch-y': '42%',
               } as React.CSSProperties
             }
-            className="lg:col-span-7 relative rounded-[2px] border border-white/12 overflow-hidden bg-[#141210] p-6 sm:p-8 flex flex-col justify-between"
+            className="lg:col-span-7 relative rounded-[2px] border-y border-white/12 overflow-hidden bg-[#12100E] px-6 sm:px-8 py-7 flex flex-col justify-between"
           >
-            {/* Subtle smoked wood horizontal grain lines */}
+            {/* Subtle smoked timber horizontal grain lines */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-20"
               style={{
                 backgroundImage:
-                  'repeating-linear-gradient(176deg, rgba(184,146,90,0.14) 0px, rgba(184,146,90,0.14) 1px, transparent 1px, transparent 14px)',
+                  'repeating-linear-gradient(176deg, rgba(184,146,90,0.14) 0px, rgba(184,146,90,0.14) 1px, transparent 1px, transparent 16px)',
               }}
             />
 
@@ -127,20 +178,20 @@ export function TorchlightGrainInspector({
               style={{
                 opacity: torchActive ? 1 : 0,
                 background:
-                  'radial-gradient(290px circle at var(--torch-x) var(--torch-y), rgba(214, 180, 124, 0.24) 0%, rgba(184, 146, 90, 0.08) 42%, rgba(14, 13, 11, 0.8) 78%)',
+                  'radial-gradient(310px circle at var(--torch-x) var(--torch-y), rgba(214, 180, 124, 0.24) 0%, rgba(184, 146, 90, 0.08) 44%, rgba(14, 13, 11, 0.82) 78%)',
               }}
             />
 
             <div className="relative z-10">
-              <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-white/10">
+              <div className="flex items-center justify-between gap-4 pb-5 border-b border-white/12">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#D6B47C]">
                     Workshop Torchlight Bench · Kasheli
                   </p>
                   <p className="text-xs text-[#BDB4A7] mt-1">
                     {torchActive
-                      ? 'Glide your cursor across the smoked timber bench to illuminate our 4 structural checks.'
-                      : 'Full bench illumination active — all 4 structural checks visible.'}
+                      ? 'Glide across the smoked bench to illuminate our four structural checks.'
+                      : 'Full bench illumination active — all four structural checks visible.'}
                   </p>
                 </div>
                 <span className="font-mono text-[11px] text-[#D6B47C] tabular-nums shrink-0">
@@ -148,44 +199,53 @@ export function TorchlightGrainInspector({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {/* Clean Architectural Hairline Rows — Zero Nested Box Clutter */}
+              <ol className="divide-y divide-white/10">
                 {TORCH_PROOFS.map((item) => (
-                  <div
+                  <li
                     key={item.code}
-                    className="p-4 rounded-[2px] border border-white/10 bg-[#0E0D0B]/70 hover:border-[#D6B47C]/45 transition-colors"
+                    className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-baseline group"
                   >
-                    <p className="font-mono text-[11px] text-[#D6B47C] mb-1.5 tabular-nums">
-                      {item.code}.
-                    </p>
-                    <h3 className="font-serif text-xl font-light text-[#F4F1EA] mb-2 leading-snug">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] leading-relaxed text-[#CFC7BA]">
+                    <div className="sm:col-span-1 font-mono text-xs text-[#D6B47C] tabular-nums">
+                      {item.code}
+                    </div>
+                    <div className="sm:col-span-4">
+                      <h3 className="font-serif text-[21px] font-light text-[#F4F1EA] leading-snug group-hover:text-[#D6B47C] transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E9589] mt-1">
+                        {item.spec}
+                      </p>
+                    </div>
+                    <p className="sm:col-span-7 text-xs sm:text-[13px] leading-relaxed text-[#CFC7BA]">
                       {item.detail}
                     </p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </div>
 
-            <div className="relative z-10 mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-[#BDB4A7]">
+            <div className="relative z-10 mt-4 pt-5 border-t border-white/12 flex flex-wrap items-center justify-between gap-3 text-xs text-[#BDB4A7]">
               <span>Inspected personally by {BUSINESS_FACTS.contactPerson} before dispatch.</span>
               <button
                 type="button"
                 onClick={onNavigateMaterials}
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#D6B47C] hover:underline underline-offset-4 cursor-pointer"
+                className="kinetic-link inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#D6B47C] cursor-pointer"
               >
-                <span>Compare Wood Species</span>
+                <span className="kinetic-link-inner">
+                  <span>Compare Wood Species</span>
+                  <span className="text-[#F4F1EA]">Compare Wood Species</span>
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* RIGHT 5 COLS: INTERACTIVE GLASS SHATTER "BREAK THE VENEER MYTH" PANE */}
+          {/* RIGHT 5 COLS: INTERACTIVE LIQUID-GLASS SHATTER PANE WITH ARCHITECTURAL JOINERY ANATOMY MARK */}
           <div
             data-testid="glass-shatter-card"
             data-shattered={shattered ? 'true' : 'false'}
-            className="lg:col-span-5 relative rounded-[2px] border border-white/12 overflow-hidden bg-[#161411] min-h-[380px] flex flex-col justify-between p-6 sm:p-8"
+            className="lg:col-span-5 relative rounded-[2px] border border-white/14 overflow-hidden bg-[#151310] min-h-[400px] flex flex-col justify-between p-7 sm:p-9"
           >
             {/* Underneath Revealed Solid Timber Guarantee */}
             <div className="relative z-10 flex-1 flex flex-col justify-between">
@@ -194,17 +254,17 @@ export function TorchlightGrainInspector({
                   <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                   <span>Showroom Opacity Shattered · Guarantee</span>
                 </div>
-                <h3 className="font-serif text-2xl sm:text-3xl font-light text-[#F4F1EA] leading-snug mb-4">
+                <h3 className="font-serif text-3xl font-light text-[#F4F1EA] leading-[1.12] mb-4">
                   100% Written Timber Disclosure on{' '}
                   <span className="italic text-[#D6B47C]">Every GST Invoice.</span>
                 </h3>
-                <p className="text-sm leading-relaxed text-[#CFC7BA] mb-5">
+                <p className="text-sm leading-relaxed text-[#CFC7BA] mb-6">
                   No vague &ldquo;best quality Sagwan&rdquo; promises. Your written quote separates
                   exact species for load rails, tabletops, drawer boxes, and back panels—backed by
                   raw-frame inspection before polish.
                 </p>
 
-                <dl className="space-y-2.5 text-xs border-t border-white/12 pt-4">
+                <dl className="space-y-3 text-xs border-t border-white/12 pt-5">
                   <div className="flex justify-between gap-4">
                     <dt className="text-[#ABA396]">Raw Frame Proof</dt>
                     <dd className="font-mono text-[#F4F1EA]">Kasheli Visit or Video</dd>
@@ -220,7 +280,7 @@ export function TorchlightGrainInspector({
                 </dl>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-white/12 flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-7 pt-5 border-t border-white/12 flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => onOpenBooking('Raw Timber Kasheli Inspection')}
@@ -279,7 +339,7 @@ export function TorchlightGrainInspector({
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
                 className={`absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-300 ${
-                  shattered ? 'opacity-0' : 'opacity-30'
+                  shattered ? 'opacity-0' : 'opacity-28'
                 }`}
               >
                 <path
@@ -296,19 +356,18 @@ export function TorchlightGrainInspector({
                   type="button"
                   onClick={() => setShattered(true)}
                   data-testid="glass-shatter-trigger"
+                  data-cursor="SHATTER"
                   className="absolute inset-0 w-full h-full flex flex-col items-center justify-center text-center p-8 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D6B47C]"
                 >
-                  <span className="inline-flex items-center justify-center w-12 h-12 rounded-full border border-[#D6B47C]/50 bg-[#0E0D0B]/70 text-[#D6B47C] mb-4 group-hover:scale-105 transition-transform">
-                    <Sparkles className="w-5 h-5" aria-hidden="true" />
-                  </span>
+                  <MortiseTenonAnatomyMark />
                   <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#D6B47C] mb-2">
                     The Veneer &amp; MDF Myth
                   </p>
-                  <p className="font-serif text-2xl sm:text-3xl font-light text-[#F4F1EA] leading-snug max-w-xs mb-4">
+                  <p className="font-serif text-2xl sm:text-3xl font-light text-[#F4F1EA] leading-snug max-w-xs mb-5">
                     &ldquo;Every Bhiwandi shop hides MDF{' '}
                     <span className="italic text-[#D6B47C]">under dark polish.&rdquo;</span>
                   </p>
-                  <span className="inline-flex items-center gap-2 mt-1 px-5 py-2.5 rounded-[2px] bg-[#F4F1EA] group-hover:bg-[#D6B47C] text-[#141210] text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors">
+                  <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[2px] bg-[#F4F1EA] group-hover:bg-[#D6B47C] text-[#141210] text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors">
                     <span>Tap to Shatter the Myth</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>

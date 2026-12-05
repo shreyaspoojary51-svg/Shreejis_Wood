@@ -195,7 +195,10 @@ export function HorizontalCollectionGallery({
         key={piece.id}
         className="w-[84vw] sm:w-[440px] lg:w-[480px] shrink-0 snap-start flex flex-col group"
       >
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] bg-[#E8E2D7] dark:bg-[#1C1915]">
+        <div
+          data-cursor="EXPLORE"
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] bg-[#E8E2D7] dark:bg-[#1C1915]"
+        >
           <ResilientImage
             src={piece.image}
             alt={`${piece.alt} shown in ${activeSwatch.label}`}

@@ -8,13 +8,22 @@ interface ArchitecturalManifestoBandProps {
   onOpenBooking: (context?: string) => void;
 }
 
+interface ManifestoWord {
+  word: string;
+  italic?: boolean;
+}
+
 const MANIFESTO_SEGMENTS: { text: string; italic?: boolean }[] = [
-  { text: 'Instead of hidden particle board beneath dark showroom lacquer, ' },
-  { text: 'every frame at our Kasheli bench ', italic: true },
-  { text: 'begins as seasoned Burma Teak or Sheesham heartwood — ' },
-  { text: 'inspected raw in daylight, ', italic: true },
+  { text: 'Instead of hidden particle board beneath dark showroom lacquer,' },
+  { text: 'every frame at our Kasheli bench', italic: true },
+  { text: 'begins as seasoned Burma Teak or Sheesham heartwood —' },
+  { text: 'inspected raw in daylight,', italic: true },
   { text: 'locked with mortise-and-tenon joinery, and backed in writing for five years.' },
 ];
+
+const MANIFESTO_WORDS: ManifestoWord[] = MANIFESTO_SEGMENTS.flatMap((seg) =>
+  seg.text.split(' ').map((word) => ({ word, italic: seg.italic }))
+);
 
 const PROVENANCE_RIBBON_ITEMS = [
   'Kiln-Seasoned Burma & CP Teak',
@@ -31,13 +40,14 @@ export function ArchitecturalManifestoBand({
   onOpenBooking,
 }: ArchitecturalManifestoBandProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [litSegments, setLitSegments] = useState<number>(MANIFESTO_SEGMENTS.length);
+  const plateImageRef = useRef<HTMLDivElement | null>(null);
+  const [litWordCount, setLitWordCount] = useState<number>(MANIFESTO_WORDS.length);
 
-  // Subtle scroll-illuminated editorial text reveal (reduced-motion safe, zero layout thrash)
+  // Continuous word-by-word scroll illumination + subtle museum plate parallax (GPU compositor only)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setLitSegments(MANIFESTO_SEGMENTS.length);
+      setLitWordCount(MANIFESTO_WORDS.length);
       return;
     }
 
@@ -48,10 +58,21 @@ export function ArchitecturalManifestoBand({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      // Start illuminating once top enters 88% viewport, finish by 22% viewport
-      const progress = Math.max(0, Math.min(1, (vh * 0.88 - rect.top) / (vh * 0.68)));
-      const nextCount = Math.max(1, Math.min(MANIFESTO_SEGMENTS.length, Math.ceil(progress * MANIFESTO_SEGMENTS.length)));
-      setLitSegments((prev) => (prev === nextCount ? prev : nextCount));
+
+      // Illuminate smoothly from word 1 to final word across scroll window
+      const progress = Math.max(0, Math.min(1, (vh * 0.9 - rect.top) / (vh * 0.72)));
+      const nextCount = Math.max(
+        6,
+        Math.min(MANIFESTO_WORDS.length, Math.round(progress * MANIFESTO_WORDS.length))
+      );
+      setLitWordCount((prev) => (prev === nextCount ? prev : nextCount));
+
+      // Subtle vertical scroll parallax inside the 4:5 museum plate
+      if (plateImageRef.current) {
+        const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+        const shiftY = Math.max(-22, Math.min(22, centerOffset * 28));
+        plateImageRef.current.style.transform = `translate3d(0, ${shiftY}px, 0) scale(1.06)`;
+      }
     };
 
     const onScroll = () => {
@@ -76,7 +97,7 @@ export function ArchitecturalManifestoBand({
       >
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Left 7 Cols: Monumental Light-Weight Architectural Statement */}
+            {/* Left 7 Cols: Word-by-Word Scroll-Illuminated Architectural Statement */}
             <div className="lg:col-span-7 space-y-10">
               <div className="flex items-center gap-4 text-[11px] font-mono tracking-[0.18em] text-[#8C6937] dark:text-[#D2AF76]">
                 <span>THE KASHELI ETHOS</span>
@@ -88,16 +109,16 @@ export function ArchitecturalManifestoBand({
                 id="manifesto-heading"
                 className="font-serif text-[clamp(2rem,3.6vw,3.45rem)] font-light leading-[1.16] tracking-[-0.015em]"
               >
-                {MANIFESTO_SEGMENTS.map((seg, idx) => {
-                  const isLit = idx < litSegments;
+                {MANIFESTO_WORDS.map((item, idx) => {
+                  const isLit = idx < litWordCount;
                   return (
                     <span
                       key={idx}
-                      className={`transition-opacity duration-500 ${
-                        seg.italic ? 'italic font-light text-[#7E5D30] dark:text-[#D6B47C]' : ''
-                      } ${isLit ? 'opacity-100' : 'opacity-28'}`}
+                      className={`inline-block mr-[0.26em] transition-opacity duration-300 ${
+                        item.italic ? 'italic font-light text-[#7E5D30] dark:text-[#D6B47C]' : ''
+                      } ${isLit ? 'opacity-100' : 'opacity-22'}`}
                     >
-                      {seg.text}
+                      {item.word}
                     </span>
                   );
                 })}
@@ -140,15 +161,23 @@ export function ArchitecturalManifestoBand({
               </div>
             </div>
 
-            {/* Right 5 Cols: Tall Museum-Framed Workshop Detail Plate */}
+            {/* Right 5 Cols: Tall Museum-Framed Workshop Detail Plate with Scroll Parallax */}
             <div className="lg:col-span-5">
               <figure className="space-y-4">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-[#1C1915]">
-                  <ResilientImage
-                    src={IMAGES.workshopJoinery}
-                    alt="Master carpenter inspecting raw seasoned solid wood planks and joinery chisels at the Kasheli workbench"
-                    className="w-full h-full transition-transform duration-1000 ease-out hover:scale-[1.03]"
-                  />
+                <div
+                  data-cursor="BENCH"
+                  className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-[#1C1915]"
+                >
+                  <div
+                    ref={plateImageRef}
+                    className="w-full h-full will-change-transform transition-transform duration-150 ease-out"
+                  >
+                    <ResilientImage
+                      src={IMAGES.workshopJoinery}
+                      alt="Master carpenter inspecting raw seasoned solid wood planks and joinery chisels at the Kasheli workbench"
+                      className="w-full h-full"
+                    />
+                  </div>
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 border border-black/5 dark:border-white/10"

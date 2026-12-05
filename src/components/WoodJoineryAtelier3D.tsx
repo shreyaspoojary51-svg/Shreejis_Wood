@@ -58,42 +58,42 @@ const STUDIO_LIGHT_MOODS: Record<
 > = {
   daylight: {
     label: 'Daylight',
-    bgHex: 0x161411,
+    bgHex: 0x0e0d0b,
     keyColor: 0xfff1dc,
-    keyIntensity: 2.15,
+    keyIntensity: 2.25,
     keyPos: [4.5, 6.2, 4.2],
     rimColor: 0xffe1b5,
-    rimIntensity: 0.95,
+    rimIntensity: 1.05,
     hemiSky: 0xd9e4f5,
-    hemiGround: 0x3b2c1e,
-    hemiIntensity: 0.65,
-    exposure: 1.12,
+    hemiGround: 0x261d14,
+    hemiIntensity: 0.62,
+    exposure: 1.14,
   },
   sunset: {
     label: 'Sunset',
-    bgHex: 0x1d1410,
+    bgHex: 0x160f0c,
     keyColor: 0xffa65c,
     keyIntensity: 2.55,
     keyPos: [6.0, 2.6, 3.6],
     rimColor: 0xffc88a,
     rimIntensity: 1.25,
     hemiSky: 0xf4b686,
-    hemiGround: 0x3a2012,
-    hemiIntensity: 0.72,
+    hemiGround: 0x2e180d,
+    hemiIntensity: 0.68,
     exposure: 1.18,
   },
   'warm-lamp': {
     label: 'Lamp',
-    bgHex: 0x12100e,
+    bgHex: 0x0b0a09,
     keyColor: 0xffd7a1,
-    keyIntensity: 1.85,
+    keyIntensity: 1.9,
     keyPos: [2.2, 4.6, 2.8],
     rimColor: 0xe69f58,
-    rimIntensity: 0.75,
+    rimIntensity: 0.8,
     hemiSky: 0x7b6550,
-    hemiGround: 0x241911,
-    hemiIntensity: 0.5,
-    exposure: 1.08,
+    hemiGround: 0x1e150e,
+    hemiIntensity: 0.48,
+    exposure: 1.1,
   },
 };
 
@@ -255,9 +255,9 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const bgHex = 0x161411;
+    const bgHex = 0x0e0d0b;
     scene.background = new THREE.Color(bgHex);
-    scene.fog = new THREE.FogExp2(bgHex, 0.068);
+    scene.fog = new THREE.FogExp2(bgHex, 0.13);
 
     // Mandatory studio environment reflection on every device
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -319,9 +319,9 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     const floorGeo = new THREE.CircleGeometry(14, 48);
     floorGeo.rotateX(-Math.PI / 2);
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x1d1a16,
-      roughness: 0.88,
-      metalness: 0.05,
+      color: 0x12100d,
+      roughness: 0.94,
+      metalness: 0.04,
     });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.position.y = 0;
@@ -345,9 +345,9 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     const ringGeo = new THREE.RingGeometry(1.88, 1.905, 64);
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xc8792a,
+      color: 0xb8925a,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.34,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -1111,7 +1111,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
       applyLighting: (mood: AtelierLightMood) => {
         const cfg = STUDIO_LIGHT_MOODS[mood];
         scene.background = new THREE.Color(cfg.bgHex);
-        scene.fog = new THREE.FogExp2(cfg.bgHex, 0.068);
+        scene.fog = new THREE.FogExp2(cfg.bgHex, 0.13);
         keyLight.color.setHex(cfg.keyColor);
         keyLight.intensity = cfg.keyIntensity;
         keyLight.position.set(...cfg.keyPos);
@@ -1294,18 +1294,18 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
     <section
       id="timber-atelier-3d"
       aria-labelledby="atelier-3d-heading"
-      className="relative scroll-mt-16 bg-[#0E0D0B] text-[#F4F1EA] border-y border-white/10 pt-20 pb-16 sm:pt-28 sm:pb-24"
+      className="relative scroll-mt-16 bg-[#0E0D0B] text-[#F4F1EA] border-y border-white/10 pt-14 pb-12 sm:pt-16 sm:pb-16"
     >
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* Editorial Intro + 3-Piece Bespoke Model Selector */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
           <div className="max-w-2xl">
-            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#D6B47C] mb-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#D6B47C] mb-2.5">
               Interactive 3D Joinery Studio · Real-Time WebGL
             </p>
             <h2
               id="atelier-3d-heading"
-              className="font-serif text-4xl sm:text-5xl lg:text-[54px] font-light tracking-[-0.02em] text-[#F4F1EA] leading-[1.03]"
+              className="font-serif text-3xl sm:text-5xl font-light tracking-[-0.02em] text-[#F4F1EA] leading-[1.03]"
             >
               Inspect solid-wood joinery{' '}
               <span className="italic text-[#D6B47C]">across three builds.</span>
@@ -1342,9 +1342,10 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           </div>
         </div>
 
-        {/* Dedicated 3D Viewport Container (Fits 100% inside 1440x900 with unobstructed center) */}
+        {/* Dedicated 3D Viewport Container (Fits 100% inside 1440x900 with unobstructed center & zero dock clip) */}
         <div
           data-testid="wood-atelier-viewport"
+          data-cursor="ORBIT 3D"
           data-piece={pieceId}
           data-scale={scaleId}
           data-timber={timberId}
@@ -1352,7 +1353,7 @@ export function WoodJoineryAtelier3D({ onQuoteSelection }: WoodJoineryAtelier3DP
           data-light-mood={lightMood}
           data-xray={xrayMode ? 'true' : 'false'}
           data-exploded={explodedPercent}
-          className="relative w-full h-[500px] sm:h-[580px] rounded-[2px] overflow-hidden border border-white/12 bg-[#0E0D0B]"
+          className="relative w-full h-[465px] sm:h-[515px] rounded-[2px] overflow-hidden border border-white/12 bg-[#0E0D0B]"
         >
           {/* Isolated WebGL Mount Ref */}
           <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />

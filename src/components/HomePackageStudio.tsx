@@ -10,11 +10,12 @@ import {
 
 interface HomePackageStudioProps {
   onOpenBooking: (context?: string) => void;
+  embedded?: boolean;
 }
 
 const PLAN_IDS: HomePackageId[] = ['1bhk', '2bhk', '3bhk', 'office'];
 
-export function HomePackageStudio({ onOpenBooking }: HomePackageStudioProps) {
+export function HomePackageStudio({ onOpenBooking, embedded = false }: HomePackageStudioProps) {
   const [planId, setPlanId] = useState<HomePackageId>('2bhk');
   const [timber, setTimber] = useState<HomePackageTimber>('sheesham');
 
@@ -28,96 +29,105 @@ export function HomePackageStudio({ onOpenBooking }: HomePackageStudioProps) {
       `\nShown Workshop Total: ${formatINR(quote.minTotal)} – ${formatINR(quote.maxTotal)}.\nCan we book a free doorstep measurement visit?`
   );
 
-  return (
-    <section
-      id="full-home-packages"
-      aria-labelledby="home-packages-heading"
-      className="py-24 sm:py-32 bg-[#F4F1EA] dark:bg-[#0E0D0B] border-t border-[#E4DDD1] dark:border-[#24201B]"
+  const timberToggle = (
+    <div
+      role="radiogroup"
+      aria-label="Package Timber Grade"
+      className="inline-flex items-center rounded-[2px] border border-[#DFD6C7] dark:border-white/12 bg-[#FCFBF8] dark:bg-[#151310] p-1 self-start lg:self-end shrink-0"
     >
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
-        {/* Header Row + Timber Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D2AF76] mb-3">
-              Factory-Direct Full-Home &amp; Trade Packages · Zero Middlemen
-            </p>
-            <h2
-              id="home-packages-heading"
-              className="font-serif text-4xl sm:text-5xl font-light tracking-[-0.02em] text-[#141210] dark:text-[#F2EFE9] leading-[1.06]"
-            >
-              Furnish an entire home —{' '}
-              <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">
-                direct from Kasheli.
-              </span>
-            </h2>
-          </div>
-
-          {/* Timber Grade Toggle */}
-          <div
-            role="radiogroup"
-            aria-label="Package Timber Grade"
-            className="inline-flex items-center rounded-md border border-[#DFD6C7] dark:border-[#342F28] bg-white dark:bg-[#1E1A16] p-1 self-start lg:self-end"
+      {(
+        [
+          { id: 'sheesham', label: 'Seasoned Sheesham' },
+          { id: 'burma-teak', label: 'Burma / CP Teak' },
+        ] as const
+      ).map((opt) => {
+        const selected = timber === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            data-testid={`package-timber-${opt.id}`}
+            onClick={() => setTimber(opt.id)}
+            className={`px-3.5 py-2 rounded-[2px] font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer whitespace-nowrap ${
+              selected
+                ? 'bg-[#141210] dark:bg-[#F4F1EA] text-[#F4F1EA] dark:text-[#141210] font-medium'
+                : 'text-[#5A534A] dark:text-[#ABA396] hover:text-[#141210] dark:hover:text-[#F4F1EA]'
+            }`}
           >
-            {(
-              [
-                { id: 'sheesham', label: 'Seasoned Sheesham' },
-                { id: 'burma-teak', label: 'Burma / CP Teak' },
-              ] as const
-            ).map((opt) => {
-              const selected = timber === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  data-testid={`package-timber-${opt.id}`}
-                  onClick={() => setTimber(opt.id)}
-                  className={`px-3.5 py-2 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    selected
-                      ? 'bg-[#1F1C18] dark:bg-[#C8792A] text-[#FAF8F3]'
-                      : 'text-[#5A534A] dark:text-[#ABA396] hover:text-[#1F1C18] dark:hover:text-[#FAF8F3]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
 
-        {/* Plan Selector Tabs (Editorial Underline Discipline) */}
-        <div
-          role="tablist"
-          aria-label="Home Furnishing Packages"
-          className="flex flex-wrap items-center gap-6 border-b border-[#E5DDD0] dark:border-[#2E2A24] mb-10"
-        >
-          {PLAN_IDS.map((id) => {
-            const spec = HOME_PACKAGE_SPECS[id];
-            const active = planId === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                data-testid={`package-tab-${id}`}
-                onClick={() => setPlanId(id)}
-                className={`pb-3.5 -mb-px border-b-2 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'border-[#C8792A] text-[#1F1C18] dark:text-[#FAF8F3]'
-                    : 'border-transparent text-[#6B6257] dark:text-[#9E9589] hover:text-[#1F1C18] dark:hover:text-[#FAF8F3]'
-                }`}
+  const planTabs = (
+    <div
+      role="tablist"
+      aria-label="Home Furnishing Packages"
+      className="flex flex-wrap items-center gap-6 border-b border-[#DFD8CB] dark:border-white/10"
+    >
+      {PLAN_IDS.map((id) => {
+        const spec = HOME_PACKAGE_SPECS[id];
+        const active = planId === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            data-testid={`package-tab-${id}`}
+            onClick={() => setPlanId(id)}
+            className={`pb-3.5 -mb-px border-b-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              active
+                ? 'border-[#8C6937] dark:border-[#D6B47C] text-[#141210] dark:text-[#F4F1EA]'
+                : 'border-transparent text-[#6B6257] dark:text-[#9E9589] hover:text-[#141210] dark:hover:text-[#F4F1EA]'
+            }`}
+          >
+            {spec.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const content = (
+    <>
+      {!embedded ? (
+        <>
+          {/* Header Row + Timber Switcher */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D2AF76] mb-3">
+                Factory-Direct Full-Home &amp; Trade Packages · Zero Middlemen
+              </p>
+              <h2
+                id="home-packages-heading"
+                className="font-serif text-4xl sm:text-5xl font-light tracking-[-0.02em] text-[#141210] dark:text-[#F2EFE9] leading-[1.06]"
               >
-                {spec.label}
-              </button>
-            );
-          })}
-        </div>
+                Furnish an entire home —{' '}
+                <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">
+                  direct from Kasheli.
+                </span>
+              </h2>
+            </div>
+            {timberToggle}
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT 7 COLS: ITEMIZED WORKSHOP SCHEDULE */}
-          <div className="lg:col-span-7 bg-[#FCFBF8] dark:bg-[#151310] border border-[#E4DDD1] dark:border-[#26221C] rounded-[2px] p-6 sm:p-9">
+          <div className="mb-10">{planTabs}</div>
+        </>
+      ) : (
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+          {planTabs}
+          {timberToggle}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* LEFT 7 COLS: ITEMIZED WORKSHOP SCHEDULE */}
+        <div className="lg:col-span-7 bg-[#FCFBF8] dark:bg-[#151310] border border-[#E4DDD1] dark:border-[#26221C] rounded-[2px] p-6 sm:p-9">
             <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5 mb-6 border-b border-[#E4DDD1] dark:border-[#26221C]">
               <div>
                 <h3 className="font-serif text-2xl sm:text-3xl font-light text-[#141210] dark:text-[#F2EFE9]">
@@ -281,7 +291,18 @@ export function HomePackageStudio({ onOpenBooking }: HomePackageStudioProps) {
             </div>
           </div>
         </div>
-      </div>
+      </>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <section
+      id="full-home-packages"
+      aria-labelledby="home-packages-heading"
+      className="py-24 sm:py-32 bg-[#F4F1EA] dark:bg-[#0E0D0B] border-t border-[#E4DDD1] dark:border-[#24201B]"
+    >
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">{content}</div>
     </section>
   );
 }

@@ -251,6 +251,7 @@ export function BookFlipMonograph({
           tabIndex={0}
           onKeyDown={handleKeyDown}
           data-testid="book-flip-stage"
+          data-cursor="FLIP"
           data-spread={activeSpread}
           aria-label="Interactive 3D Craft Monograph. Use Left and Right arrow keys or click pages to flip."
           className="hidden lg:block book-stage outline-none focus-visible:ring-2 focus-visible:ring-[#B8925A] rounded-[2px]"

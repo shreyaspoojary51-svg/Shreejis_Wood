@@ -13,11 +13,16 @@ interface RoomFitStudioProps {
     dimensions: { lengthFt: number; depthFt: number }
   ) => void;
   onOpenBooking: (context?: string) => void;
+  embedded?: boolean;
 }
 
 const PRESET_ORDER: RoomBlueprintPresetId[] = ['living-sofa', 'master-bed', 'dining-alcove'];
 
-export function RoomFitStudio({ onLoadIntoEstimator, onOpenBooking }: RoomFitStudioProps) {
+export function RoomFitStudio({
+  onLoadIntoEstimator,
+  onOpenBooking,
+  embedded = false,
+}: RoomFitStudioProps) {
   const [presetId, setPresetId] = useState<RoomBlueprintPresetId>('living-sofa');
   const [roomWidthFt, setRoomWidthFt] = useState<number>(12);
   const [roomLengthFt, setRoomLengthFt] = useState<number>(15);
@@ -72,13 +77,39 @@ export function RoomFitStudio({ onLoadIntoEstimator, onOpenBooking }: RoomFitStu
       `Can we schedule a free doorstep measurement?`
   );
 
-  return (
-    <section
-      id="room-fit-blueprint"
-      aria-labelledby="room-fit-heading"
-      className="py-24 sm:py-32 bg-[#ECE7DE] dark:bg-[#12100D] border-t border-[#DFD8CB] dark:border-[#24201B]"
+  const presetTabs = (
+    <div
+      role="tablist"
+      aria-label="Room Blueprint Presets"
+      className="flex flex-wrap items-center gap-6 border-b border-[#DFD8CB] dark:border-white/10 pb-2"
     >
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+      {PRESET_ORDER.map((id) => {
+        const p = ROOM_BLUEPRINT_PRESETS[id];
+        const active = id === presetId;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            data-testid={`roomfit-preset-${id}`}
+            onClick={() => handleSelectPreset(id)}
+            className={`text-xs sm:text-sm font-medium pb-2 -mb-[9px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              active
+                ? 'border-[#8C6937] dark:border-[#D6B47C] text-[#141210] dark:text-[#F4F1EA]'
+                : 'border-transparent text-[#6B6257] dark:text-[#9E9589] hover:text-[#141210] dark:hover:text-[#F4F1EA]'
+            }`}
+          >
+            {p.label.split(' · ')[0]}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const content = (
+    <>
+      {!embedded ? (
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D2AF76] mb-3">
@@ -96,44 +127,26 @@ export function RoomFitStudio({ onLoadIntoEstimator, onOpenBooking }: RoomFitStu
             </h2>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Room Blueprint Presets"
-            className="flex flex-wrap items-center gap-5 border-b border-[#DDD3C3] dark:border-[#302A23] pb-2"
-          >
-            {PRESET_ORDER.map((id) => {
-              const p = ROOM_BLUEPRINT_PRESETS[id];
-              const active = id === presetId;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  data-testid={`roomfit-preset-${id}`}
-                  onClick={() => handleSelectPreset(id)}
-                  className={`text-xs sm:text-sm font-medium pb-2 -mb-[9px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'border-[#C8792A] text-[#1F1C18] dark:text-[#FAF8F3]'
-                      : 'border-transparent text-[#6B6257] dark:text-[#9E9589] hover:text-[#1F1C18] dark:hover:text-[#FAF8F3]'
-                  }`}
-                >
-                  {p.label.split(' · ')[0]}
-                </button>
-              );
-            })}
-          </div>
+          {presetTabs}
         </div>
+      ) : (
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          {presetTabs}
+          <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-[#736B60] dark:text-[#9E9589]">
+            Live 1:40 Scale · Lift Diagonal &amp; Walkway Audit
+          </p>
+        </div>
+      )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* LEFT 5 COLS: DIMENSION CONTROLS & ERGONOMIC VERDICT */}
-          <div className="lg:col-span-5 bg-[#FCFBF8] dark:bg-[#171512] border border-[#E2DBD0] dark:border-[#26221C] rounded-[2px] p-6 sm:p-8 flex flex-col justify-between space-y-6">
-            <div className="space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-[#ECE4D8] dark:border-[#2E2A24]">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1F1C18] dark:text-[#F0ECE4]">
-                  <Ruler className="w-3.5 h-3.5 text-[#C8792A]" aria-hidden="true" />
-                  <span>Your Flat &amp; Piece Dimensions</span>
-                </span>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        {/* LEFT 5 COLS: DIMENSION CONTROLS & ERGONOMIC VERDICT */}
+        <div className="lg:col-span-5 bg-[#FCFBF8] dark:bg-[#171512] border border-[#E2DBD0] dark:border-[#26221C] rounded-[2px] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div className="space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[#ECE4D8] dark:border-[#2E2A24]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1F1C18] dark:text-[#F0ECE4]">
+                <Ruler className="w-3.5 h-3.5 text-[#8C6937] dark:text-[#D6B47C]" aria-hidden="true" />
+                <span>Your Flat &amp; Piece Dimensions</span>
+              </span>
                 <span className="font-mono text-[11px] text-[#6B6257] dark:text-[#ABA396] tabular-nums">
                   {activePreset.furnitureName}
                 </span>
@@ -467,7 +480,18 @@ export function RoomFitStudio({ onLoadIntoEstimator, onOpenBooking }: RoomFitStu
             </div>
           </div>
         </div>
-      </div>
+      </>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <section
+      id="room-fit-blueprint"
+      aria-labelledby="room-fit-heading"
+      className="py-24 sm:py-32 bg-[#ECE7DE] dark:bg-[#12100D] border-t border-[#DFD8CB] dark:border-[#24201B]"
+    >
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">{content}</div>
     </section>
   );
 }
