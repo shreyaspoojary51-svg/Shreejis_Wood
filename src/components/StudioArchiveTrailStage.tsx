@@ -113,7 +113,7 @@ export function StudioArchiveTrailStage({ onNavigate }: StudioArchiveTrailStageP
           onPointerEnter={handlePointerEnter}
           onPointerLeave={handlePointerLeave}
           onClick={() => onNavigate('portfolio')}
-          className="relative min-h-[380px] sm:min-h-[450px] rounded-md border border-[#322C24] overflow-hidden bg-gradient-to-br from-[#201B16] via-[#171411] to-[#1D1813] flex flex-col items-center justify-center text-center px-6 py-14 cursor-pointer select-none"
+          className="relative min-h-[380px] sm:min-h-[450px] rounded-[2px] border border-white/12 overflow-hidden bg-gradient-to-br from-[#171411] via-[#0E0D0B] to-[#16130F] flex flex-col items-center justify-center text-center px-6 py-14 cursor-pointer select-none"
         >
           {/* Subtle Architectural Grid Hairlines */}
           <div

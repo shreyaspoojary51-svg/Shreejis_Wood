@@ -376,7 +376,7 @@ export function HomePage({
               >
                 <span className="kinetic-link-inner">
                   <span>Inspect 3D Joinery Studio</span>
-                  <span className="text-[#D6B47C]">Inspect 3D Joinery Studio</span>
+                  <span aria-hidden="true" className="text-[#D6B47C]">Inspect 3D Joinery Studio</span>
                 </span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#D6B47C]" aria-hidden="true" />
               </button>
@@ -422,37 +422,37 @@ export function HomePage({
           onPointerMove={handleProofStripPointerMove}
           className="relative z-10 border-t border-white/14 bg-[#0E0D0B]/72 backdrop-blur-md liquid-glass-interactive overflow-hidden"
         >
-          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-5 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-5 lg:gap-0 items-center text-[#F4F1EA]">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-4 grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-4 lg:gap-0 items-center text-[#F4F1EA]">
             <div className="lg:col-span-3 lg:pr-6 lg:border-r lg:border-white/10">
-              <p className="font-serif text-2xl sm:text-[28px] font-light tabular-nums leading-none">
+              <p className="font-serif text-2xl sm:text-[26px] font-light tabular-nums leading-none">
                 Est. {BUSINESS_FACTS.justdialEstYear}
               </p>
-              <p className="text-[11px] text-[#BFB7AA] mt-1.5">
+              <p className="text-[11px] text-[#BFB7AA] mt-1.5 truncate">
                 Justdial record · 10+ yrs IndiaMART
               </p>
             </div>
             <div className="lg:col-span-3 lg:px-6 lg:border-r lg:border-white/10">
-              <p className="font-serif text-2xl sm:text-[28px] font-light tabular-nums leading-none">
+              <p className="font-serif text-2xl sm:text-[26px] font-light tabular-nums leading-none">
                 {BUSINESS_FACTS.justdialRating}★ · ~{BUSINESS_FACTS.justdialReviewsCount}
               </p>
-              <p className="text-[11px] text-[#BFB7AA] mt-1.5">
+              <p className="text-[11px] text-[#BFB7AA] mt-1.5 truncate">
                 Public Justdial customer reviews
               </p>
             </div>
             <div className="lg:col-span-3 lg:px-6 lg:border-r lg:border-white/10">
-              <p className="font-serif text-2xl sm:text-[28px] font-light tabular-nums leading-none">
+              <p className="font-serif text-2xl sm:text-[26px] font-light tabular-nums leading-none">
                 {BUSINESS_FACTS.justdialPhotoCount}+ Photos
               </p>
-              <p className="text-[11px] text-[#BFB7AA] mt-1.5">
+              <p className="text-[11px] text-[#BFB7AA] mt-1.5 truncate">
                 Real workshop &amp; home installations
               </p>
             </div>
-            <div className="lg:col-span-2 lg:px-6">
-              <p className="font-serif text-2xl sm:text-[28px] font-light tabular-nums leading-none">
+            <div className="lg:col-span-2 lg:px-5">
+              <p className="font-serif text-2xl sm:text-[26px] font-light tabular-nums leading-none">
                 5 Years
               </p>
-              <p className="text-[11px] text-[#BFB7AA] mt-1.5">
-                Written warranty &amp; wood disclosure
+              <p className="text-[11px] text-[#BFB7AA] mt-1.5 whitespace-nowrap">
+                Written warranty · wood spec
               </p>
             </div>
             {/* Quiet Architectural Scroll Cue */}
@@ -570,7 +570,7 @@ export function HomePage({
               >
                 <span className="kinetic-link-inner">
                   <span>Book On-Site Inspection</span>
-                  <span className="text-[#8C6937] dark:text-[#D6B47C]">Book On-Site Inspection</span>
+                  <span aria-hidden="true" className="text-[#8C6937] dark:text-[#D6B47C]">Book On-Site Inspection</span>
                 </span>
               </button>
             </div>
@@ -645,7 +645,7 @@ export function HomePage({
                 >
                   <span className="kinetic-link-inner">
                     <span>Preview Live Order Tracker →</span>
-                    <span className="text-[#F4F1EA]">Preview Live Order Tracker →</span>
+                    <span aria-hidden="true" className="text-[#F4F1EA]">Preview Live Order Tracker →</span>
                   </span>
                 </button>
               </div>

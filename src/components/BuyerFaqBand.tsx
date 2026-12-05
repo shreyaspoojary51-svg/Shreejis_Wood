@@ -73,7 +73,7 @@ export function BuyerFaqBand({ onNavigate, onOpenBooking }: BuyerFaqBandProps) {
               >
                 <span className="kinetic-link-inner">
                   <span>Full Materials Charter →</span>
-                  <span className="text-[#141210] dark:text-[#F4F1EA]">Full Materials Charter →</span>
+                  <span aria-hidden="true" className="text-[#141210] dark:text-[#F4F1EA]">Full Materials Charter →</span>
                 </span>
               </button>
             </div>

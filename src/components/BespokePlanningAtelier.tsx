@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { EstimatorCategoryId } from '../utils/estimator';
 import { HomePackageStudio } from './HomePackageStudio';
 import { RoomFitStudio } from './RoomFitStudio';
@@ -18,6 +18,17 @@ export function BespokePlanningAtelier({
   onOpenBooking,
 }: BespokePlanningAtelierProps) {
   const [mode, setMode] = useState<PlanningMode>('packages');
+
+  useEffect(() => {
+    const onSetMode = (e: Event) => {
+      const next = (e as CustomEvent<PlanningMode>).detail;
+      if (next === 'packages' || next === 'blueprint') {
+        setMode(next);
+      }
+    };
+    window.addEventListener('shreejis:set-planning-mode', onSetMode);
+    return () => window.removeEventListener('shreejis:set-planning-mode', onSetMode);
+  }, []);
 
   return (
     <section

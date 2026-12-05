@@ -3,6 +3,7 @@ import { Calendar, CheckCircle2, MessageCircle, PhoneCall, X } from 'lucide-reac
 import { BUSINESS_FACTS } from '../data/catalog';
 import { buildWhatsAppLink, validateLeadContact } from '../utils/estimator';
 import { saveEnquiryRecord, SubmittedEnquiry } from '../utils/filters';
+import { BrandLogo } from './BrandLogo';
 
 interface ConversionDrawerProps {
   open: boolean;
@@ -79,27 +80,33 @@ export function ConversionDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="conversion-drawer-title"
-      className="fixed inset-0 z-50 bg-[#161411]/70 backdrop-blur-sm flex justify-end"
+      className="fixed inset-0 z-50 bg-[#0E0D0B]/74 backdrop-blur-sm flex justify-end"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg bg-[#FAF8F3] dark:bg-[#181512] text-[#1F1C18] dark:text-[#F0ECE4] h-full flex flex-col border-l border-[#E5DDD0] dark:border-[#2E2A24] shadow-2xl">
+      <div className="w-full max-w-lg bg-[#F4F1EA] dark:bg-[#12100E] text-[#141210] dark:text-[#F4F1EA] h-full flex flex-col border-l border-[#DFD8CB] dark:border-white/12 shadow-2xl">
         {/* Header */}
-        <div className="px-6 py-5 border-b border-[#E5DDD0] dark:border-[#2E2A24] flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-[#9A5616] dark:text-[#E29A52]">
-              Shreeji&apos;s Wood · Direct to Kasheli Workshop
-            </p>
-            <h2 id="conversion-drawer-title" className="font-serif text-2xl font-semibold">
-              Connect With Ramesh Patel&apos;s Team
-            </h2>
+        <div className="px-6 py-5 border-b border-[#DFD8CB] dark:border-white/10 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandLogo variant="mark" size="sm" tone="auto" />
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-[#8C6937] dark:text-[#D6B47C]">
+                Direct to Kasheli Workshop
+              </p>
+              <h2
+                id="conversion-drawer-title"
+                className="font-serif text-2xl font-light tracking-[-0.015em] leading-tight mt-0.5"
+              >
+                Connect With Ramesh Patel&apos;s Team
+              </h2>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close booking panel"
-            className="w-10 h-10 inline-flex items-center justify-center rounded-md hover:bg-[#EFE8DC] dark:hover:bg-[#26221C] cursor-pointer"
+            className="w-10 h-10 inline-flex items-center justify-center rounded-[2px] hover:bg-[#EAE4D8] dark:hover:bg-white/10 cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -109,7 +116,7 @@ export function ConversionDrawer({
         <div
           role="tablist"
           aria-label="Enquiry channels"
-          className="px-6 pt-4 pb-3 border-b border-[#E5DDD0] dark:border-[#2E2A24] grid grid-cols-3 gap-1.5"
+          className="px-6 pt-4 pb-3 border-b border-[#DFD8CB] dark:border-white/10 grid grid-cols-3 gap-1.5"
         >
           <button
             type="button"
@@ -119,10 +126,10 @@ export function ConversionDrawer({
               setTab('measurement');
               setSubmitted(null);
             }}
-            className={`py-2 px-2 text-xs font-medium rounded-md flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+            className={`py-2.5 px-2 font-mono text-[11px] uppercase tracking-[0.08em] rounded-[2px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
               tab === 'measurement'
-                ? 'bg-[#1F1C18] text-white dark:bg-[#C8792A]'
-                : 'bg-[#F2EDE4] dark:bg-[#24201B] text-[#5A534A] dark:text-[#ABA396]'
+                ? 'bg-[#141210] text-[#F4F1EA] dark:bg-[#F4F1EA] dark:text-[#141210] font-medium'
+                : 'bg-[#EBE6DC] dark:bg-[#1B1815] text-[#5C554C] dark:text-[#ABA396] hover:text-[#141210] dark:hover:text-[#F4F1EA]'
             }`}
           >
             <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -137,10 +144,10 @@ export function ConversionDrawer({
               setTab('callback');
               setSubmitted(null);
             }}
-            className={`py-2 px-2 text-xs font-medium rounded-md flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+            className={`py-2.5 px-2 font-mono text-[11px] uppercase tracking-[0.08em] rounded-[2px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
               tab === 'callback'
-                ? 'bg-[#1F1C18] text-white dark:bg-[#C8792A]'
-                : 'bg-[#F2EDE4] dark:bg-[#24201B] text-[#5A534A] dark:text-[#ABA396]'
+                ? 'bg-[#141210] text-[#F4F1EA] dark:bg-[#F4F1EA] dark:text-[#141210] font-medium'
+                : 'bg-[#EBE6DC] dark:bg-[#1B1815] text-[#5C554C] dark:text-[#ABA396] hover:text-[#141210] dark:hover:text-[#F4F1EA]'
             }`}
           >
             <PhoneCall className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -155,10 +162,10 @@ export function ConversionDrawer({
               setTab('whatsapp');
               setSubmitted(null);
             }}
-            className={`py-2 px-2 text-xs font-medium rounded-md flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+            className={`py-2.5 px-2 font-mono text-[11px] uppercase tracking-[0.08em] rounded-[2px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
               tab === 'whatsapp'
-                ? 'bg-[#257B46] text-white'
-                : 'bg-[#F2EDE4] dark:bg-[#24201B] text-[#5A534A] dark:text-[#ABA396]'
+                ? 'bg-[#1F6B3E] text-white font-medium'
+                : 'bg-[#EBE6DC] dark:bg-[#1B1815] text-[#5C554C] dark:text-[#ABA396] hover:text-[#141210] dark:hover:text-[#F4F1EA]'
             }`}
           >
             <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -170,16 +177,16 @@ export function ConversionDrawer({
         <div className="flex-1 overflow-y-auto px-6 py-6">
           {tab === 'whatsapp' ? (
             <div className="space-y-5">
-              <p className="text-sm text-[#4E4840] dark:text-[#C4BCB0] leading-relaxed">
-                Prefer WhatsApp? Message <strong>{BUSINESS_FACTS.contactPerson}</strong> directly
+              <p className="text-sm text-[#524C44] dark:text-[#BDB5A8] leading-relaxed">
+                Prefer WhatsApp? Message <strong className="font-medium text-[#141210] dark:text-[#F4F1EA]">{BUSINESS_FACTS.contactPerson}</strong> directly
                 with your room photos or rough sketch. Your enquiry context is pre-filled below.
               </p>
 
-              <div className="p-4 rounded-md bg-white dark:bg-[#201D19] border border-[#E5DDD0] dark:border-[#2E2A24] space-y-2 text-xs">
-                <p className="font-semibold text-[#1F1C18] dark:text-[#F0ECE4]">
+              <div className="p-4 rounded-[2px] bg-[#FCFBF8] dark:bg-[#181512] border border-[#DFD8CB] dark:border-white/10 space-y-2 text-xs">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8C6937] dark:text-[#D6B47C]">
                   Pre-filled Message Preview
                 </p>
-                <p className="text-[#5A534A] dark:text-[#ABA396] leading-relaxed">
+                <p className="text-[#524C44] dark:text-[#C4BCB0] leading-relaxed">
                   &ldquo;Namaste Ramesh ji, I am enquiring from Shreeji&apos;s Wood website
                   regarding: {notes.trim() || 'Custom Solid Wood Furniture'}. Locality: {locality}
                   .&rdquo;
@@ -187,14 +194,14 @@ export function ConversionDrawer({
               </div>
 
               <div>
-                <label htmlFor="wa-locality" className="block text-xs font-medium mb-1">
+                <label htmlFor="wa-locality" className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#6A635A] dark:text-[#9F978C] mb-1.5">
                   Your Locality
                 </label>
                 <select
                   id="wa-locality"
                   value={locality}
                   onChange={(e) => setLocality(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-md text-sm bg-white dark:bg-[#201D19] border border-[#DFD6C7] dark:border-[#342F28]"
+                  className="w-full px-3.5 py-2.5 rounded-[2px] text-sm bg-[#FCFBF8] dark:bg-[#181512] border border-[#D8D0C2] dark:border-white/14 focus:outline-none focus:border-[#8C6937] dark:focus:border-[#D6B47C]"
                 >
                   <option>Bhiwandi / Kasheli / Kalher</option>
                   <option>Thane West</option>
@@ -208,37 +215,38 @@ export function ConversionDrawer({
                 href={whatsappDirect}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-md bg-[#257B46] hover:bg-[#1D6338] text-white text-sm font-semibold transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-[2px] bg-[#1F6B3E] hover:bg-[#185631] text-white text-xs font-semibold uppercase tracking-[0.08em] transition-colors"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 <span>Open WhatsApp ({BUSINESS_FACTS.primaryPhone})</span>
               </a>
 
-              <p className="text-xs text-[#6B6257] dark:text-[#ABA396]">
+              <p className="text-xs text-[#6A635A] dark:text-[#9F978C]">
                 Hours: {BUSINESS_FACTS.hours} · Alternate phone: {BUSINESS_FACTS.secondaryPhone}
               </p>
             </div>
           ) : submitted ? (
             <div className="space-y-5 py-4" role="status" aria-live="polite">
-              <div className="flex items-center gap-2.5 text-[#4D6B42] dark:text-[#8EB57E]">
-                <CheckCircle2 className="w-6 h-6 shrink-0" aria-hidden="true" />
-                <h3 className="font-serif text-3xl font-semibold text-[#1F1C18] dark:text-[#F0ECE4]">
+              <div className="flex items-center gap-2.5 text-[#3F6337] dark:text-[#8EB57E]">
+                <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                <h3 className="font-serif text-3xl font-light text-[#141210] dark:text-[#F4F1EA]">
                   Request Confirmed · {submitted.id}
                 </h3>
               </div>
-              <p className="text-sm text-[#4E4840] dark:text-[#C4BCB0] leading-relaxed">
-                Thank you, <strong>{submitted.name}</strong>. Your{' '}
-                <strong>{submitted.channel.toLowerCase()}</strong> for{' '}
-                <strong>{submitted.localityOrPincode}</strong> ({submitted.preferredSlot}) has been
+              <p className="text-sm text-[#524C44] dark:text-[#C4BCB0] leading-relaxed">
+                Thank you, <strong className="font-medium text-[#141210] dark:text-[#F4F1EA]">{submitted.name}</strong>. Your{' '}
+                <strong className="font-medium text-[#141210] dark:text-[#F4F1EA]">{submitted.channel.toLowerCase()}</strong> for{' '}
+                <strong className="font-medium text-[#141210] dark:text-[#F4F1EA]">{submitted.localityOrPincode}</strong> ({submitted.preferredSlot}) has been
                 logged.
               </p>
-              <div className="p-4 rounded-md bg-white dark:bg-[#201D19] border border-[#E5DDD0] dark:border-[#2E2A24] text-xs space-y-1">
+              <div className="p-4 rounded-[2px] bg-[#FCFBF8] dark:bg-[#181512] border border-[#DFD8CB] dark:border-white/10 text-xs space-y-1.5">
                 <p>
-                  <strong>Requirement:</strong> {submitted.summary}
+                  <span className="font-mono uppercase text-[10px] tracking-[0.12em] text-[#736B60] dark:text-[#9F978C]">Requirement: </span>
+                  {submitted.summary}
                 </p>
                 <p>
-                  <strong>Workshop Contact:</strong> {BUSINESS_FACTS.contactPerson} ·{' '}
-                  {BUSINESS_FACTS.primaryPhone}
+                  <span className="font-mono uppercase text-[10px] tracking-[0.12em] text-[#736B60] dark:text-[#9F978C]">Workshop Contact: </span>
+                  {BUSINESS_FACTS.contactPerson} · {BUSINESS_FACTS.primaryPhone}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -246,7 +254,7 @@ export function ConversionDrawer({
                   href={whatsappDirect}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#257B46] text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] bg-[#1F6B3E] hover:bg-[#185631] text-white text-xs font-semibold uppercase tracking-[0.06em]"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
                   <span>Share Room Photo on WhatsApp</span>
@@ -254,7 +262,7 @@ export function ConversionDrawer({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2.5 rounded-md border border-[#DFD6C7] dark:border-[#342F28] text-xs font-medium cursor-pointer"
+                  className="px-4 py-2.5 rounded-[2px] border border-[#D8D0C2] dark:border-white/15 text-xs font-mono uppercase tracking-[0.1em] cursor-pointer"
                 >
                   Done
                 </button>
@@ -262,14 +270,14 @@ export function ConversionDrawer({
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              <p className="text-sm text-[#4E4840] dark:text-[#C4BCB0] leading-relaxed">
+              <p className="text-sm text-[#524C44] dark:text-[#BDB5A8] leading-relaxed">
                 {tab === 'measurement'
                   ? 'Our carpenter visits your home across Bhiwandi, Thane, Kalyan, or Mira Road with physical Sheesham & Teak polish blocks—at zero cost or obligation.'
                   : 'Enter your mobile number and Ramesh Patel’s team will call you within 2 hours during working hours (10:00 AM – 8:00 PM).'}
               </p>
 
               <div>
-                <label htmlFor="drawer-name" className="block text-xs font-medium mb-1">
+                <label htmlFor="drawer-name" className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#6A635A] dark:text-[#9F978C] mb-1.5">
                   Your Name
                 </label>
                 <input
@@ -278,7 +286,7 @@ export function ConversionDrawer({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Full name"
-                  className="w-full px-3.5 py-2.5 rounded-md text-sm bg-white dark:bg-[#201D19] border border-[#DFD6C7] dark:border-[#342F28]"
+                  className="w-full px-3.5 py-2.5 rounded-[2px] text-sm bg-[#FCFBF8] dark:bg-[#181512] border border-[#D8D0C2] dark:border-white/14 focus:outline-none focus:border-[#8C6937] dark:focus:border-[#D6B47C]"
                 />
                 {errors.name && (
                   <p role="alert" className="text-xs text-[#B42318] dark:text-[#F97066] mt-1">
@@ -288,7 +296,7 @@ export function ConversionDrawer({
               </div>
 
               <div>
-                <label htmlFor="drawer-phone" className="block text-xs font-medium mb-1">
+                <label htmlFor="drawer-phone" className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#6A635A] dark:text-[#9F978C] mb-1.5">
                   Mobile / WhatsApp Number
                 </label>
                 <input
@@ -297,7 +305,7 @@ export function ConversionDrawer({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98XXX XXXXX"
-                  className="w-full px-3.5 py-2.5 rounded-md font-mono text-sm bg-white dark:bg-[#201D19] border border-[#DFD6C7] dark:border-[#342F28]"
+                  className="w-full px-3.5 py-2.5 rounded-[2px] font-mono text-sm bg-[#FCFBF8] dark:bg-[#181512] border border-[#D8D0C2] dark:border-white/14 focus:outline-none focus:border-[#8C6937] dark:focus:border-[#D6B47C]"
                 />
                 {errors.phone && (
                   <p role="alert" className="text-xs text-[#B42318] dark:text-[#F97066] mt-1">
@@ -308,14 +316,14 @@ export function ConversionDrawer({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="drawer-locality" className="block text-xs font-medium mb-1">
+                  <label htmlFor="drawer-locality" className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#6A635A] dark:text-[#9F978C] mb-1.5">
                     Locality
                   </label>
                   <select
                     id="drawer-locality"
                     value={locality}
                     onChange={(e) => setLocality(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-md text-sm bg-white dark:bg-[#201D19] border border-[#DFD6C7] dark:border-[#342F28]"
+                    className="w-full px-3 py-2.5 rounded-[2px] text-sm bg-[#FCFBF8] dark:bg-[#181512] border border-[#D8D0C2] dark:border-white/14 focus:outline-none focus:border-[#8C6937] dark:focus:border-[#D6B47C]"
                   >
                     <option>Bhiwandi / Kasheli</option>
                     <option>Kalher</option>
@@ -328,14 +336,14 @@ export function ConversionDrawer({
 
                 {tab === 'measurement' && (
                   <div>
-                    <label htmlFor="drawer-slot" className="block text-xs font-medium mb-1">
+                    <label htmlFor="drawer-slot" className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#6A635A] dark:text-[#9F978C] mb-1.5">
                       Preferred Visit Slot
                     </label>
                     <select
                       id="drawer-slot"
                       value={preferredDay}
                       onChange={(e) => setPreferredDay(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-md text-sm bg-white dark:bg-[#201D19] border border-[#DFD6C7] dark:border-[#342F28]"
+                      className="w-full px-3 py-2.5 rounded-[2px] text-sm bg-[#FCFBF8] dark:bg-[#181512] border border-[#D8D0C2] dark:border-white/14 focus:outline-none focus:border-[#8C6937] dark:focus:border-[#D6B47C]"
                     >
                       <option>Tomorrow (11 AM – 2 PM)</option>
                       <option>Tomorrow (4 PM – 7 PM)</option>
@@ -347,7 +355,7 @@ export function ConversionDrawer({
               </div>
 
               <div>
-                <label htmlFor="drawer-notes" className="block text-xs font-medium mb-1">
+                <label htmlFor="drawer-notes" className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#6A635A] dark:text-[#9F978C] mb-1.5">
                   What are you planning to build or polish?
                 </label>
                 <textarea
@@ -356,17 +364,17 @@ export function ConversionDrawer({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g., Solid Sheesham king bed + TV unit for 2BHK in Thane"
-                  className="w-full px-3.5 py-2.5 rounded-md text-sm bg-white dark:bg-[#201D19] border border-[#DFD6C7] dark:border-[#342F28]"
+                  className="w-full px-3.5 py-2.5 rounded-[2px] text-sm bg-[#FCFBF8] dark:bg-[#181512] border border-[#D8D0C2] dark:border-white/14 focus:outline-none focus:border-[#8C6937] dark:focus:border-[#D6B47C]"
                 />
               </div>
 
               <div>
-                <label className="flex items-start gap-2.5 text-xs text-[#5A534A] dark:text-[#ABA396] cursor-pointer">
+                <label className="flex items-start gap-2.5 text-xs text-[#5C554C] dark:text-[#ABA396] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 accent-[#C8792A] w-4 h-4 shrink-0"
+                    className="mt-0.5 accent-[#8C6937] w-4 h-4 shrink-0"
                   />
                   <span>
                     I consent to Shreeji&apos;s Wood calling or messaging me on WhatsApp regarding
@@ -382,7 +390,7 @@ export function ConversionDrawer({
 
               <button
                 type="submit"
-                className="w-full py-3.5 px-5 rounded-md bg-[#C8792A] hover:bg-[#A9621F] text-white text-sm font-semibold transition-colors cursor-pointer"
+                className="w-full py-3.5 px-5 rounded-[2px] bg-[#141210] dark:bg-[#F4F1EA] hover:bg-[#8C6937] dark:hover:bg-[#D6B47C] text-[#F4F1EA] dark:text-[#141210] text-xs font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
               >
                 {tab === 'measurement'
                   ? 'Confirm Free Measurement Slot'

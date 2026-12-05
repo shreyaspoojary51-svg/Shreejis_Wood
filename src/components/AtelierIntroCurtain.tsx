@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BrandLogo } from './BrandLogo';
 
 const INTRO_SESSION_KEY = 'shreejis_atelier_intro_seen_v1';
 
@@ -46,15 +47,13 @@ export function AtelierIntroCurtain() {
         phase === 'lifting' ? '-translate-y-full pointer-events-none' : 'translate-y-0'
       }`}
     >
-      <div className="max-w-xl w-full text-center space-y-5">
-        <p className="font-mono text-[11px] tracking-[0.26em] text-[#B8925A]">
+      <div className="max-w-xl w-full text-center space-y-5 flex flex-col items-center">
+        <p className="font-mono text-[11px] tracking-[0.26em] text-[#D6B47C]">
           KASHELI · BHIWANDI · EST. 2000
         </p>
-        <p className="font-serif text-4xl sm:text-6xl font-light tracking-[-0.02em] leading-none">
-          Shreeji&apos;s <span className="italic font-light text-[#E4D5BC]">Wood</span>
-        </p>
+        <BrandLogo variant="stacked" size="lg" tone="light" />
         <div className="mx-auto w-36 h-[1px] bg-white/15 overflow-hidden">
-          <div className="curtain-line h-full w-full bg-[#B8925A]" />
+          <div className="curtain-line h-full w-full bg-[#D6B47C]" />
         </div>
         <p className="font-serif italic text-sm sm:text-base text-[#BEB6A9]">
           Solid timber, honest provenance

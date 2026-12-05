@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { PageRoute, BUSINESS_FACTS } from '../data/catalog';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   currentPage: PageRoute;
@@ -59,13 +60,18 @@ export function Header({ currentPage, onNavigate, onOpenBooking }: HeaderProps) 
         }`}
       >
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 h-14 sm:h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Architectural Serif Wordmark */}
+          {/* Zone 1: Bespoke Architectural Timber Emblem & Serif Wordmark */}
           <button
             type="button"
             onClick={() => handleNavClick('home')}
-            className="font-serif text-2xl sm:text-[26px] font-light tracking-[-0.015em] whitespace-nowrap shrink-0 cursor-pointer text-left"
+            aria-label="Shreeji's Wood Home"
+            className="whitespace-nowrap shrink-0 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D6B47C] rounded-[2px]"
           >
-            Shreeji&apos;s <span className="italic">Wood</span>
+            <BrandLogo
+              variant="lockup"
+              size="md"
+              tone={isTransparentHero ? 'light' : 'auto'}
+            />
           </button>
 
           {/* Zone 2: 5 concise single-line kinetic editorial nav links */}
@@ -93,7 +99,10 @@ export function Header({ currentPage, onNavigate, onOpenBooking }: HeaderProps) 
                 >
                   <span className="kinetic-link-inner">
                     <span>{item.label}</span>
-                    <span className={isTransparentHero ? 'text-[#D6B47C]' : 'text-[#8C6937] dark:text-[#D6B47C]'}>
+                    <span
+                      aria-hidden="true"
+                      className={isTransparentHero ? 'text-[#D6B47C]' : 'text-[#8C6937] dark:text-[#D6B47C]'}
+                    >
                       {item.label}
                     </span>
                   </span>
@@ -151,9 +160,10 @@ export function Header({ currentPage, onNavigate, onOpenBooking }: HeaderProps) 
             <button
               type="button"
               onClick={() => handleNavClick('home')}
-              className="font-serif text-2xl font-light tracking-[-0.015em] whitespace-nowrap"
+              aria-label="Shreeji's Wood Home"
+              className="whitespace-nowrap text-left"
             >
-              Shreeji&apos;s <span className="italic">Wood</span>
+              <BrandLogo variant="lockup" size="sm" tone="auto" />
             </button>
             <button
               type="button"

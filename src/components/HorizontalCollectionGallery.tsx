@@ -291,7 +291,7 @@ export function HorizontalCollectionGallery({
               >
                 <span className="kinetic-link-inner">
                   <span>Customize Size</span>
-                  <span className="text-[#8C6937] dark:text-[#D6B47C]">Customize Size</span>
+                  <span aria-hidden="true" className="text-[#8C6937] dark:text-[#D6B47C]">Customize Size</span>
                 </span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#8C6937] dark:text-[#D6B47C]" aria-hidden="true" />
               </button>
@@ -360,7 +360,7 @@ export function HorizontalCollectionGallery({
                 >
                   <span className="kinetic-link-inner">
                     <span>All 8 Builds</span>
-                    <span className="text-[#8C6937] dark:text-[#D6B47C]">All 8 Builds</span>
+                    <span aria-hidden="true" className="text-[#8C6937] dark:text-[#D6B47C]">All 8 Builds</span>
                   </span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-[#8C6937] dark:text-[#D6B47C]" aria-hidden="true" />
                 </button>

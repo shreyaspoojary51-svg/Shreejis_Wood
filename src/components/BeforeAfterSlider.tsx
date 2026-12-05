@@ -92,7 +92,7 @@ export function BeforeAfterSlider({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         data-testid="restoration-pond-stage"
-        className="relative aspect-[4/3] w-full overflow-hidden rounded-md select-none touch-none cursor-ew-resize bg-[#24201B]"
+        className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] select-none touch-none cursor-ew-resize bg-[#0E0D0B]"
       >
         {/* After Layer (Full Luminous Restored Wood) */}
         <img
@@ -166,7 +166,7 @@ export function BeforeAfterSlider({
           aria-valuetext={`${position}% restored comparison`}
           onKeyDown={handleKeyDown}
           style={{ left: `${position}%` }}
-          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#FAF8F3] text-[#1F1C18] border-2 border-[#C8792A] shadow-lg flex items-center justify-center cursor-ew-resize"
+          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#F4F1EA] text-[#141210] border-2 border-[#B8925A] shadow-lg flex items-center justify-center cursor-ew-resize"
         >
           <MoveHorizontal className="w-5 h-5" aria-hidden="true" />
         </div>

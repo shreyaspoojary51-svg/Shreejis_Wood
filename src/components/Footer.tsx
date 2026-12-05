@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUp, Moon, Sun } from 'lucide-react';
 import { BUSINESS_FACTS, LOCALITY_PROFILES, PageRoute } from '../data/catalog';
+import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
   darkMode: boolean;
@@ -24,9 +25,12 @@ export function Footer({
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 pt-16 pb-12">
         {/* Top Row: Quiet Editorial Anchor + Back to Top */}
         <div className="flex items-center justify-between gap-4 pb-12 border-b border-[#D8D1C4] dark:border-[#24201B]">
-          <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#736B60] dark:text-[#9F978C]">
-            Kasheli &amp; Dargah Rd, Bhiwandi · Solid Timber Atelier Since {BUSINESS_FACTS.justdialEstYear}
-          </p>
+          <div className="flex items-center gap-3 min-w-0">
+            <BrandLogo variant="mark" size="sm" tone="auto" />
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#736B60] dark:text-[#9F978C] truncate">
+              Kasheli &amp; Dargah Rd, Bhiwandi · Solid Timber Atelier Since {BUSINESS_FACTS.justdialEstYear}
+            </p>
+          </div>
           <button
             type="button"
             onClick={scrollToTop}
@@ -34,7 +38,7 @@ export function Footer({
           >
             <span className="kinetic-link-inner">
               <span>Back to Top</span>
-              <span className="text-[#8C6937] dark:text-[#D6B47C]">Back to Top</span>
+              <span aria-hidden="true" className="text-[#8C6937] dark:text-[#D6B47C]">Back to Top</span>
             </span>
             <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -164,12 +168,15 @@ export function Footer({
           </div>
         </div>
 
-        {/* Colossal Architectural Signature Wordmark (ERA Residence × Meer Mohsin Monograph Finale) */}
-        <div className="py-10 sm:py-14 border-b border-[#D8D1C4] dark:border-[#24201B] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <p className="font-serif text-[clamp(3.2rem,9.5vw,8.2rem)] font-light tracking-[-0.03em] leading-[0.88] text-[#141210] dark:text-[#F2EFE9] select-none">
-            Shreeji&apos;s <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">Wood</span>
-          </p>
-          <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#736B60] dark:text-[#9F978C] pb-2">
+        {/* Colossal Architectural Signature Wordmark + Emblem */}
+        <div className="py-10 sm:py-14 border-b border-[#D8D1C4] dark:border-[#24201B] flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div className="flex items-center gap-4 sm:gap-6">
+            <BrandLogo variant="mark" size="lg" tone="auto" className="hidden sm:inline-flex" />
+            <p className="font-serif text-[clamp(3.2rem,9.5vw,8.2rem)] font-light tracking-[-0.03em] leading-[0.88] text-[#141210] dark:text-[#F2EFE9] select-none">
+              Shreeji&apos;s <span className="italic font-light text-[#8C6937] dark:text-[#D6B47C]">Wood</span>
+            </p>
+          </div>
+          <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-[#736B60] dark:text-[#9F978C] pb-2 whitespace-nowrap">
             ⌘K Quick Jump
           </p>
         </div>

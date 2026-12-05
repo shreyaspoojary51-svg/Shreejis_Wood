@@ -259,11 +259,11 @@ export function RoomFitStudio({
               <div
                 data-testid="roomfit-verdict"
                 data-status={fit.ergonomicStatus}
-                className="p-4 rounded-md bg-[#FAF8F3] dark:bg-[#171411] border border-[#E5DDD0] dark:border-[#2E2A24] space-y-2.5"
+                className="p-4 rounded-[2px] bg-[#F4F1EA] dark:bg-[#110F0D] border border-[#DFD8CB] dark:border-white/10 space-y-2.5"
               >
                 <div className="flex items-start gap-2.5">
                   {fit.ergonomicStatus === 'tight' ? (
-                    <ShieldAlert className="w-4 h-4 text-[#C8792A] shrink-0 mt-0.5" aria-hidden="true" />
+                    <ShieldAlert className="w-4 h-4 text-[#8C6937] dark:text-[#D6B47C] shrink-0 mt-0.5" aria-hidden="true" />
                   ) : (
                     <CheckCircle2 className="w-4 h-4 text-[#4D6B42] dark:text-[#8EB57E] shrink-0 mt-0.5" aria-hidden="true" />
                   )}

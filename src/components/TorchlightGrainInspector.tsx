@@ -234,7 +234,7 @@ export function TorchlightGrainInspector({
               >
                 <span className="kinetic-link-inner">
                   <span>Compare Wood Species</span>
-                  <span className="text-[#F4F1EA]">Compare Wood Species</span>
+                  <span aria-hidden="true" className="text-[#F4F1EA]">Compare Wood Species</span>
                 </span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

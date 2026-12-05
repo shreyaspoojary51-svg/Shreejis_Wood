@@ -142,7 +142,7 @@ export function ArchitecturalManifestoBand({
                   >
                     <span className="kinetic-link-inner">
                       <span>Read Wood Charter</span>
-                      <span className="text-[#8C6937] dark:text-[#D2AF76]">Read Wood Charter</span>
+                      <span aria-hidden="true" className="text-[#8C6937] dark:text-[#D2AF76]">Read Wood Charter</span>
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[#8C6937] dark:text-[#D2AF76]" aria-hidden="true" />
                   </button>
@@ -154,7 +154,7 @@ export function ArchitecturalManifestoBand({
                   >
                     <span className="kinetic-link-inner">
                       <span>Visit Kasheli Bench</span>
-                      <span className="text-[#8C6937] dark:text-[#D2AF76]">Visit Kasheli Bench</span>
+                      <span aria-hidden="true" className="text-[#8C6937] dark:text-[#D2AF76]">Visit Kasheli Bench</span>
                     </span>
                   </button>
                 </div>
