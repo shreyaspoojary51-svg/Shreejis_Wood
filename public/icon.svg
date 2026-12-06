@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Shreeji's Wood</title>
+  <desc id="desc">SW workshop monogram on a dark timber-coloured field</desc>
+  <rect width="512" height="512" rx="96" fill="#0E0D0B"/>
+  <rect x="42" y="42" width="428" height="428" rx="72" fill="none" stroke="#D6B47C" stroke-width="8" opacity=".7"/>
+  <path d="M122 167c34-39 111-48 151-12 18 16 20 48 1 66-17 16-42 21-69 27-24 6-50 13-50 38 0 27 31 42 67 42 31 0 62-11 83-32" fill="none" stroke="#F4F1EA" stroke-width="30" stroke-linecap="round"/>
+  <path d="M285 152l39 205 48-128 46 128 39-205" fill="none" stroke="#D6B47C" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

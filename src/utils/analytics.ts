@@ -25,15 +25,46 @@ export interface StoredConversionEvent extends ConversionEventDetail {
 
 const CONSENT_KEY = 'shreejis_wood_analytics_consent_v1';
 const EVENT_QUEUE_KEY = 'shreejis_wood_conversion_events_v1';
-const MAX_STORED_EVENTS = 100;
+export const MAX_STORED_EVENTS = 100;
+const MAX_TEXT_LENGTH = 80;
 
 function isBrowser(): boolean {
   return typeof window !== 'undefined';
 }
 
+function cleanText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const cleaned = value.replace(/[<>\u0000-\u001F\u007F]/g, '').trim().slice(0, MAX_TEXT_LENGTH);
+  return cleaned || undefined;
+}
+
+function cleanValue(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return Math.max(0, Math.min(Math.round(value), 100_000_000));
+}
+
+export function sanitizeConversionDetail(
+  event: ConversionEventName,
+  detail: Record<string, unknown> = {}
+): ConversionEventDetail {
+  const safe: ConversionEventDetail = {
+    event,
+    route: cleanText(detail.route) || (isBrowser() ? window.location.hash || '/' : '/'),
+  };
+  const placement = cleanText(detail.placement);
+  const projectType = cleanText(detail.projectType);
+  const locality = cleanText(detail.locality);
+  const value = cleanValue(detail.value);
+
+  if (placement) safe.placement = placement;
+  if (projectType) safe.projectType = projectType;
+  if (locality) safe.locality = locality;
+  if (value !== undefined) safe.value = value;
+  return safe;
+}
+
 export function readAnalyticsConsent(): ConsentChoice | null {
   if (!isBrowser()) return null;
-
   try {
     const value = window.localStorage.getItem(CONSENT_KEY);
     return value === 'granted' || value === 'denied' ? value : null;
@@ -44,105 +75,83 @@ export function readAnalyticsConsent(): ConsentChoice | null {
 
 export function saveAnalyticsConsent(choice: ConsentChoice): void {
   if (!isBrowser()) return;
-
   try {
     window.localStorage.setItem(CONSENT_KEY, choice);
   } catch {
     // Consent still applies for the active session when storage is unavailable.
   }
-
   window.dispatchEvent(new CustomEvent('shreejis:analytics-consent', { detail: choice }));
 }
 
 export function readStoredConversionEvents(): StoredConversionEvent[] {
   if (!isBrowser()) return [];
-
   try {
     const raw = window.localStorage.getItem(EVENT_QUEUE_KEY);
     if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as StoredConversionEvent[]) : [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
-function storeEvent(event: StoredConversionEvent): void {
+function forwardToApprovedDestination(event: StoredConversionEvent): void {
   if (!isBrowser()) return;
-
-  try {
-    const next = [...readStoredConversionEvents(), event].slice(-MAX_STORED_EVENTS);
-    window.localStorage.setItem(EVENT_QUEUE_KEY, JSON.stringify(next));
-  } catch {
-    // Do not interrupt a conversion when storage is unavailable.
-  }
-}
-
-function forwardToConfiguredAnalytics(event: StoredConversionEvent): void {
-  if (!isBrowser()) return;
-
-  const analyticsWindow = window as Window & {
+  const browserWindow = window as Window & {
     dataLayer?: Array<Record<string, unknown>>;
     gtag?: (...args: unknown[]) => void;
   };
-
-  if (Array.isArray(analyticsWindow.dataLayer)) {
-    analyticsWindow.dataLayer.push({ ...event });
-  }
-
-  if (typeof analyticsWindow.gtag === 'function') {
-    analyticsWindow.gtag('event', event.event, {
-      route: event.route,
-      placement: event.placement,
-      project_type: event.projectType,
-      locality: event.locality,
-      value: event.value,
-    });
+  const payload = { ...event, event: `shreejis_${event.event}` };
+  if (Array.isArray(browserWindow.dataLayer)) browserWindow.dataLayer.push(payload);
+  if (typeof browserWindow.gtag === 'function') {
+    const { event: eventName, occurredAt: _occurredAt, ...parameters } = event;
+    browserWindow.gtag('event', eventName, parameters);
   }
 }
 
 export function trackConversionEvent(
   event: ConversionEventName,
-  detail: Omit<ConversionEventDetail, 'event' | 'route'> & { route?: string } = {}
+  detail: Record<string, unknown> = {}
 ): boolean {
   if (!isBrowser() || readAnalyticsConsent() !== 'granted') return false;
-
-  const record: StoredConversionEvent = {
-    event,
-    route: detail.route || window.location.hash.replace(/^#\/?/, '') || 'home',
-    placement: detail.placement,
-    projectType: detail.projectType,
-    locality: detail.locality,
-    value: detail.value,
+  const storedEvent: StoredConversionEvent = {
+    ...sanitizeConversionDetail(event, detail),
     occurredAt: new Date().toISOString(),
   };
-
-  storeEvent(record);
-  forwardToConfiguredAnalytics(record);
-  window.dispatchEvent(new CustomEvent('shreejis:conversion', { detail: record }));
+  try {
+    const updated = [...readStoredConversionEvents(), storedEvent].slice(-MAX_STORED_EVENTS);
+    window.localStorage.setItem(EVENT_QUEUE_KEY, JSON.stringify(updated));
+  } catch {
+    // Forwarding can continue for this session when persistent storage is unavailable.
+  }
+  forwardToApprovedDestination(storedEvent);
   return true;
+}
+
+function linkPlacement(link: HTMLAnchorElement): string {
+  return (
+    link.dataset.analyticsPlacement ||
+    link.getAttribute('aria-label') ||
+    link.textContent?.trim().slice(0, MAX_TEXT_LENGTH) ||
+    'link'
+  );
 }
 
 export function bindConversionAnalytics(): () => void {
   if (!isBrowser()) return () => undefined;
-
   const onClick = (event: MouseEvent) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-
-    const anchor = target.closest('a[href]');
-    if (!(anchor instanceof HTMLAnchorElement)) return;
-
-    const href = anchor.getAttribute('href') || '';
-    const placement = anchor.dataset.analyticsPlacement || anchor.getAttribute('aria-label') || 'link';
-
-    if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(href)) {
-      trackConversionEvent('whatsapp_clicked', { placement });
-    } else if (/^tel:/i.test(href)) {
-      trackConversionEvent('phone_clicked', { placement });
+    const link = target.closest('a');
+    if (!(link instanceof HTMLAnchorElement)) return;
+    if (/^https:\/\/wa\.me\//i.test(link.href)) {
+      trackConversionEvent('whatsapp_clicked', { placement: linkPlacement(link) });
+      return;
+    }
+    if (link.protocol === 'tel:') {
+      trackConversionEvent('phone_clicked', { placement: linkPlacement(link) });
     }
   };
-
-  document.addEventListener('click', onClick, true);
-  return () => document.removeEventListener('click', onClick, true);
+  document.addEventListener('click', onClick);
+  return () => document.removeEventListener('click', onClick);
 }
