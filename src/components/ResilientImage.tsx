@@ -62,11 +62,22 @@ export function ResilientImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#E7E0D4] dark:bg-[#201D18] ${className}`} style={{ ...style, aspectRatio: style?.aspectRatio || aspectRatio }}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.28)_45%,transparent_65%)] bg-[length:200%_100%] transition-opacity duration-500 ${loaded ? 'opacity-0' : 'animate-[shimmer_1.4s_ease-in-out_infinite] opacity-100'}`} />
+    <div
+      className={`relative overflow-hidden bg-[#E7E0D4] dark:bg-[#201D18] ${className}`}
+      style={{ ...style, aspectRatio: style?.aspectRatio || aspectRatio }}
+    >
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 wood-shimmer transition-opacity duration-500 ${loaded ? 'opacity-0' : 'opacity-100'}`}
+      />
       <picture>
         {sources.map((source) => (
-          <source key={`${source.type}-${source.srcSet}`} type={source.type} srcSet={source.srcSet} sizes={source.sizes || sizes} />
+          <source
+            key={`${source.type}-${source.srcSet}`}
+            type={source.type}
+            srcSet={source.srcSet}
+            sizes={source.sizes || sizes}
+          />
         ))}
         <img
           src={src}
@@ -74,13 +85,13 @@ export function ResilientImage({
           alt={alt}
           loading={loading}
           fetchPriority={fetchPriority}
-          sizes={sizes}
+          sizes={srcSet || sources.length > 0 ? sizes : undefined}
           width={width}
           height={height}
           decoding={decoding}
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
-          className={`h-full w-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          className={`relative h-full w-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
       </picture>
     </div>
