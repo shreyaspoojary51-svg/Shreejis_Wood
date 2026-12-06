@@ -87,7 +87,7 @@ function forwardToConfiguredAnalytics(event: StoredConversionEvent): void {
   };
 
   if (Array.isArray(analyticsWindow.dataLayer)) {
-    analyticsWindow.dataLayer.push({ event: event.event, ...event });
+    analyticsWindow.dataLayer.push({ ...event });
   }
 
   if (typeof analyticsWindow.gtag === 'function') {
