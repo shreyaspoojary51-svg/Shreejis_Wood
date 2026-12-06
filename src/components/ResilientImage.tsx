@@ -6,6 +6,8 @@ interface ResilientImageProps {
   className?: string;
   style?: React.CSSProperties;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  sizes?: string;
   fallbackLabel?: string;
 }
 
@@ -15,6 +17,8 @@ export function ResilientImage({
   className = '',
   style,
   loading = 'lazy',
+  fetchPriority = 'auto',
+  sizes = '100vw',
   fallbackLabel,
 }: ResilientImageProps) {
   const [errored, setErrored] = useState(false);
@@ -48,15 +52,15 @@ export function ResilientImage({
   return (
     <div className={`relative overflow-hidden bg-[#EDE7DE] dark:bg-[#24201B] ${className}`}>
       {!loaded && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 wood-shimmer pointer-events-none"
-        />
+        <div aria-hidden="true" className="absolute inset-0 wood-shimmer pointer-events-none" />
       )}
       <img
         src={src}
         alt={alt}
         loading={loading}
+        decoding="async"
+        fetchPriority={fetchPriority}
+        sizes={sizes}
         referrerPolicy="no-referrer"
         style={style}
         onLoad={() => setLoaded(true)}

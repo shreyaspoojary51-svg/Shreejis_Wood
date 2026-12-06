@@ -5,8 +5,8 @@ Premium React and Vite website for Shreeji's Wood, a custom solid-wood furniture
 ## Local development
 
 ```bash
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 The local site runs at `http://localhost:3000`.
@@ -14,30 +14,38 @@ The local site runs at `http://localhost:3000`.
 ## Quality checks
 
 ```bash
-npm run lint
-npm run build
+bun run check
 ```
 
-A GitHub Actions workflow runs both checks on pull requests and pushes to `main` or `upgrade/**` branches.
+The check command runs TypeScript, all Node test suites and the production build. GitHub Actions runs the same gates on pull requests and pushes to `main` or `upgrade/**` branches.
+
+## Production configuration
+
+Set `VITE_SITE_URL` to the final public origin without a trailing slash. The default is the current public deployment:
+
+```env
+VITE_SITE_URL=https://shreejis-wood.vercel.app
+```
 
 ## Production launch checklist
 
-1. Replace `https://example.com` in `public/robots.txt` and `public/sitemap.xml` with the final production domain.
-2. Confirm the business address, phone number, operating hours, warranty wording and public review figures with the client.
-3. Replace demo project/order records with client-approved records before marketing the site.
-4. Connect form submissions to the client's CRM or server-side endpoint. Browser storage is suitable only for the demo.
-5. Add an analytics property and track `estimate_started`, `estimate_saved`, `measurement_requested`, `whatsapp_clicked` and `phone_clicked` events.
-6. Run Lighthouse on the production deployment and confirm Core Web Vitals on mobile.
+1. Confirm the business address, phone number, operating hours, warranty wording and public review figures with the client.
+2. Replace demo project and order records with client-approved records before marketing the site.
+3. Connect form submissions to the client's CRM or a server-side endpoint. Browser storage is suitable only for the demo.
+4. Add consent-aware analytics and track `estimate_started`, `estimate_saved`, `measurement_requested`, `whatsapp_clicked` and `phone_clicked` events.
+5. Supply a 1200 × 630 social share image and replace the fallback image path in `RouteMetadata.tsx` if a dedicated asset is approved.
+6. Run mobile Lighthouse and real-device testing on the final custom domain.
 
 ## Architecture
 
 - React 19 and TypeScript
-- Vite 8
-- Tailwind CSS 4
+- Vite 8 and Tailwind CSS 4
 - Three.js interactive joinery atelier
-- Motion, Lenis and Lucide icons
+- Route-level code splitting for non-home experiences
+- Lenis smooth scrolling, Motion and Lucide icons
 - Hash-based client routing
+- Structured local-business, website and FAQ data
 
 ## Notes
 
-The website uses original local furniture imagery under `src/assets/images`. Do not replace it with unrelated stock imagery. Buyer-facing claims should stay specific and verifiable.
+The website uses original local furniture imagery under `src/assets/images`. Do not replace it with unrelated stock imagery. Buyer-facing claims must remain specific and verifiable.
