@@ -60,8 +60,8 @@ export function readStoredConversionEvents(): StoredConversionEvent[] {
   try {
     const raw = window.localStorage.getItem(EVENT_QUEUE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as StoredConversionEvent[]) : [];
   } catch {
     return [];
   }
@@ -119,7 +119,7 @@ export function trackConversionEvent(
 
   storeEvent(record);
   forwardToConfiguredAnalytics(record);
-  window.dispatchEvent(new CustomEvent<StoredConversionEvent>('shreejis:conversion', { detail: record }));
+  window.dispatchEvent(new CustomEvent('shreejis:conversion', { detail: record }));
   return true;
 }
 
@@ -130,8 +130,8 @@ export function bindConversionAnalytics(): () => void {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    const anchor = target.closest<HTMLAnchorElement>('a[href]');
-    if (!anchor) return;
+    const anchor = target.closest('a[href]');
+    if (!(anchor instanceof HTMLAnchorElement)) return;
 
     const href = anchor.getAttribute('href') || '';
     const placement = anchor.dataset.analyticsPlacement || anchor.getAttribute('aria-label') || 'link';
@@ -143,6 +143,6 @@ export function bindConversionAnalytics(): () => void {
     }
   };
 
-  document.addEventListener('click', onClick, { capture: true });
-  return () => document.removeEventListener('click', onClick, { capture: true });
+  document.addEventListener('click', onClick, true);
+  return () => document.removeEventListener('click', onClick, true);
 }
