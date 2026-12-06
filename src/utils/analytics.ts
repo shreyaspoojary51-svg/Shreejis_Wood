@@ -28,15 +28,6 @@ const EVENT_QUEUE_KEY = 'shreejis_wood_conversion_events_v1';
 export const MAX_STORED_EVENTS = 100;
 const MAX_TEXT_LENGTH = 80;
 
-const ALLOWED_FIELDS = new Set<keyof ConversionEventDetail>([
-  'event',
-  'route',
-  'placement',
-  'projectType',
-  'locality',
-  'value',
-]);
-
 function isBrowser(): boolean {
   return typeof window !== 'undefined';
 }
@@ -60,25 +51,20 @@ export function sanitizeConversionDetail(
     event,
     route: cleanText(detail.route) || (isBrowser() ? window.location.hash || '/' : '/'),
   };
+  const placement = cleanText(detail.placement);
+  const projectType = cleanText(detail.projectType);
+  const locality = cleanText(detail.locality);
+  const value = cleanValue(detail.value);
 
-  for (const key of ALLOWED_FIELDS) {
-    if (key === 'event' || key === 'route') continue;
-    const value = detail[key];
-    if (key === 'value') {
-      const cleanedValue = cleanValue(value);
-      if (cleanedValue !== undefined) safe.value = cleanedValue;
-      continue;
-    }
-    const cleanedText = cleanText(value);
-    if (cleanedText) safe[key] = cleanedText;
-  }
-
+  if (placement) safe.placement = placement;
+  if (projectType) safe.projectType = projectType;
+  if (locality) safe.locality = locality;
+  if (value !== undefined) safe.value = value;
   return safe;
 }
 
 export function readAnalyticsConsent(): ConsentChoice | null {
   if (!isBrowser()) return null;
-
   try {
     const value = window.localStorage.getItem(CONSENT_KEY);
     return value === 'granted' || value === 'denied' ? value : null;
@@ -89,19 +75,16 @@ export function readAnalyticsConsent(): ConsentChoice | null {
 
 export function saveAnalyticsConsent(choice: ConsentChoice): void {
   if (!isBrowser()) return;
-
   try {
     window.localStorage.setItem(CONSENT_KEY, choice);
   } catch {
     // Consent still applies for the active session when storage is unavailable.
   }
-
   window.dispatchEvent(new CustomEvent('shreejis:analytics-consent', { detail: choice }));
 }
 
 export function readStoredConversionEvents(): StoredConversionEvent[] {
   if (!isBrowser()) return [];
-
   try {
     const raw = window.localStorage.getItem(EVENT_QUEUE_KEY);
     if (!raw) return [];
@@ -114,13 +97,11 @@ export function readStoredConversionEvents(): StoredConversionEvent[] {
 
 function forwardToApprovedDestination(event: StoredConversionEvent): void {
   if (!isBrowser()) return;
-
   const browserWindow = window as Window & {
     dataLayer?: Array<Record<string, unknown>>;
     gtag?: (...args: unknown[]) => void;
   };
   const payload = { ...event, event: `shreejis_${event.event}` };
-
   if (Array.isArray(browserWindow.dataLayer)) browserWindow.dataLayer.push(payload);
   if (typeof browserWindow.gtag === 'function') {
     const { event: eventName, occurredAt: _occurredAt, ...parameters } = event;
@@ -133,19 +114,16 @@ export function trackConversionEvent(
   detail: Record<string, unknown> = {}
 ): boolean {
   if (!isBrowser() || readAnalyticsConsent() !== 'granted') return false;
-
   const storedEvent: StoredConversionEvent = {
     ...sanitizeConversionDetail(event, detail),
     occurredAt: new Date().toISOString(),
   };
-
   try {
     const updated = [...readStoredConversionEvents(), storedEvent].slice(-MAX_STORED_EVENTS);
     window.localStorage.setItem(EVENT_QUEUE_KEY, JSON.stringify(updated));
   } catch {
     // Forwarding can continue for this session when persistent storage is unavailable.
   }
-
   forwardToApprovedDestination(storedEvent);
   return true;
 }
@@ -161,23 +139,19 @@ function linkPlacement(link: HTMLAnchorElement): string {
 
 export function bindConversionAnalytics(): () => void {
   if (!isBrowser()) return () => undefined;
-
   const onClick = (event: MouseEvent) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const link = target.closest('a');
     if (!(link instanceof HTMLAnchorElement)) return;
-
     if (/^https:\/\/wa\.me\//i.test(link.href)) {
       trackConversionEvent('whatsapp_clicked', { placement: linkPlacement(link) });
       return;
     }
-
     if (link.protocol === 'tel:') {
       trackConversionEvent('phone_clicked', { placement: linkPlacement(link) });
     }
   };
-
   document.addEventListener('click', onClick);
   return () => document.removeEventListener('click', onClick);
 }
