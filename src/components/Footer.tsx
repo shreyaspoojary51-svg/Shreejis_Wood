@@ -10,6 +10,8 @@ interface FooterProps {
   onOpenBooking: (context?: string) => void;
 }
 
+const toTelHref = (display: string) => `tel:+${display.replace(/[^0-9]/g, '')}`;
+
 export function Footer({
   darkMode,
   onToggleDarkMode,
@@ -31,7 +33,7 @@ export function Footer({
           <div className="flex items-center gap-3 min-w-0">
             <BrandLogo variant="mark" size="sm" tone="auto" />
             <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-[#736B60] dark:text-[#9F978C] truncate">
-              Kasheli &amp; Dargah Rd, Bhiwandi · Solid Timber Atelier Since {BUSINESS_FACTS.justdialEstYear}
+              {BUSINESS_FACTS.workshopZone}
             </p>
           </div>
           <button
@@ -79,24 +81,23 @@ export function Footer({
             </h2>
             <div className="space-y-3 text-sm">
               <a
-                href={`tel:${BUSINESS_FACTS.primaryPhoneE164}`}
+                href={`tel:+${BUSINESS_FACTS.primaryPhoneRaw}`}
                 data-analytics-placement="footer-primary-phone"
                 className="block hover:text-[#8C6937] dark:hover:text-[#D6B47C]"
               >
-                {BUSINESS_FACTS.primaryPhoneDisplay}
+                {BUSINESS_FACTS.primaryPhone}
               </a>
-              {BUSINESS_FACTS.phoneDisplays.slice(1).map((phone, index) => (
-                <a
-                  key={phone}
-                  href={`tel:${BUSINESS_FACTS.phoneE164[index + 1]}`}
-                  data-analytics-placement="footer-secondary-phone"
-                  className="block hover:text-[#8C6937] dark:hover:text-[#D6B47C]"
-                >
-                  {phone}
-                </a>
-              ))}
-              <p className="text-[#5C554C] dark:text-[#ABA396]">Ramesh Kumar · Workshop enquiries</p>
-              <p className="text-[#5C554C] dark:text-[#ABA396]">{BUSINESS_FACTS.businessHours}</p>
+              <a
+                href={toTelHref(BUSINESS_FACTS.secondaryPhone)}
+                data-analytics-placement="footer-secondary-phone"
+                className="block hover:text-[#8C6937] dark:hover:text-[#D6B47C]"
+              >
+                {BUSINESS_FACTS.secondaryPhone}
+              </a>
+              <p className="text-[#5C554C] dark:text-[#ABA396]">
+                {BUSINESS_FACTS.contactPerson} · Workshop enquiries
+              </p>
+              <p className="text-[#5C554C] dark:text-[#ABA396]">{BUSINESS_FACTS.hours}</p>
             </div>
           </div>
 
@@ -121,7 +122,7 @@ export function Footer({
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pt-7">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[#736B60] dark:text-[#8F877C]">
-            <span>© {new Date().getFullYear()} Shreeji's Wood</span>
+            <span>© {new Date().getFullYear()} {BUSINESS_FACTS.name}</span>
             <span>Quotes subject to final site measurement</span>
             <span>Analytics only with consent</span>
           </div>
