@@ -1,0 +1,138 @@
+/* Premium experience layer: restrained motion, conversion clarity and accessibility. */
+:root {
+  --premium-ink: #17130f;
+  --premium-brass: #b8925a;
+  --premium-brass-light: #e2bd82;
+  --premium-paper: #f6f1e8;
+}
+
+::selection {
+  background: rgba(184, 146, 90, 0.28);
+  color: inherit;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-x: none;
+}
+
+button,
+a,
+select,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+.consultation-concierge {
+  isolation: isolate;
+}
+
+.consultation-concierge__glow {
+  position: absolute;
+  z-index: -2;
+  width: min(52vw, 760px);
+  aspect-ratio: 1;
+  right: -12%;
+  top: -48%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(184, 146, 90, 0.18), rgba(184, 146, 90, 0) 68%);
+  filter: blur(10px);
+}
+
+.consultation-concierge__rings {
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  aspect-ratio: 1;
+  left: -180px;
+  bottom: -320px;
+  border: 1px solid rgba(226, 189, 130, 0.1);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 62px rgba(226, 189, 130, 0.035),
+    0 0 0 124px rgba(226, 189, 130, 0.025),
+    0 0 0 186px rgba(226, 189, 130, 0.015);
+}
+
+.consultation-concierge__panel {
+  transform: translateY(0);
+  transition: border-color 300ms ease, box-shadow 300ms ease, transform 300ms ease;
+}
+
+.consultation-concierge__panel:hover {
+  border-color: rgba(226, 189, 130, 0.22);
+  box-shadow: 0 34px 100px rgba(0, 0, 0, 0.44);
+  transform: translateY(-2px);
+}
+
+.concierge-field {
+  color-scheme: dark;
+}
+
+.concierge-field option {
+  background: #15120f;
+  color: #f6f1e8;
+}
+
+.reveal-section > div:last-child {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.reveal-section[data-revealed='true'] > div:last-child {
+  animation: premium-reveal 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes premium-reveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Keep expensive below-the-fold sections out of the first rendering pass. */
+main > section:nth-of-type(n + 4) {
+  content-visibility: auto;
+  contain-intrinsic-size: 900px;
+}
+
+/* The upgraded concierge supersedes the legacy desktop floating WhatsApp bubble. */
+@media (min-width: 640px) {
+  a[href*='wa.me'][class*='fixed'] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .consultation-concierge__rings {
+    left: -300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-section > div:last-child,
+  .reveal-section[data-revealed='true'] > div:last-child {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .consultation-concierge__panel,
+  .consultation-concierge__panel:hover {
+    transform: none;
+    transition: none;
+  }
+}
