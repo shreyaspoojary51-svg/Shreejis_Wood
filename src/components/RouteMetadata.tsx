@@ -6,11 +6,14 @@ interface RouteMetadataProps {
   currentPage: PageRoute;
 }
 
-const PRODUCTION_ORIGIN = (import.meta.env.VITE_SITE_URL || 'https://shreejis-wood.vercel.app').replace(
-  /\/$/,
-  ''
-);
-const SOCIAL_IMAGE_PATH = '/src/assets/images/hero-living-room.png';
+const DEFAULT_PRODUCTION_ORIGIN = 'https://shreejis-wood.vercel.app';
+const configuredOrigin = import.meta.env.VITE_SITE_URL?.trim();
+const PRODUCTION_ORIGIN = (
+  configuredOrigin && /^https?:\/\//i.test(configuredOrigin)
+    ? configuredOrigin
+    : DEFAULT_PRODUCTION_ORIGIN
+).replace(/\/$/, '');
+const SOCIAL_IMAGE_PATH = '/src/assets/images/hero_bhiwandi_living_1796300643796.jpg';
 
 const ROUTE_META: Record<PageRoute, { title: string; description: string; canonicalPath: string }> = {
   home: {
@@ -34,19 +37,19 @@ const ROUTE_META: Record<PageRoute, { title: string; description: string; canoni
   materials: {
     title: "Solid Wood, Joinery & Warranty Guide | Shreeji's Wood",
     description:
-      'Compare Sheesham, Teak and BWR veneer, inspect finish options, understand workshop joinery and read the written warranty standards before ordering.',
+      'Compare Sheesham, Teak and BWR veneer, inspect finish options, understand workshop joinery and read the written warranty framework.',
     canonicalPath: '/#/materials',
   },
   tracker: {
-    title: "Furniture Order Tracker & Trade Desk | Shreeji's Wood",
+    title: "Track Your Furniture Order | Shreeji's Wood",
     description:
-      "Track an active Shreeji's Wood project or submit a furniture trade enquiry for architects, interior designers, hospitality and commercial spaces.",
+      'Follow an active custom furniture build or send a trade enquiry to the Shreeji’s Wood workshop in Bhiwandi.',
     canonicalPath: '/#/tracker',
   },
   locations: {
-    title: "Custom Furniture Across Bhiwandi & Thane | Shreeji's Wood",
+    title: "Custom Furniture Across Thane & MMR | Shreeji's Wood",
     description:
-      'Free furniture measurement and workshop-direct delivery across Bhiwandi, Kasheli, Thane, Kalyan, Mira Road and selected Mumbai Metropolitan Region locations.',
+      'Book custom furniture measurement in Bhiwandi, Thane, Kalyan, Mira Road, Powai, Navi Mumbai and surrounding MMR localities.',
     canonicalPath: '/#/locations',
   },
 };
@@ -57,7 +60,7 @@ function upsertMeta(selector: string, attributes: Record<string, string>) {
     element = document.createElement('meta');
     document.head.appendChild(element);
   }
-  Object.entries(attributes).forEach(([key, value]) => element!.setAttribute(key, value));
+  Object.entries(attributes).forEach(([key, value]) => element?.setAttribute(key, value));
 }
 
 function upsertLink(rel: string, href: string) {
@@ -70,55 +73,57 @@ function upsertLink(rel: string, href: string) {
   element.href = href;
 }
 
-function upsertJsonLd(id: string, payload: unknown) {
-  let element = document.head.querySelector<HTMLScriptElement>(`script#${id}`);
-  if (!element) {
-    element = document.createElement('script');
-    element.type = 'application/ld+json';
-    element.id = id;
-    document.head.appendChild(element);
+function upsertStructuredData(id: string, payload: unknown) {
+  let script = document.head.querySelector<HTMLScriptElement>(`script[data-schema="${id}"]`);
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.dataset.schema = id;
+    document.head.appendChild(script);
   }
-  element.textContent = JSON.stringify(payload).replace(/</g, '\\u003c');
+  script.textContent = JSON.stringify(payload);
 }
 
 export function RouteMetadata({ currentPage }: RouteMetadataProps) {
   useEffect(() => {
-    const meta = ROUTE_META[currentPage];
-    const canonical = `${PRODUCTION_ORIGIN}${meta.canonicalPath}`;
-    const socialImage = `${PRODUCTION_ORIGIN}${SOCIAL_IMAGE_PATH}`;
+    const metadata = ROUTE_META[currentPage];
+    const canonicalUrl = `${PRODUCTION_ORIGIN}${metadata.canonicalPath}`;
+    const socialImageUrl = `${PRODUCTION_ORIGIN}${SOCIAL_IMAGE_PATH}`;
 
-    document.title = meta.title;
-    upsertMeta('meta[name="description"]', { name: 'description', content: meta.description });
-    upsertMeta('meta[property="og:title"]', { property: 'og:title', content: meta.title });
+    document.title = metadata.title;
+    upsertMeta('meta[name="description"]', { name: 'description', content: metadata.description });
+    upsertMeta('meta[name="robots"]', {
+      name: 'robots',
+      content: currentPage === 'tracker' ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
+    });
+    upsertMeta('meta[property="og:title"]', { property: 'og:title', content: metadata.title });
     upsertMeta('meta[property="og:description"]', {
       property: 'og:description',
-      content: meta.description,
+      content: metadata.description,
     });
-    upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonical });
-    upsertMeta('meta[property="og:image"]', { property: 'og:image', content: socialImage });
+    upsertMeta('meta[property="og:type"]', { property: 'og:type', content: 'website' });
+    upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl });
+    upsertMeta('meta[property="og:image"]', { property: 'og:image', content: socialImageUrl });
     upsertMeta('meta[property="og:image:alt"]', {
       property: 'og:image:alt',
-      content: "Custom solid-wood living room furniture by Shreeji's Wood",
+      content: "Custom solid wood living room furniture by Shreeji's Wood",
     });
-    upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: meta.title });
+    upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' });
+    upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: metadata.title });
     upsertMeta('meta[name="twitter:description"]', {
       name: 'twitter:description',
-      content: meta.description,
+      content: metadata.description,
     });
-    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: socialImage });
-    upsertLink('canonical', canonical);
+    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: socialImageUrl });
+    upsertLink('canonical', canonicalUrl);
 
-    upsertJsonLd('shreejis-local-business-schema', {
+    upsertStructuredData('business', {
       '@context': 'https://schema.org',
-      '@type': ['FurnitureStore', 'LocalBusiness'],
-      '@id': `${PRODUCTION_ORIGIN}/#business`,
+      '@type': ['LocalBusiness', 'FurnitureStore'],
       name: BUSINESS_FACTS.name,
-      description: ROUTE_META.home.description,
       url: PRODUCTION_ORIGIN,
-      image: socialImage,
       telephone: BUSINESS_FACTS.primaryPhone,
-      foundingDate: String(BUSINESS_FACTS.justdialEstYear),
-      priceRange: '₹₹–₹₹₹',
+      image: socialImageUrl,
       address: {
         '@type': 'PostalAddress',
         streetAddress:
@@ -128,53 +133,40 @@ export function RouteMetadata({ currentPage }: RouteMetadataProps) {
         postalCode: '421302',
         addressCountry: 'IN',
       },
-      areaServed: ['Bhiwandi', 'Thane', 'Kalyan', 'Mira Road', 'Mumbai Metropolitan Region'],
-      openingHoursSpecification: [
-        {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: [
-            'Monday',
-            'Tuesday',
-            'Wednesday',
-            'Thursday',
-            'Friday',
-            'Saturday',
-            'Sunday',
-          ],
-          opens: '10:00',
-          closes: '20:00',
-        },
+      areaServed: [
+        'Bhiwandi',
+        'Thane',
+        'Kalyan',
+        'Mira Road',
+        'Mumbai',
+        'Navi Mumbai',
       ],
+      priceRange: '₹₹–₹₹₹',
+      openingHours: 'Mo-Su 10:00-20:00',
       contactPoint: {
         '@type': 'ContactPoint',
         telephone: BUSINESS_FACTS.primaryPhone,
         contactType: 'customer service',
-        availableLanguage: ['English', 'Hindi', 'Marathi', 'Gujarati'],
+        availableLanguage: ['English', 'Hindi', 'Gujarati', 'Marathi'],
       },
     });
 
-    upsertJsonLd('shreejis-website-schema', {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      '@id': `${PRODUCTION_ORIGIN}/#website`,
-      url: PRODUCTION_ORIGIN,
-      name: BUSINESS_FACTS.name,
-      inLanguage: 'en-IN',
-      publisher: { '@id': `${PRODUCTION_ORIGIN}/#business` },
-    });
-
+    const faqScript = document.head.querySelector<HTMLScriptElement>('script[data-schema="faq"]');
     if (currentPage === 'home') {
-      upsertJsonLd('shreejis-faq-schema', {
+      upsertStructuredData('faq', {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         mainEntity: BUYER_FAQS.map((faq) => ({
           '@type': 'Question',
           name: faq.q,
-          acceptedAnswer: { '@type': 'Answer', text: faq.a },
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.a,
+          },
         })),
       });
     } else {
-      document.head.querySelector('script#shreejis-faq-schema')?.remove();
+      faqScript?.remove();
     }
   }, [currentPage]);
 
