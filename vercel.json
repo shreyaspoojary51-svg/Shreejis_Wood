@@ -27,9 +27,9 @@
       ]
     },
     {
-      "source": "/favicon.svg",
+      "source": "/(favicon.svg|manifest.webmanifest|sw.js)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     },
     {
@@ -41,7 +41,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|src/assets/|favicon\\.svg|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!assets/|src/assets/|favicon\\.svg|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ]
