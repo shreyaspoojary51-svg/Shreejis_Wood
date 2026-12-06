@@ -5,6 +5,7 @@ import {
   RoomCategory,
   WoodSpeciesId,
 } from '../data/catalog';
+import { ConversionEventName, trackConversionEvent } from './analytics';
 
 export interface PortfolioFilterCriteria {
   room: RoomCategory;
@@ -17,19 +18,12 @@ export function filterPortfolioProjects(
   criteria: PortfolioFilterCriteria
 ): PortfolioProject[] {
   const q = criteria.query.trim().toLowerCase();
-
   return projects.filter((project) => {
-    if (criteria.room !== 'All' && project.room !== criteria.room) {
-      return false;
-    }
-    if (criteria.wood !== 'all' && project.wood !== criteria.wood) {
-      return false;
-    }
+    if (criteria.room !== 'All' && project.room !== criteria.room) return false;
+    if (criteria.wood !== 'all' && project.wood !== criteria.wood) return false;
     if (q.length > 0) {
       const haystack = `${project.title} ${project.location} ${project.room} ${project.woodLabel} ${project.materialDisclosure}`.toLowerCase();
-      if (!haystack.includes(q)) {
-        return false;
-      }
+      if (!haystack.includes(q)) return false;
     }
     return true;
   });
@@ -59,6 +53,21 @@ export interface SubmittedEnquiry {
 }
 
 const STORAGE_KEY = 'shreejis_wood_enquiries_v1';
+const EVENT_BY_CHANNEL: Record<SubmittedEnquiry['channel'], ConversionEventName> = {
+  'Budget Estimator': 'estimate_saved',
+  'Measurement Booking': 'measurement_requested',
+  '2-Hour Callback': 'callback_requested',
+  'Trade Desk': 'trade_enquiry_saved',
+};
+
+function generalizeLocality(value: string): string {
+  return value
+    .replace(/\b\d{6}\b/g, '')
+    .replace(/[()+]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80) || 'Service area';
+}
 
 export function loadSavedEnquiries(): SubmittedEnquiry[] {
   if (typeof window === 'undefined') return [];
@@ -90,8 +99,14 @@ export function saveEnquiryRecord(
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch {
-      // Ignore quota errors in restricted browsers
+      // The success screen still works in restricted browsers.
     }
+
+    trackConversionEvent(EVENT_BY_CHANNEL[next.channel], {
+      placement: 'enquiry-form-submit',
+      projectType: next.channel,
+      locality: generalizeLocality(next.localityOrPincode),
+    });
   }
 
   return next;
