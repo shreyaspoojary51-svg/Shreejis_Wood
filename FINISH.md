@@ -1,18 +1,39 @@
 # Shreeji's Wood — Production Finish Checklist
 
-The premium upgrade is live on `main`. This file lists the few remaining tasks,
-each with the exact commands or edits needed. Everything here is a local or
-operational task — the design, SEO, analytics, PWA and accessibility work is
-already merged.
+The premium upgrade is live on `main`. The demo now includes a first-party lead intake endpoint, browser retry outbox, consent-aware analytics queue, optional GA4 loading after consent, SEO/schema, PWA shell, offline handling and update notices.
 
 ---
 
-## 1. Switch on lazy 3D loading (the main performance win)
+## 1. Configure lead delivery before paid traffic
 
-The Three.js atelier currently loads with the homepage. `ViewportAtelier3D.tsx`
-already exists on `main` and loads the scene only when the user scrolls near it,
-then releases the WebGL context when the section leaves the viewport or the tab
-is hidden. It just needs to be wired into `HomePage.tsx`.
+The website now posts every submitted enquiry to `/api/lead`. The serverless endpoint validates the lead and forwards it to one or both secure server-side destinations:
+
+```bash
+CRM_WEBHOOK_URL="https://your-crm-webhook.example/lead"
+LEAD_EMAIL_WEBHOOK_URL="https://your-email-automation-webhook.example/lead"
+```
+
+Set at least one of these in Vercel project environment variables before running ads. If neither is configured, the endpoint returns a retryable error and the browser stores the enquiry in a capped local outbox, shows a visible “saved locally” notice, and retries on reconnect, tab focus and every 60 seconds while the page is open.
+
+Important: no private webhook URL is exposed through `VITE_*` variables.
+
+---
+
+## 2. Configure analytics destination
+
+Privacy-safe conversion events already fire with no names, phone numbers, notes or order codes. To send them to GA4 after consent, set:
+
+```bash
+VITE_GA4_MEASUREMENT_ID="G-XXXXXXXXXX"
+```
+
+The GA4 script is injected only after the visitor chooses “Allow analytics.” Consent Mode defaults to denied for ads and analytics until that choice is made.
+
+---
+
+## 3. Switch on lazy 3D loading (the main remaining performance win)
+
+The Three.js atelier still loads with the homepage because `HomePage.tsx` imports `WoodJoineryAtelier3D` directly. `ViewportAtelier3D.tsx` already exists on `main` and loads the scene only when the user scrolls near it, then releases the WebGL context when the section leaves the viewport or the tab is hidden.
 
 Open `src/components/HomePage.tsx`:
 
@@ -23,49 +44,21 @@ import { WoodJoineryAtelier3D } from './WoodJoineryAtelier3D';
 import { ViewportAtelier3D } from './ViewportAtelier3D';
 ```
 
-Then find the single JSX tag in the "ACT IV" block:
+Then find the single JSX tag in the “ACT IV” block and rename `<WoodJoineryAtelier3D ... />` to `<ViewportAtelier3D ... />`. The props are identical (`onQuoteSelection`), so nothing else changes.
 
-```tsx
-<WoodJoineryAtelier3D
-  onQuoteSelection={(wood, finish, category, dimensions) =>
-    onStartEstimate(category ?? 'dining', {
-      wood,
-      finish,
-      lengthFt: dimensions?.lengthFt,
-      depthFt: dimensions?.depthFt,
-    })
-  }
-/>
-```
-
-Rename the opening and closing tag to `<ViewportAtelier3D ...>`. The props are
-identical (`onQuoteSelection`), so nothing else changes.
-
-Note: `ViewportAtelier3D`'s poster already carries `id="timber-atelier-3d"`,
-which the hero's "Inspect 3D Joinery Studio" button scrolls to. The atelier is
-not inside an `id="timber-atelier-3d"` wrapper in `HomePage.tsx` today, so no id
-needs removing — but double-check after the swap that the button still scrolls
-to the section.
-
-Then:
+Then run:
 
 ```bash
-bun run check   # typecheck + tests + build
-git commit -am "Lazy-load Three.js atelier on the homepage"
-git push
+bun run check
 ```
 
-Why this wasn't done remotely: `HomePage.tsx` is ~31 KB and the remote editing
-tools truncate reads at 30 KB, so a full-file rewrite could not be guaranteed
-byte-perfect. This two-line edit is safe and instant in a local editor.
+Why this was not done remotely: `HomePage.tsx` is about 31 KB and the remote editing tools truncate reads at 30 KB, so a full-file rewrite could not be guaranteed byte-perfect.
 
 ---
 
-## 2. Generate responsive image variants (largest Core Web Vitals win)
+## 4. Generate responsive image variants
 
-The six source JPEGs in `src/assets/images/` are 838–907 KB each.
-`ResilientImage.tsx` already supports `<picture>`, `srcSet`, AVIF/WebP and
-explicit dimensions — it just needs real derivative files.
+The six source JPEGs in `src/assets/images/` are 838–907 KB each. `ResilientImage.tsx` already supports `<picture>`, `srcSet`, AVIF/WebP and explicit dimensions; it needs real derivative files.
 
 ```bash
 # Example with sharp-cli (install first: bun add -d sharp-cli)
@@ -77,83 +70,58 @@ for w in 480 768 1200 1600; do
 done
 ```
 
-Then pass the generated sources + intrinsic width/height at each
-`ResilientImage` call site (hero, collection gallery, portfolio, restoration).
+Then pass the generated sources and intrinsic width/height at each `ResilientImage` call site.
 
 ---
 
-## 3. Remove unused scaffold dependencies
+## 5. Remove unused scaffold dependencies
 
-`@google/genai`, `express`, `dotenv` and `@types/express` are leftovers from the
-AI Studio scaffold; the app is a pure client-side Vite build.
+`@google/genai`, `express`, `dotenv` and `@types/express` are leftovers from the AI Studio scaffold; the app is a Vite frontend plus Vercel serverless function.
 
 ```bash
 bun remove @google/genai express dotenv @types/express
 ```
 
-Use `bun remove` (not a manual `package.json` edit) so `bun.lock` regenerates —
-CI runs `bun install --frozen-lockfile` and will fail on a hand-edited manifest.
+Use `bun remove`, not a manual `package.json` edit, so `bun.lock` regenerates. CI runs `bun install --frozen-lockfile` and fails on a mismatched lockfile.
 
 ---
 
-## 4. PWA + social assets
+## 6. PWA + social assets
 
-- Export `public/icon-192.png` and `public/icon-512.png` (plus a maskable
-  variant) from `public/favicon.svg`, and reference them in the web manifest.
-- Create a dedicated 1200×630 share image and point the Open Graph / Twitter
-  image meta at it in `RouteMetadata`.
+- Export `public/icon-192.png` and `public/icon-512.png`, plus a maskable variant, from `public/favicon.svg` and reference them in the web manifest.
+- Create a dedicated 1200×630 share image and point the Open Graph/Twitter image meta at it in `RouteMetadata`.
 
 ---
 
-## 5. Production domain
+## 7. Production domain
 
-Set `VITE_SITE_URL` to the final custom domain before the production build.
-`robots.txt`, `sitemap.xml` and canonical URLs are generated from it at build
-time. It currently defaults to the Vercel preview domain.
-
----
-
-## 6. Lead capture (do before any paid traffic)
-
-Enquiries are currently stored in `localStorage` and handed off via WhatsApp.
-A cleared cache or a device change loses the enquiry. Connect a server endpoint
-or CRM (with retry and a visible failure state) so no lead is lost. This is the
-most important operational item before advertising.
-
----
-
-## 7. Analytics destination
-
-Consent-aware, privacy-safe events already fire (no names, phone numbers, notes
-or order codes leave the browser). They sit in a first-party queue until a
-destination is connected. Add a GA4 or GTM container to start collecting.
+Set `VITE_SITE_URL` to the final custom domain before the production build. `robots.txt`, `sitemap.xml` and canonical URLs are generated from it at build time. It currently defaults to the Vercel preview domain.
 
 ---
 
 ## 8. Client sign-off on public claims
 
-Confirm these before launch — they appear on the live site and should not ship
-unverified:
+Use `docs/CLAIMS-SIGNOFF.md` before launch. Confirm or rewrite:
 
 - Establishment year (2000)
-- Rating and review count (4.0, ~145 — from `BUSINESS_FACTS`)
+- Rating and review count (4.0, about 145)
 - 5-year structural warranty wording
-- Business hours (Mon–Sun, 10:00–20:00)
-- That portfolio projects and any order/tracker records are real or clearly
-  labelled as illustrative
+- Business hours
+- Full public address
+- Portfolio projects and order/tracker records
+- Turnaround timelines and free-measurement conditions
 
 ---
 
 ## 9. Final pre-launch testing
 
-- Real-device pass on iOS Safari and Android Chrome (hero, 3D atelier, estimator,
-  drawers, footer).
-- Production Lighthouse run (performance + accessibility).
-- Keyboard-only and screen-reader pass on the estimator and booking drawer.
+- Real-device pass on iOS Safari and Android Chrome: hero, 3D atelier, estimator, drawers, footer.
+- Production Lighthouse run: performance and accessibility.
+- Keyboard-only and screen-reader pass on estimator and booking drawer.
 
 ---
 
 ## Housekeeping
 
-- Close PR #2 (abandoned rewrite — superseded, do not merge).
+- Close PR #2 manually. It is the abandoned rewrite and must not be merged.
 - Delete stale branches once confirmed merged: `upgrade/*`, `finalize/*`.

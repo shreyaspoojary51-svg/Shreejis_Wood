@@ -1,12 +1,31 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, X } from 'lucide-react';
+import { CheckCircle2, RefreshCw, Send, WifiOff, X } from 'lucide-react';
 import { bindConversionAnalytics } from '../utils/analytics';
+import { bindConsentGatedGa4 } from '../utils/analyticsLoader';
+import { bindLeadOutboxFlusher, LeadDeliveryEventDetail } from '../utils/leadDelivery';
 import { PrivacyConsent } from './PrivacyConsent';
 
 export function GlobalExperience() {
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
+  const [leadNotice, setLeadNotice] = useState<LeadDeliveryEventDetail | null>(null);
 
   useEffect(() => bindConversionAnalytics(), []);
+  useEffect(() => bindConsentGatedGa4(), []);
+  useEffect(() => bindLeadOutboxFlusher(), []);
+
+  useEffect(() => {
+    const onLeadDelivery = (event: Event) => {
+      const detail = (event as CustomEvent<LeadDeliveryEventDetail>).detail;
+      if (!detail) return;
+      setLeadNotice(detail);
+      if (detail.state === 'sent' || detail.state === 'flushed') {
+        window.setTimeout(() => setLeadNotice(null), 6000);
+      }
+    };
+
+    window.addEventListener('shreejis:lead-delivery', onLeadDelivery);
+    return () => window.removeEventListener('shreejis:lead-delivery', onLeadDelivery);
+  }, []);
 
   useEffect(() => {
     if (typeof navigator === 'undefined') return;
@@ -61,9 +80,52 @@ export function GlobalExperience() {
     };
   }, []);
 
+  const leadIsQueued = leadNotice?.state === 'queued' || leadNotice?.state === 'failed';
+
   return (
     <>
       <PrivacyConsent />
+      {leadNotice && (
+        <aside
+          role="status"
+          aria-live="polite"
+          className={`print:hidden fixed right-5 top-24 z-[91] w-[min(92vw,390px)] rounded-[2px] border px-4 py-3 shadow-[0_22px_60px_-24px_rgba(0,0,0,0.7)] backdrop-blur-xl ${
+            leadIsQueued
+              ? 'border-[#D6B47C]/35 bg-[#17120D]/95 text-[#F4F1EA]'
+              : 'border-emerald-400/25 bg-[#102117]/95 text-[#ECFFF3]'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 shrink-0 text-[#D6B47C]">
+              {leadIsQueued ? <WifiOff className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-serif text-base font-light">
+                {leadIsQueued ? 'Enquiry saved locally' : 'Enquiry delivered'}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-current/75">
+                {leadNotice.message ||
+                  (leadIsQueued
+                    ? 'The website will retry automatically when the connection is available.'
+                    : 'The workshop desk has received the enquiry.')}
+              </p>
+              {typeof leadNotice.pendingCount === 'number' && leadNotice.pendingCount > 0 && (
+                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#D6B47C]">
+                  Pending retry queue: {leadNotice.pendingCount}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setLeadNotice(null)}
+              aria-label="Dismiss enquiry delivery notice"
+              className="shrink-0 p-1 text-current/65 hover:text-current cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </aside>
+      )}
       {waitingWorker && (
         <aside
           role="status"
