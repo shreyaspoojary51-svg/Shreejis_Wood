@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, Moon, Sun } from 'lucide-react';
+import { ArrowUp, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { BUSINESS_FACTS, LOCALITY_PROFILES, PageRoute } from '../data/catalog';
 import { BrandLogo } from './BrandLogo';
 
@@ -10,6 +10,8 @@ interface FooterProps {
   onOpenBooking: (context?: string) => void;
 }
 
+const secondaryPhoneHref = `tel:+${BUSINESS_FACTS.secondaryPhone.replace(/[^0-9]/g, '')}`;
+
 export function Footer({
   darkMode,
   onToggleDarkMode,
@@ -18,6 +20,10 @@ export function Footer({
 }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openPrivacySettings = () => {
+    window.dispatchEvent(new Event('shreejis:privacy-settings'));
   };
 
   return (
@@ -59,11 +65,19 @@ export function Footer({
             <address className="not-italic text-xs text-[#5C564E] dark:text-[#ABA396] space-y-1.5 pt-2 leading-relaxed">
               <p>{BUSINESS_FACTS.address}</p>
               <p className="font-mono text-sm text-[#141210] dark:text-[#F2EFE9] pt-1">
-                <a href={`tel:${BUSINESS_FACTS.primaryPhoneRaw}`} className="hover:text-[#8C6937] dark:hover:text-[#D6B47C]">
+                <a
+                  href={`tel:+${BUSINESS_FACTS.primaryPhoneRaw}`}
+                  data-analytics-placement="footer-primary-phone"
+                  className="hover:text-[#8C6937] dark:hover:text-[#D6B47C]"
+                >
                   {BUSINESS_FACTS.primaryPhone}
                 </a>{' '}
                 <span className="opacity-40 mx-1">·</span>{' '}
-                <a href="tel:7770005157" className="hover:text-[#8C6937] dark:hover:text-[#D6B47C]">
+                <a
+                  href={secondaryPhoneHref}
+                  data-analytics-placement="footer-secondary-phone"
+                  className="hover:text-[#8C6937] dark:hover:text-[#D6B47C]"
+                >
                   {BUSINESS_FACTS.secondaryPhone}
                 </a>
               </p>
@@ -145,7 +159,7 @@ export function Footer({
               ))}
             </div>
 
-            <div className="pt-5">
+            <div className="pt-5 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={onToggleDarkMode}
@@ -163,6 +177,14 @@ export function Footer({
                     <span>Obsidian Walnut</span>
                   </>
                 )}
+              </button>
+              <button
+                type="button"
+                onClick={openPrivacySettings}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] border border-[#CFC7B9] dark:border-[#302B24] text-[11px] font-mono tracking-[0.1em] uppercase text-[#141210] dark:text-[#F2EFE9] hover:border-[#B8925A] transition-colors cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#8C6937] dark:text-[#D6B47C]" aria-hidden="true" />
+                <span>Privacy Settings</span>
               </button>
             </div>
           </div>
@@ -187,8 +209,8 @@ export function Footer({
             © {new Date().getFullYear()} Shreeji&apos;s Wood, Bhiwandi. All rights reserved.
           </p>
           <p>
-            DPDP Act 2023 privacy-first site · No third-party ad trackers · Public directory
-            heritage verified.
+            DPDP Act 2023 privacy-first site · No third-party ad trackers · Quotes subject to
+            final site measurement.
           </p>
         </div>
       </div>

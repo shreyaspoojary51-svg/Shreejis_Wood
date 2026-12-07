@@ -3,6 +3,7 @@ import { MessageCircle } from 'lucide-react';
 import { PageRoute, WoodSpeciesId } from './data/catalog';
 import { buildWhatsAppLink, EstimatorCategoryId, FinishId } from './utils/estimator';
 import { loadSavedEnquiries, SubmittedEnquiry } from './utils/filters';
+import { trackConversionEvent } from './utils/analytics';
 import { useSmoothScroll } from './utils/useSmoothScroll';
 import { AtelierIntroCurtain } from './components/AtelierIntroCurtain';
 import { AtelierCursorHalo } from './components/AtelierCursorHalo';
@@ -113,6 +114,7 @@ export default function App() {
   const [pastHeroFold, setPastHeroFold] = useState<boolean>(false);
 
   const scrollBarRef = useRef<HTMLDivElement | null>(null);
+  const estimatorStartTrackedRef = useRef(false);
   useSmoothScroll({ disabled: drawerOpen || paletteOpen, progressBarRef: scrollBarRef });
 
   useEffect(() => {
@@ -176,6 +178,16 @@ export default function App() {
       depthFt?: number;
     }
   ) => {
+    // Measured once per session so repeat visits to the estimator do not
+    // inflate the funnel. No customer detail is attached.
+    if (!estimatorStartTrackedRef.current) {
+      trackConversionEvent('estimate_started', {
+        placement: currentPage,
+        projectType: category ?? estimatorPreset.category,
+      });
+      estimatorStartTrackedRef.current = true;
+    }
+
     setEstimatorPreset((previous) => ({
       category: category ?? previous.category,
       wood: preset?.wood,
@@ -307,6 +319,7 @@ export default function App() {
         aria-label="Chat with Shreeji's Wood on WhatsApp"
         aria-hidden={currentPage === 'home' && !pastHeroFold}
         tabIndex={currentPage === 'home' && !pastHeroFold ? -1 : 0}
+        data-analytics-placement={`floating-whatsapp-${currentPage}`}
         className={`print:hidden fixed bottom-5 left-4 z-30 inline-flex items-center gap-2.5 h-11 px-4 rounded-[2px] bg-[#141210]/94 hover:bg-[#1E1A15] border border-[#D2AF76]/40 hover:border-[#D2AF76] text-[#F4F1EA] text-[11px] font-mono tracking-[0.08em] uppercase shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)] transition-all duration-300 hover:-translate-y-0.5 sm:left-auto sm:right-5 lg:hidden ${
           currentPage !== 'home' || pastHeroFold
             ? 'opacity-100 translate-y-0 pointer-events-auto'
