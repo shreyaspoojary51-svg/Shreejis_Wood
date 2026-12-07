@@ -1,6 +1,6 @@
 {
   "name": "Shreeji's Wood — Custom Solid Wood Furniture, Bhiwandi",
-  "description": "Handcrafted solid Sheesham and Teak furniture, bespoke custom interiors, and heritage furniture polishing from Kasheli & Dargah Rd, Bhiwandi since 2000. Transparent pricing, written 5-year frame warranty, and free doorstep measurement across Bhiwandi, Thane, Kalyan, and Mumbai.",
+  "description": "Handcrafted solid Sheesham and Teak furniture, bespoke custom interiors, and heritage furniture polishing from Kasheli & Dargah Rd, Bhiwandi. Transparent pricing, written warranty terms, and doorstep measurement across Bhiwandi, Thane, Kalyan, and Mumbai.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

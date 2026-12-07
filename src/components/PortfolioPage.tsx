@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import {
   PORTFOLIO_PROJECTS,
@@ -7,6 +7,7 @@ import {
   WoodSpeciesId,
 } from '../data/catalog';
 import { filterPortfolioProjects } from '../utils/filters';
+import { trackConversionEvent } from '../utils/analytics';
 import { ResilientImage } from './ResilientImage';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { BrandLogo } from './BrandLogo';
@@ -44,6 +45,16 @@ export function PortfolioPage({ onOpenBooking, onStartEstimate }: PortfolioPageP
     () => filterPortfolioProjects(PORTFOLIO_PROJECTS, { room, wood, query }),
     [room, wood, query]
   );
+
+  // Only catalogue-level facts are sent. Nothing a visitor types is included.
+  const openProject = useCallback((project: PortfolioProject, placement: string) => {
+    setActiveProject(project);
+    trackConversionEvent('portfolio_project_viewed', {
+      placement,
+      projectType: project.room,
+      locality: project.location,
+    });
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -207,7 +218,7 @@ export function PortfolioPage({ onOpenBooking, onStartEstimate }: PortfolioPageP
             >
               <button
                 type="button"
-                onClick={() => setActiveProject(project)}
+                onClick={() => openProject(project, 'portfolio-card-image')}
                 aria-label={`Inspect case study: ${project.title}`}
                 data-cursor="INSPECT"
                 className="aspect-[4/3] w-full overflow-hidden text-left cursor-pointer group bg-[#0E0D0B]"
@@ -254,7 +265,7 @@ export function PortfolioPage({ onOpenBooking, onStartEstimate }: PortfolioPageP
 
                   <button
                     type="button"
-                    onClick={() => setActiveProject(project)}
+                    onClick={() => openProject(project, 'portfolio-card-link')}
                     className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#8C6937] dark:text-[#D6B47C] hover:text-[#141210] dark:hover:text-[#F4F1EA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Case Study</span>
