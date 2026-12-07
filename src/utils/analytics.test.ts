@@ -11,6 +11,42 @@ import {
   trackConversionEvent,
 } from './analytics';
 
+interface MockWindow {
+  location: { hash: string };
+  localStorage: {
+    getItem: (key: string) => string | null;
+    setItem: (key: string, value: string) => void;
+    removeItem: (key: string) => void;
+  };
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+}
+
+function withMockWindow(run: (window: MockWindow) => void): void {
+  const store = new Map<string, string>();
+  const mockWindow: MockWindow = {
+    location: { hash: '#/portfolio' },
+    localStorage: {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => store.set(key, value),
+      removeItem: (key) => store.delete(key),
+    },
+    dataLayer: [],
+  };
+
+  const previous = (globalThis as { window?: MockWindow }).window;
+  (globalThis as { window?: MockWindow }).window = mockWindow;
+  try {
+    run(mockWindow);
+  } finally {
+    if (previous === undefined) {
+      delete (globalThis as { window?: MockWindow }).window;
+    } else {
+      (globalThis as { window?: MockWindow }).window = previous;
+    }
+  }
+}
+
 test('analytics utilities are safe during server-side execution', () => {
   assert.equal(readAnalyticsConsent(), null);
   assert.deepEqual(readStoredConversionEvents(), []);
@@ -67,4 +103,73 @@ test('empty and non-string fields are dropped rather than sent blank', () => {
   assert.equal('locality' in sanitized, false);
   assert.equal(sanitized.value, 0);
   assert.equal(sanitized.route, 'home');
+});
+
+test('denied consent blocks queueing and forwarding', () => {
+  withMockWindow((mockWindow) => {
+    saveAnalyticsConsent('denied');
+    assert.equal(trackConversionEvent('portfolio_project_viewed', { placement: 'card' }), false);
+    assert.deepEqual(readStoredConversionEvents(), []);
+    assert.deepEqual(mockWindow.dataLayer, []);
+  });
+});
+
+test('granted consent queues bounded events and forwards only sanitized data', () => {
+  withMockWindow((mockWindow) => {
+    saveAnalyticsConsent('granted');
+
+    for (let index = 0; index < MAX_STORED_EVENTS + 5; index += 1) {
+      assert.equal(
+        trackConversionEvent('portfolio_project_viewed', {
+          placement: `card-${index}`,
+          projectType: 'Living Room',
+          locality: 'Thane West',
+          visitorName: 'must-not-leave-the-browser',
+        }),
+        true
+      );
+    }
+
+    const events = readStoredConversionEvents();
+    assert.equal(events.length, MAX_STORED_EVENTS);
+    assert.equal(events.at(-1)?.placement, `card-${MAX_STORED_EVENTS + 4}`);
+    assert.equal('visitorName' in (events.at(-1) ?? {}), false);
+    assert.equal(mockWindow.dataLayer?.length, MAX_STORED_EVENTS + 5);
+    assert.equal(
+      'visitorName' in ((mockWindow.dataLayer?.at(-1) as Record<string, unknown>) ?? {}),
+      false
+    );
+  });
+});
+
+test('unavailable storage fails closed without crashing', () => {
+  const brokenWindow: MockWindow = {
+    location: { hash: '#/estimator' },
+    localStorage: {
+      getItem: () => {
+        throw new Error('storage disabled');
+      },
+      setItem: () => {
+        throw new Error('storage disabled');
+      },
+      removeItem: () => {
+        throw new Error('storage disabled');
+      },
+    },
+  };
+
+  const previous = (globalThis as { window?: MockWindow }).window;
+  (globalThis as { window?: MockWindow }).window = brokenWindow;
+  try {
+    assert.equal(readAnalyticsConsent(), null);
+    assert.doesNotThrow(() => saveAnalyticsConsent('granted'));
+    assert.equal(trackConversionEvent('estimate_started'), false);
+    assert.deepEqual(readStoredConversionEvents(), []);
+  } finally {
+    if (previous === undefined) {
+      delete (globalThis as { window?: MockWindow }).window;
+    } else {
+      (globalThis as { window?: MockWindow }).window = previous;
+    }
+  }
 });
