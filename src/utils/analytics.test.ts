@@ -18,26 +18,16 @@ interface MockWindow {
     setItem: (key: string, value: string) => void;
     removeItem: (key: string) => void;
   };
-  dataLayer?: unknown[];
+  dispatchEvent: (event: unknown) => boolean;
+  dataLayer?: Array<Record<string, unknown>>;
   gtag?: (...args: unknown[]) => void;
 }
 
-function withMockWindow(run: (window: MockWindow) => void): void {
-  const store = new Map<string, string>();
-  const mockWindow: MockWindow = {
-    location: { hash: '#/portfolio' },
-    localStorage: {
-      getItem: (key) => store.get(key) ?? null,
-      setItem: (key, value) => store.set(key, value),
-      removeItem: (key) => store.delete(key),
-    },
-    dataLayer: [],
-  };
-
+function useWindow(mockWindow: MockWindow, run: () => void): void {
   const previous = (globalThis as { window?: MockWindow }).window;
   (globalThis as { window?: MockWindow }).window = mockWindow;
   try {
-    run(mockWindow);
+    run();
   } finally {
     if (previous === undefined) {
       delete (globalThis as { window?: MockWindow }).window;
@@ -45,6 +35,20 @@ function withMockWindow(run: (window: MockWindow) => void): void {
       (globalThis as { window?: MockWindow }).window = previous;
     }
   }
+}
+
+function createMockWindow(): MockWindow {
+  const store = new Map<string, string>();
+  return {
+    location: { hash: '#/portfolio' },
+    localStorage: {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => store.set(key, value),
+      removeItem: (key) => store.delete(key),
+    },
+    dispatchEvent: () => true,
+    dataLayer: [],
+  };
 }
 
 test('analytics utilities are safe during server-side execution', () => {
@@ -106,8 +110,10 @@ test('empty and non-string fields are dropped rather than sent blank', () => {
 });
 
 test('denied consent blocks queueing and forwarding', () => {
-  withMockWindow((mockWindow) => {
+  const mockWindow = createMockWindow();
+  useWindow(mockWindow, () => {
     saveAnalyticsConsent('denied');
+    assert.equal(readAnalyticsConsent(), 'denied');
     assert.equal(trackConversionEvent('portfolio_project_viewed', { placement: 'card' }), false);
     assert.deepEqual(readStoredConversionEvents(), []);
     assert.deepEqual(mockWindow.dataLayer, []);
@@ -115,10 +121,12 @@ test('denied consent blocks queueing and forwarding', () => {
 });
 
 test('granted consent queues bounded events and forwards only sanitized data', () => {
-  withMockWindow((mockWindow) => {
+  const mockWindow = createMockWindow();
+  useWindow(mockWindow, () => {
     saveAnalyticsConsent('granted');
 
-    for (let index = 0; index < MAX_STORED_EVENTS + 5; index += 1) {
+    const total = MAX_STORED_EVENTS + 5;
+    for (let index = 0; index < total; index += 1) {
       assert.equal(
         trackConversionEvent('portfolio_project_viewed', {
           placement: `card-${index}`,
@@ -132,13 +140,14 @@ test('granted consent queues bounded events and forwards only sanitized data', (
 
     const events = readStoredConversionEvents();
     assert.equal(events.length, MAX_STORED_EVENTS);
-    assert.equal(events.at(-1)?.placement, `card-${MAX_STORED_EVENTS + 4}`);
+    assert.equal(events.at(-1)?.placement, `card-${total - 1}`);
+    assert.equal(events.at(-1)?.route, 'portfolio');
     assert.equal('visitorName' in (events.at(-1) ?? {}), false);
-    assert.equal(mockWindow.dataLayer?.length, MAX_STORED_EVENTS + 5);
-    assert.equal(
-      'visitorName' in ((mockWindow.dataLayer?.at(-1) as Record<string, unknown>) ?? {}),
-      false
-    );
+
+    assert.equal(mockWindow.dataLayer?.length, total);
+    const forwarded = mockWindow.dataLayer?.at(-1) ?? {};
+    assert.equal('visitorName' in forwarded, false);
+    assert.equal(forwarded.projectType, 'Living Room');
   });
 });
 
@@ -156,20 +165,13 @@ test('unavailable storage fails closed without crashing', () => {
         throw new Error('storage disabled');
       },
     },
+    dispatchEvent: () => true,
   };
 
-  const previous = (globalThis as { window?: MockWindow }).window;
-  (globalThis as { window?: MockWindow }).window = brokenWindow;
-  try {
+  useWindow(brokenWindow, () => {
     assert.equal(readAnalyticsConsent(), null);
     assert.doesNotThrow(() => saveAnalyticsConsent('granted'));
     assert.equal(trackConversionEvent('estimate_started'), false);
     assert.deepEqual(readStoredConversionEvents(), []);
-  } finally {
-    if (previous === undefined) {
-      delete (globalThis as { window?: MockWindow }).window;
-    } else {
-      (globalThis as { window?: MockWindow }).window = previous;
-    }
-  }
+  });
 });
