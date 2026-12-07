@@ -6,6 +6,7 @@ import {
   WoodSpeciesId,
 } from '../data/catalog';
 import { ConversionEventName, trackConversionEvent } from './analytics';
+import { deliverEnquiryRecord } from './leadDelivery';
 
 export interface PortfolioFilterCriteria {
   room: RoomCategory;
@@ -86,10 +87,7 @@ export function saveEnquiryRecord(
   const next: SubmittedEnquiry = {
     ...record,
     id: `SW-REQ-${Math.floor(1000 + Math.random() * 9000)}`,
-    createdAt: new Date().toLocaleTimeString('en-IN', {
-      hour: '2-digit',
-      minute: '2-digit',
-    }),
+    createdAt: new Date().toISOString(),
   };
 
   if (typeof window !== 'undefined') {
@@ -100,6 +98,10 @@ export function saveEnquiryRecord(
     } catch {
       // Ignore quota errors in restricted browsers
     }
+
+    deliverEnquiryRecord(next).catch(() => {
+      // The delivery helper queues and reports failures itself.
+    });
   }
 
   // Conversion measurement only. The customer name, phone number, free-text
