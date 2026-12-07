@@ -5,6 +5,7 @@ import {
   RoomCategory,
   WoodSpeciesId,
 } from '../data/catalog';
+import { ConversionEventName, trackConversionEvent } from './analytics';
 
 export interface PortfolioFilterCriteria {
   room: RoomCategory;
@@ -60,6 +61,13 @@ export interface SubmittedEnquiry {
 
 const STORAGE_KEY = 'shreejis_wood_enquiries_v1';
 
+const CHANNEL_EVENTS: Record<SubmittedEnquiry['channel'], ConversionEventName> = {
+  'Budget Estimator': 'estimate_saved',
+  'Measurement Booking': 'measurement_requested',
+  '2-Hour Callback': 'callback_requested',
+  'Trade Desk': 'trade_enquiry_saved',
+};
+
 export function loadSavedEnquiries(): SubmittedEnquiry[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -93,6 +101,13 @@ export function saveEnquiryRecord(
       // Ignore quota errors in restricted browsers
     }
   }
+
+  // Conversion measurement only. The customer name, phone number, free-text
+  // summary and preferred slot are deliberately never passed to analytics.
+  trackConversionEvent(CHANNEL_EVENTS[record.channel], {
+    placement: record.channel,
+    locality: record.localityOrPincode,
+  });
 
   return next;
 }
