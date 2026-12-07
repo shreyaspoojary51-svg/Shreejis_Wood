@@ -100,6 +100,24 @@ function configuredDestinations(): string[] {
   );
 }
 
+// Public, non-secret launch status. VITE_* values are already shipped in the
+// client bundle, so reporting whether they are set exposes nothing private.
+function launchStatus() {
+  const ga4 = process.env.VITE_GA4_MEASUREMENT_ID || '';
+  const siteUrl = (process.env.VITE_SITE_URL || '').replace(/\/$/, '');
+  let siteOrigin = '';
+  try {
+    siteOrigin = siteUrl ? new URL(siteUrl).origin : '';
+  } catch {
+    siteOrigin = '';
+  }
+  return {
+    analyticsConfigured: /^G-[A-Z0-9]{4,}$/i.test(ga4),
+    siteUrlConfigured: Boolean(siteOrigin),
+    siteOrigin,
+  };
+}
+
 async function postJson(url: string, payload: CleanLead): Promise<Response> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 7000);
@@ -143,6 +161,7 @@ export default async function handler(req: any, res: any) {
       service: 'lead-intake',
       deliveryConfigured: count > 0,
       destinations: count,
+      ...launchStatus(),
     });
     return;
   }

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Launch check · Shreeji's Wood</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg:#0E0D0B; --panel:#17150F; --line:#2B261C; --ink:#F3EBDD; --mute:#A89B84; --ok:#7FB77E; --warn:#E0A84F; --bad:#D9695F; --brass:#C9A46A; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { max-width:760px; margin:0 auto; padding:56px 22px 80px; }
+    .eyebrow { color:var(--brass); letter-spacing:.22em; text-transform:uppercase; font-size:11px; }
+    h1 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(30px,6vw,44px); margin:10px 0 8px; }
+    p.lede { color:var(--mute); margin:0 0 32px; }
+    .row { display:flex; gap:14px; align-items:flex-start; padding:16px 18px; border:1px solid var(--line); background:var(--panel); border-radius:14px; margin-bottom:10px; }
+    .dot { flex:0 0 10px; height:10px; border-radius:50%; margin-top:7px; background:var(--mute); }
+    .ok .dot { background:var(--ok); } .warn .dot { background:var(--warn); } .bad .dot { background:var(--bad); }
+    .row strong { display:block; font-weight:600; }
+    .row span { color:var(--mute); font-size:13.5px; }
+    code { background:#221E16; padding:1px 6px; border-radius:6px; font-size:12.5px; color:var(--ink); }
+    .summary { margin:28px 0 0; padding:18px; border-radius:14px; border:1px solid var(--line); }
+    button { margin-top:22px; background:var(--brass); color:#14110B; border:0; padding:11px 18px; border-radius:999px; font-weight:600; cursor:pointer; }
+    a { color:var(--brass); }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Shreeji's Wood · internal</div>
+  <h1>Launch check</h1>
+  <p class="lede">Confirms the production settings needed before paid traffic. Shows only yes/no status. No webhook URLs, IDs or visitor data are displayed. This page is not indexed.</p>
+  <div id="checks"></div>
+  <div class="summary" id="summary">Running checks…</div>
+  <button type="button" id="rerun">Run again</button>
+  <p style="margin-top:28px;color:var(--mute);font-size:13px">Full steps: <code>FINISH.md</code> and <code>docs/CLAIMS-SIGNOFF.md</code> in the repository. <a href="/">Back to site</a></p>
+</main>
+<script>
+(function () {
+  var box = document.getElementById('checks');
+  var summary = document.getElementById('summary');
+
+  function row(state, title, detail) {
+    var el = document.createElement('div');
+    el.className = 'row ' + state;
+    el.innerHTML = '<div class="dot"></div><div><strong></strong><span></span></div>';
+    el.querySelector('strong').textContent = title;
+    el.querySelector('span').innerHTML = detail;
+    box.appendChild(el);
+    return state;
+  }
+
+  function reachable(path) {
+    return fetch(path, { cache: 'no-store' }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+
+  async function run() {
+    box.innerHTML = '';
+    summary.textContent = 'Running checks…';
+    var states = [];
+
+    var health = null;
+    try {
+      var res = await fetch('/api/lead', { cache: 'no-store' });
+      if (res.ok) health = await res.json();
+    } catch (e) { health = null; }
+
+    if (!health) {
+      states.push(row('bad', 'Lead intake endpoint', '<code>/api/lead</code> did not respond. Check the latest Vercel deployment and function logs.'));
+    } else {
+      states.push(row('ok', 'Lead intake endpoint', 'Responding.'));
+      states.push(health.deliveryConfigured
+        ? row('ok', 'Lead delivery', 'Enquiries forward to ' + health.destinations + ' destination(s).')
+        : row('bad', 'Lead delivery', 'Not configured. Set <code>CRM_WEBHOOK_URL</code> or <code>LEAD_EMAIL_WEBHOOK_URL</code> in Vercel, then redeploy. Until then enquiries wait in the visitor\'s browser outbox.'));
+      if (typeof health.analyticsConfigured === 'boolean') {
+        states.push(health.analyticsConfigured
+          ? row('ok', 'Analytics (GA4)', 'Measurement ID set. Loads only after visitor consent.')
+          : row('warn', 'Analytics (GA4)', 'Not set. Add <code>VITE_GA4_MEASUREMENT_ID</code> and redeploy to measure ad performance.'));
+      }
+      if (typeof health.siteUrlConfigured === 'boolean') {
+        states.push(health.siteUrlConfigured
+          ? row('ok', 'Production domain', 'Canonicals, sitemap and robots use <code>' + String(health.siteOrigin || '').replace(/[<>]/g, '') + '</code>.')
+          : row('warn', 'Production domain', 'Using the default Vercel domain. Set <code>VITE_SITE_URL</code> once the custom domain is live.'));
+      }
+    }
+
+    var assets = [
+      ['/manifest.webmanifest', 'Web app manifest'],
+      ['/sw.js', 'Service worker'],
+      ['/offline.html', 'Offline page'],
+      ['/robots.txt', 'robots.txt'],
+      ['/sitemap.xml', 'sitemap.xml']
+    ];
+    for (var i = 0; i < assets.length; i++) {
+      var ok = await reachable(assets[i][0]);
+      states.push(row(ok ? 'ok' : 'bad', assets[i][1], ok ? 'Served at <code>' + assets[i][0] + '</code>.' : 'Missing at <code>' + assets[i][0] + '</code>.'));
+    }
+
+    states.push(location.protocol === 'https:'
+      ? row('ok', 'HTTPS', 'Secure connection.')
+      : row('warn', 'HTTPS', 'Not on HTTPS (fine for local testing only).'));
+
+    states.push(row('warn', 'Client sign-off', 'Manual: confirm establishment year, rating and review count, warranty wording, hours and portfolio records in <code>docs/CLAIMS-SIGNOFF.md</code>.'));
+
+    var bad = states.filter(function (s) { return s === 'bad'; }).length;
+    var warn = states.filter(function (s) { return s === 'warn'; }).length;
+    summary.style.borderColor = bad ? 'var(--bad)' : warn ? 'var(--warn)' : 'var(--ok)';
+    summary.textContent = bad
+      ? bad + ' blocker(s). Do not start paid traffic yet.'
+      : warn
+        ? 'No blockers. ' + warn + ' item(s) to review before scaling spend.'
+        : 'All checks passed. Ready for paid traffic.';
+  }
+
+  document.getElementById('rerun').addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>

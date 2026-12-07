@@ -27,9 +27,16 @@
       ]
     },
     {
-      "source": "/(favicon.svg|manifest.webmanifest|sw.js)",
+      "source": "/(favicon.svg|icon-maskable.svg|manifest.webmanifest|sw.js|offline.html)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/setup.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },
     {
@@ -41,7 +48,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|src/assets/|favicon\\.svg|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!api/|assets/|src/assets/|favicon\\.svg|icon-maskable\\.svg|manifest\\.webmanifest|sw\\.js|offline\\.html|setup\\.html|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ]
