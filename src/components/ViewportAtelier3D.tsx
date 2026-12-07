@@ -56,29 +56,38 @@ function AtelierPoster({ loading }: { loading: boolean }) {
 }
 
 /**
- * Keeps the heavy Three.js bundle out of the initial homepage download.
- * The scene is requested roughly 600px before it enters the viewport. The
- * poster reserves the final section height so the page does not shift.
+ * Keeps the heavy Three.js bundle out of the initial homepage download and
+ * releases its GPU/RAF resources once the user has left the section.
+ *
+ * - Scene is requested roughly 600px before it enters the viewport.
+ * - Scene is unmounted when the section is fully off-screen AND the tab is
+ *   hidden, which releases the WebGL context and the render loop.
+ * - Scene is remounted immediately when the section comes back into view or
+ *   the user returns to the tab, from the already-loaded chunk.
+ * - A poster at the final section height prevents layout shift either way.
  */
 export function ViewportAtelier3D({ onQuoteSelection }: ViewportAtelier3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
+  const [chunkLoaded, setChunkLoaded] = useState(false);
+  const [intersecting, setIntersecting] = useState(false);
+  const [documentVisible, setDocumentVisible] = useState(() =>
+    typeof document === 'undefined' ? true : document.visibilityState !== 'hidden'
+  );
 
+  // Track whether the section is near/in the viewport.
   useEffect(() => {
     const node = containerRef.current;
     if (!node) return;
 
     if (typeof IntersectionObserver === 'undefined') {
-      setShouldLoad(true);
+      setIntersecting(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoad(true);
-          observer.disconnect();
-        }
+        const anyVisible = entries.some((entry) => entry.isIntersecting);
+        setIntersecting(anyVisible);
       },
       { rootMargin: '600px 0px' }
     );
@@ -87,14 +96,30 @@ export function ViewportAtelier3D({ onQuoteSelection }: ViewportAtelier3DProps) 
     return () => observer.disconnect();
   }, []);
 
+  // Track document visibility so we stop rendering on hidden tabs.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onChange = () => setDocumentVisible(document.visibilityState !== 'hidden');
+    document.addEventListener('visibilitychange', onChange);
+    return () => document.removeEventListener('visibilitychange', onChange);
+  }, []);
+
+  // Once the chunk has been requested we remember it so later reappearances
+  // don't trigger another Suspense fallback.
+  useEffect(() => {
+    if (intersecting && !chunkLoaded) setChunkLoaded(true);
+  }, [intersecting, chunkLoaded]);
+
+  const shouldRenderScene = chunkLoaded && intersecting && documentVisible;
+
   return (
     <div ref={containerRef}>
-      {shouldLoad ? (
+      {shouldRenderScene ? (
         <Suspense fallback={<AtelierPoster loading />}>
           <WoodJoineryAtelier3D onQuoteSelection={onQuoteSelection} />
         </Suspense>
       ) : (
-        <AtelierPoster loading={false} />
+        <AtelierPoster loading={chunkLoaded && intersecting && !documentVisible} />
       )}
     </div>
   );
