@@ -39,6 +39,8 @@ const CHANNELS = new Set<CleanLead['channel']>([
   'Trade Desk',
 ]);
 
+const MAX_BODY_BYTES = 16_000;
+
 function readString(value: unknown, maxLength: number): string {
   if (typeof value !== 'string') return '';
   return value
@@ -92,18 +94,31 @@ function cleanLead(input: IncomingLead): CleanLead | null {
   };
 }
 
+function configuredDestinations(): string[] {
+  return [process.env.CRM_WEBHOOK_URL, process.env.LEAD_EMAIL_WEBHOOK_URL].filter(
+    (url): url is string => Boolean(url && /^https:\/\//i.test(url))
+  );
+}
+
 async function postJson(url: string, payload: CleanLead): Promise<Response> {
-  return fetch(url, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'user-agent': 'shreejis-wood-lead-intake/1.0',
-    },
-    body: JSON.stringify({
-      source: 'shreejis_wood_website',
-      lead: payload,
-    }),
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
+  try {
+    return await fetch(url, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'user-agent': 'shreejis-wood-lead-intake/1.1',
+      },
+      body: JSON.stringify({
+        source: 'shreejis_wood_website',
+        lead: payload,
+      }),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function sendJson(res: { status: (code: number) => { json: (body: unknown) => void } }, status: number, body: unknown) {
@@ -111,19 +126,53 @@ function sendJson(res: { status: (code: number) => { json: (body: unknown) => vo
 }
 
 export default async function handler(req: any, res: any) {
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method === 'OPTIONS') {
-    res.setHeader('Allow', 'POST, OPTIONS');
+    res.setHeader('Allow', 'GET, POST, OPTIONS');
     res.status(204).end();
     return;
   }
 
+  // Health check for launch verification. Reports only whether delivery is
+  // configured, never the webhook URLs themselves.
+  if (req.method === 'GET') {
+    const count = configuredDestinations().length;
+    sendJson(res, 200, {
+      ok: true,
+      service: 'lead-intake',
+      deliveryConfigured: count > 0,
+      destinations: count,
+    });
+    return;
+  }
+
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST, OPTIONS');
+    res.setHeader('Allow', 'GET, POST, OPTIONS');
     sendJson(res, 405, { ok: false, error: 'method_not_allowed' });
     return;
   }
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let body: IncomingLead;
+  try {
+    if (typeof req.body === 'string') {
+      if (req.body.length > MAX_BODY_BYTES) {
+        sendJson(res, 413, { ok: false, error: 'payload_too_large' });
+        return;
+      }
+      body = JSON.parse(req.body || '{}');
+    } else {
+      body = req.body || {};
+    }
+  } catch {
+    sendJson(res, 400, { ok: false, error: 'invalid_json' });
+    return;
+  }
+
+  if (!body || typeof body !== 'object') {
+    sendJson(res, 400, { ok: false, error: 'invalid_lead' });
+    return;
+  }
 
   if (isHoneypotLead(body)) {
     sendJson(res, 202, { ok: true, accepted: false, reason: 'spam_filtered' });
@@ -136,9 +185,7 @@ export default async function handler(req: any, res: any) {
     return;
   }
 
-  const destinations = [process.env.CRM_WEBHOOK_URL, process.env.LEAD_EMAIL_WEBHOOK_URL].filter(
-    (url): url is string => Boolean(url && /^https:\/\//i.test(url))
-  );
+  const destinations = configuredDestinations();
 
   if (destinations.length === 0) {
     sendJson(res, 503, {

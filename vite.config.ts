@@ -4,9 +4,25 @@ import fs from 'fs';
 import path from 'path';
 import { defineConfig } from 'vite';
 
+const HOME_ATELIER_SHIM = path.resolve(__dirname, 'src/components/HomeAtelierShim.tsx');
+
 export default defineConfig(() => {
   return {
     plugins: [
+      // Keep Three.js out of the homepage's initial download. HomePage.tsx imports
+      // the scene directly; this resolver swaps that single import for the
+      // viewport-aware lazy wrapper. See src/components/HomeAtelierShim.tsx.
+      {
+        name: 'homepage-lazy-atelier',
+        enforce: 'pre' as const,
+        resolveId(source: string, importer?: string) {
+          if (source !== './WoodJoineryAtelier3D' || !importer) return null;
+          const normalizedImporter = importer.replace(/\\/g, '/').split('?')[0];
+          return normalizedImporter.endsWith('/src/components/HomePage.tsx')
+            ? HOME_ATELIER_SHIM
+            : null;
+        },
+      },
       react(),
       tailwindcss(),
       // The catalogue references generated assets with stable /src/assets URLs.
@@ -38,7 +54,7 @@ export default defineConfig(() => {
           );
           fs.writeFileSync(
             path.resolve(distDir, 'robots.txt'),
-            `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`
+            `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`
           );
           fs.writeFileSync(
             path.resolve(distDir, 'sitemap.xml'),

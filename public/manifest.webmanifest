@@ -2,18 +2,39 @@
   "name": "Shreeji's Wood",
   "short_name": "Shreeji's Wood",
   "description": "Custom solid-wood furniture, fitted interiors and restoration from Bhiwandi.",
-  "start_url": "/",
+  "id": "/",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#0E0D0B",
   "theme_color": "#0E0D0B",
   "lang": "en-IN",
+  "categories": ["shopping", "lifestyle"],
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Estimate a project",
+      "short_name": "Estimate",
+      "url": "/#/estimator"
+    },
+    {
+      "name": "View portfolio",
+      "short_name": "Portfolio",
+      "url": "/#/portfolio"
     }
   ]
 }
